@@ -1,6 +1,7 @@
-import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom'
+import { BrowserRouter, Route, Routes } from 'react-router-dom'
 import RequireAuth from '@/components/RequireAuth'
 import RequireSuperAdmin from '@/components/RequireSuperAdmin'
+import RoleRedirect from '@/components/RoleRedirect'
 import LandingPage from '@/pages/LandingPage'
 import BuilderPage from '@/pages/admin/BuilderPage'
 import CheckInPage from '@/pages/admin/CheckInPage'
@@ -38,7 +39,7 @@ export default function App() {
 
         {/* Admin / Customer */}
         <Route path="/admin/login" element={<LoginPage />} />
-        <Route path="/admin" element={<Navigate to="/admin/invitations" replace />} />
+        <Route path="/admin" element={<RoleRedirect />} />
         <Route
           path="/admin/invitations"
           element={

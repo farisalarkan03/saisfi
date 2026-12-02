@@ -2,10 +2,12 @@ import { useState, type FormEvent } from 'react'
 import { Link, Navigate, useNavigate } from 'react-router-dom'
 import { Heart, Loader2 } from 'lucide-react'
 import { isSupabaseConfigured, supabase } from '@/lib/supabase'
+import { getRoleRedirectPath, useProfile } from '@/hooks/useProfile'
 import { useSession } from '@/hooks/useSession'
 
 export default function LoginPage() {
   const { session, loading } = useSession()
+  const { isSuperAdmin, loading: profileLoading } = useProfile()
   const navigate = useNavigate()
   const [mode, setMode] = useState<'login' | 'register'>('login')
   const [fullName, setFullName] = useState('')
@@ -17,7 +19,14 @@ export default function LoginPage() {
   const [info, setInfo] = useState<string | null>(null)
 
   if (!loading && session) {
-    return <Navigate to="/admin/invitations" replace />
+    if (profileLoading) {
+      return (
+        <div className="flex min-h-dvh items-center justify-center bg-neutral-50 text-sm text-neutral-500">
+          Mengarahkan ke dashboard…
+        </div>
+      )
+    }
+    return <Navigate to={isSuperAdmin ? '/superadmin' : '/admin/invitations'} replace />
   }
 
   async function handleGoogleLogin() {
@@ -30,7 +39,7 @@ export default function LoginPage() {
     const { error: err } = await supabase.auth.signInWithOAuth({
       provider: 'google',
       options: {
-        redirectTo: `${window.location.origin}/admin/invitations`,
+        redirectTo: `${window.location.origin}/admin`,
       },
     })
     if (err) {
@@ -50,12 +59,14 @@ export default function LoginPage() {
     setInfo(null)
 
     if (mode === 'login') {
-      const { error: err } = await supabase.auth.signInWithPassword({ email, password })
-      setSubmitting(false)
+      const { data, error: err } = await supabase.auth.signInWithPassword({ email, password })
       if (err) {
+        setSubmitting(false)
         setError(err.message)
       } else {
-        navigate('/admin/invitations', { replace: true })
+        const dest = data.user ? await getRoleRedirectPath(data.user.id) : '/admin/invitations'
+        setSubmitting(false)
+        navigate(dest, { replace: true })
       }
     } else {
       const { data, error: err } = await supabase.auth.signUp({
@@ -63,15 +74,18 @@ export default function LoginPage() {
         password,
         options: {
           data: { full_name: fullName.trim() || email.split('@')[0] },
-          emailRedirectTo: `${window.location.origin}/admin/invitations`,
+          emailRedirectTo: `${window.location.origin}/admin`,
         },
       })
-      setSubmitting(false)
       if (err) {
+        setSubmitting(false)
         setError(err.message)
-      } else if (data.session) {
-        navigate('/admin/invitations', { replace: true })
+      } else if (data.session && data.user) {
+        const dest = await getRoleRedirectPath(data.user.id)
+        setSubmitting(false)
+        navigate(dest, { replace: true })
       } else {
+        setSubmitting(false)
         setInfo('Pendaftaran berhasil! Silakan cek email Anda untuk konfirmasi akun.')
       }
     }

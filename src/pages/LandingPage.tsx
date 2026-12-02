@@ -1,10 +1,12 @@
 import { useState, useEffect } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
 import {
   Heart, FileSpreadsheet, MessageCircle, Timer, Images, Layers,
   ChevronRight, ChevronDown, ChevronUp, Menu, X, Sparkles,
   CalendarDays, ArrowRight, Check, XCircle
 } from 'lucide-react'
+import { getRoleRedirectPath } from '@/hooks/useProfile'
+import { useSession } from '@/hooks/useSession'
 import { PAID_PLAN_LIST } from '@/lib/plans'
 
 // ─── Navbar ──────────────────────────────────────────────────────────────────
@@ -796,6 +798,36 @@ function Footer() {
 
 // ─── Main Export ──────────────────────────────────────────────────────────────
 export default function LandingPage() {
+  const { session, loading } = useSession()
+  const navigate = useNavigate()
+  const [redirecting, setRedirecting] = useState(false)
+
+  // Jika callback OAuth jatuh ke '/', langsung arahkan sesuai role (superadmin / admin)
+  useEffect(() => {
+    const hasAuthCallback =
+      window.location.search.includes('code=') ||
+      window.location.hash.includes('access_token=')
+    if (!hasAuthCallback) return
+    if (loading) {
+      setRedirecting(true)
+      return
+    }
+    if (session?.user) {
+      setRedirecting(true)
+      getRoleRedirectPath(session.user.id).then((dest) => {
+        navigate(dest, { replace: true })
+      })
+    }
+  }, [session, loading, navigate])
+
+  if (redirecting) {
+    return (
+      <div className="flex min-h-dvh items-center justify-center bg-[#F4F5F7] text-sm text-neutral-500">
+        Mengarahkan ke dashboard Anda…
+      </div>
+    )
+  }
+
   return (
     <div className="min-h-dvh bg-white text-neutral-900">
       <Navbar />
