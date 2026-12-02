@@ -22,7 +22,7 @@ export default function LoginPage() {
 
   async function handleGoogleLogin() {
     if (!isSupabaseConfigured) {
-      setError('Konfigurasi Supabase belum diisi di file .env')
+      setError('Konfigurasi Supabase belum disetel saat build (.env / Environment Variables)')
       return
     }
     setGoogleLoading(true)
@@ -42,7 +42,7 @@ export default function LoginPage() {
   async function handleSubmit(e: FormEvent) {
     e.preventDefault()
     if (!isSupabaseConfigured) {
-      setError('Konfigurasi Supabase belum diisi di file .env')
+      setError('Konfigurasi Supabase belum disetel saat build (.env / Environment Variables)')
       return
     }
     setSubmitting(true)
@@ -93,8 +93,9 @@ export default function LoginPage() {
         {!isSupabaseConfigured && (
           <div className="mb-4 rounded-lg border border-amber-200 bg-amber-50 p-3 text-xs text-amber-800">
             Variabel <code className="font-mono">VITE_SUPABASE_URL</code> dan{' '}
-            <code className="font-mono">VITE_SUPABASE_ANON_KEY</code> belum disetel di{' '}
-            <code className="font-mono">.env</code>.
+            <code className="font-mono">VITE_SUPABASE_ANON_KEY</code> belum terbaca saat build
+            (cek <code className="font-mono">.env</code> lokal atau Environment Variables di
+            Cloudflare lalu deploy ulang).
           </div>
         )}
 
