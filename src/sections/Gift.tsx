@@ -1,6 +1,9 @@
 import { useState } from 'react'
 import { Check, Copy, Gift as GiftIcon } from 'lucide-react'
 import { OrnamentDivider } from '@/components/InvitationContext'
+import { PlanLockBanner } from '@/components/PlanGateNotice'
+import { getPlan } from '@/lib/plans'
+import { useBuilder } from '@/stores/builderStore'
 import type { PropsOf } from '@/types/sections'
 import { TextAreaField, TextField } from './fields/Fields'
 import { ImageField } from './fields/ImageField'
@@ -96,11 +99,15 @@ export function GiftEditor({
   props: PropsOf<'gift'>
   onChange: (patch: Partial<PropsOf<'gift'>>) => void
 }) {
+  const planCode = useBuilder((s) => s.draft?.plan_code)
+  const canGiftAccount = getPlan(planCode).giftAccount
+
   return (
     <div className="space-y-4">
       <TextAreaField label="Pengantar" value={props.intro} onChange={(intro) => onChange({ intro })} rows={3} />
+      {!canGiftAccount && <PlanLockBanner required="gold" featureName="Rekening Titip Hadiah & QRIS" />}
       <ListField
-        label="Rekening Bank / E-Wallet"
+        label="Rekening Bank / E-Wallet (Gold+)"
         items={props.accounts}
         onChange={(accounts) => onChange({ accounts })}
         addLabel="Tambah Rekening"

@@ -1,7 +1,10 @@
 import { createContext, useContext } from 'react'
+import type { PlanCode } from '@/lib/plans'
 import type { Theme } from '@/types/sections'
 
 export interface InvitationCtxValue {
+  invSlug?: string
+  guestSlug?: string | null
   guestName: string | null
   opened: boolean
   open: () => void
@@ -9,6 +12,7 @@ export interface InvitationCtxValue {
   templateId: string
   ornament: Theme['ornament']
   coupleTitle: string
+  planCode?: PlanCode
 }
 
 export const InvitationCtx = createContext<InvitationCtxValue>(null as never)

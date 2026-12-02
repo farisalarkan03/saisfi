@@ -20,8 +20,13 @@ export async function compressImage(file: File, maxSide = 1600, quality = 0.82):
   )
 }
 
-export async function uploadImage(ownerId: string, invitationId: string, file: File): Promise<string> {
-  const blob = await compressImage(file)
+export async function uploadImage(
+  ownerId: string,
+  invitationId: string,
+  file: File,
+  hd = false,
+): Promise<string> {
+  const blob = await compressImage(file, hd ? 2400 : 1600, hd ? 0.92 : 0.82)
   const path = `${ownerId}/${invitationId}/${nanoid(10)}.webp`
   const { error } = await supabase.storage
     .from('invitation-assets')

@@ -1,6 +1,6 @@
 import { z } from 'zod'
 
-const url = z.string().url().or(z.literal(''))
+const url = z.string().url().or(z.string().startsWith('/')).or(z.literal(''))
 
 export const ThemeSchema = z.object({
   primary: z.string(),
@@ -130,6 +130,25 @@ export const SectionSchema = z.discriminatedUnion('type', [
       url: url.default(''),
       title: z.string().default(''),
       autoplay: z.boolean().default(true),
+    }),
+  ),
+  sec(
+    'streaming',
+    z.object({
+      title: z.string().default('Live Streaming & Video'),
+      platform: z.string().default('YouTube Live'),
+      streamUrl: url.default(''),
+      embedVideoUrl: url.default(''),
+      scheduleNote: z.string().default(''),
+    }),
+  ),
+  sec(
+    'rsvp',
+    z.object({
+      title: z.string().default('Konfirmasi Kehadiran & Ucapan'),
+      subtitle: z.string().default('Mohon konfirmasi kehadiran serta kirimkan doa terbaik Anda.'),
+      enableStickers: z.boolean().default(true),
+      maxPax: z.number().int().min(1).max(20).default(5),
     }),
   ),
 ])

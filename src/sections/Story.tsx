@@ -1,4 +1,7 @@
 import { OrnamentDivider } from '@/components/InvitationContext'
+import { PlanLockBanner } from '@/components/PlanGateNotice'
+import { getPlan } from '@/lib/plans'
+import { useBuilder } from '@/stores/builderStore'
 import type { PropsOf } from '@/types/sections'
 import { TextAreaField, TextField } from './fields/Fields'
 import { ListField } from './fields/ListField'
@@ -52,20 +55,26 @@ export function StoryEditor({
   props: PropsOf<'story'>
   onChange: (patch: Partial<PropsOf<'story'>>) => void
 }) {
+  const planCode = useBuilder((s) => s.draft?.plan_code)
+  const unlocked = getPlan(planCode).loveStory
+
   return (
-    <ListField
-      label="Tahapan Kisah Cinta"
-      items={props.items}
-      onChange={(items) => onChange({ items })}
-      addLabel="Tambah Momen"
-      createItem={() => ({ date: '2024', title: 'Pertama Bertemu', text: 'Ceritakan momen singkat di sini.' })}
-      renderItem={(item, _idx, update) => (
-        <div className="space-y-2">
-          <TextField label="Tanggal / Tahun" value={item.date} onChange={(date) => update({ date })} />
-          <TextField label="Judul" value={item.title} onChange={(title) => update({ title })} />
-          <TextAreaField label="Cerita" value={item.text} onChange={(text) => update({ text })} rows={3} />
-        </div>
-      )}
-    />
+    <div className="space-y-4">
+      {!unlocked && <PlanLockBanner required="gold" featureName="Love Story (Kisah Cinta)" />}
+      <ListField
+        label="Tahapan Kisah Cinta"
+        items={props.items}
+        onChange={(items) => onChange({ items })}
+        addLabel="Tambah Momen"
+        createItem={() => ({ date: '2024', title: 'Pertama Bertemu', text: 'Ceritakan momen singkat di sini.' })}
+        renderItem={(item, _idx, update) => (
+          <div className="space-y-2">
+            <TextField label="Tanggal / Tahun" value={item.date} onChange={(date) => update({ date })} />
+            <TextField label="Judul" value={item.title} onChange={(title) => update({ title })} />
+            <TextAreaField label="Cerita" value={item.text} onChange={(text) => update({ text })} rows={3} />
+          </div>
+        )}
+      />
+    </div>
   )
 }

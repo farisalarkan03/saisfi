@@ -2,9 +2,10 @@ import { useState, useEffect } from 'react'
 import { Link } from 'react-router-dom'
 import {
   Heart, FileSpreadsheet, MessageCircle, Timer, Images, Layers,
-  ChevronRight, Menu, X, Sparkles,
-  CalendarDays, ArrowRight
+  ChevronRight, ChevronDown, ChevronUp, Menu, X, Sparkles,
+  CalendarDays, ArrowRight, Check, XCircle
 } from 'lucide-react'
+import { PAID_PLAN_LIST } from '@/lib/plans'
 
 // ─── Navbar ──────────────────────────────────────────────────────────────────
 function Navbar() {
@@ -38,10 +39,10 @@ function Navbar() {
         </Link>
 
         {/* Desktop Nav */}
-        <nav className="hidden items-center gap-8 md:flex">
+        <nav className="hidden items-center gap-7 md:flex">
           {[
             { label: 'Fitur', href: '#fitur' },
-            { label: 'Cara Kerja', href: '#cara-kerja' },
+            { label: 'Harga', href: '#harga' },
             { label: 'Template', href: '#template' },
           ].map((item) => (
             <a
@@ -52,6 +53,9 @@ function Navbar() {
               {item.label}
             </a>
           ))}
+          <Link to="/contoh" className="text-sm font-medium text-neutral-600 transition hover:text-neutral-900">
+            Contoh
+          </Link>
         </nav>
 
         {/* Desktop CTA */}
@@ -86,7 +90,7 @@ function Navbar() {
         <div className="border-t border-neutral-100 bg-white px-5 pb-5 md:hidden">
           {[
             { label: 'Fitur', href: '#fitur' },
-            { label: 'Cara Kerja', href: '#cara-kerja' },
+            { label: 'Harga', href: '#harga' },
             { label: 'Template', href: '#template' },
           ].map((item) => (
             <a
@@ -98,6 +102,13 @@ function Navbar() {
               {item.label}
             </a>
           ))}
+          <Link
+            to="/contoh"
+            onClick={() => setMobileOpen(false)}
+            className="block py-3 text-sm font-medium text-neutral-700"
+          >
+            Contoh Undangan
+          </Link>
           <div className="mt-3 flex flex-col gap-2">
             <Link
               to="/admin/login"
@@ -564,6 +575,129 @@ function TemplatesSection() {
   )
 }
 
+// ─── Pricing Section (Silver, Gold, Platinum) ────────────────────────────────
+function PricingSection() {
+  const [expanded, setExpanded] = useState(false)
+  const waAdminUrl = `https://wa.me/6281234567890?text=${encodeURIComponent(
+    'Halo Admin SAISFI, saya ingin pesan undangan Terima Beres Dibuatin Admin.',
+  )}`
+
+  return (
+    <section id="harga" className="bg-neutral-50/70 py-20">
+      <div className="mx-auto max-w-6xl px-5">
+        <div className="text-center">
+          <span className="inline-flex items-center gap-1.5 rounded-full bg-amber-50 px-3.5 py-1 text-xs font-medium text-amber-800">
+            <Sparkles size={13} /> Harga Terjangkau
+          </span>
+          <h2
+            className="mt-3 text-3xl font-bold text-neutral-900 sm:text-4xl"
+            style={{ fontFamily: "'Playfair Display', serif" }}
+          >
+            Pilih Paket Sesuai Kebutuhan
+          </h2>
+          <p className="mx-auto mt-3 max-w-xl text-sm text-neutral-600">
+            Coba susun undangan gratis di Builder terlebih dahulu. Bayar sekali saja saat siap disebar ke tamu, aktif selamanya.
+          </p>
+        </div>
+
+        <div className="mt-12 grid gap-6 md:grid-cols-3">
+          {PAID_PLAN_LIST.map((plan) => {
+            const visibleFeatures = expanded ? plan.features : plan.features.slice(0, 8)
+            return (
+              <div
+                key={plan.code}
+                className={`relative flex flex-col overflow-hidden rounded-2xl border bg-white shadow-xs transition hover:shadow-md ${
+                  plan.popular ? 'border-amber-600 ring-2 ring-amber-600/15' : 'border-neutral-200'
+                }`}
+              >
+                {plan.popular && (
+                  <div className="bg-amber-600 py-1 text-center text-[11px] font-semibold uppercase tracking-wider text-white">
+                    Paling Laris
+                  </div>
+                )}
+
+                <div className="p-6 pb-4 text-center">
+                  <h3 className="text-xl font-bold text-neutral-900">{plan.name}</h3>
+                  <p className="mt-1 min-h-[32px] text-xs text-neutral-500">{plan.tagline}</p>
+                  <div className="mt-4 rounded-xl bg-neutral-900 py-3 text-white">
+                    <span className="text-2xl font-extrabold">{plan.priceLabel}</span>
+                    <span className="ml-1 text-xs text-neutral-300">/ selamanya</span>
+                  </div>
+                </div>
+
+                <div className="flex-1 px-6 pb-4">
+                  <ul className="space-y-2 text-xs">
+                    {visibleFeatures.map((f) => (
+                      <li key={f.label} className="flex items-start gap-2">
+                        {f.included ? (
+                          <Check size={14} className="mt-0.5 shrink-0 text-emerald-600" />
+                        ) : (
+                          <XCircle size={14} className="mt-0.5 shrink-0 text-rose-400" />
+                        )}
+                        <span className={f.included ? 'text-neutral-800' : 'text-neutral-400 line-through'}>
+                          {f.label}
+                        </span>
+                      </li>
+                    ))}
+                  </ul>
+
+                  {plan.features.length > 8 && (
+                    <button
+                      type="button"
+                      onClick={() => setExpanded((v) => !v)}
+                      className="mt-4 flex w-full items-center justify-center gap-1 border-t border-neutral-100 pt-3 text-xs font-medium text-neutral-600 hover:text-neutral-900"
+                    >
+                      {expanded ? (
+                        <>
+                          Tampilkan Lebih Sedikit <ChevronUp size={14} />
+                        </>
+                      ) : (
+                        <>
+                          Tampilkan Lebih Banyak <ChevronDown size={14} />
+                        </>
+                      )}
+                    </button>
+                  )}
+                </div>
+
+                <div className="border-t border-neutral-100 p-6 pt-4">
+                  <Link
+                    to="/admin/login"
+                    className={`block w-full rounded-xl py-2.5 text-center text-xs font-semibold transition ${
+                      plan.popular
+                        ? 'bg-amber-700 text-white hover:bg-amber-800'
+                        : 'bg-neutral-900 text-white hover:bg-neutral-800'
+                    }`}
+                  >
+                    Pilih Paket {plan.name}
+                  </Link>
+                </div>
+              </div>
+            )
+          })}
+        </div>
+
+        <div className="mt-10 flex flex-col items-center justify-center gap-3 sm:flex-row">
+          <Link
+            to="/admin/login"
+            className="inline-flex items-center gap-2 rounded-xl bg-neutral-900 px-6 py-3 text-xs font-semibold text-white hover:bg-neutral-800"
+          >
+            Buat Undangan Gratis <ChevronRight size={14} />
+          </Link>
+          <a
+            href={waAdminUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex items-center gap-2 rounded-xl border border-emerald-600 bg-white px-6 py-3 text-xs font-semibold text-emerald-700 hover:bg-emerald-50"
+          >
+            <MessageCircle size={15} /> Terima Beres Dibuatin Admin
+          </a>
+        </div>
+      </div>
+    </section>
+  )
+}
+
 // ─── CTA Section ──────────────────────────────────────────────────────────────
 function CTASection() {
   return (
@@ -634,14 +768,25 @@ function Footer() {
             Platform undangan pernikahan digital yang elegan dan mudah digunakan.
           </p>
 
-          <div className="flex items-center gap-6 text-xs text-neutral-500">
+          <div className="flex flex-wrap items-center justify-center gap-5 text-xs text-neutral-500">
+            <Link to="/contoh" className="hover:text-neutral-800">Contoh</Link>
+            <a href="#harga" className="hover:text-neutral-800">Harga</a>
+            <Link to="/syarat-ketentuan" className="hover:text-neutral-800">Syarat &amp; Ketentuan</Link>
+            <Link to="/kebijakan-privasi" className="hover:text-neutral-800">Kebijakan Privasi</Link>
             <Link to="/admin/login" className="hover:text-neutral-800">Masuk</Link>
-            <a href="#fitur" className="hover:text-neutral-800">Fitur</a>
-            <a href="#template" className="hover:text-neutral-800">Template</a>
           </div>
         </div>
 
-        <div className="mt-8 border-t border-neutral-100 pt-6 text-center text-xs text-neutral-400">
+        <div className="mt-6 flex flex-wrap items-center justify-center gap-2 text-[11px] text-neutral-500">
+          <span className="font-medium text-neutral-600">Support Pembayaran:</span>
+          {['QRIS', 'BCA', 'BRI', 'BNI', 'Mandiri', 'GoPay', 'OVO', 'DANA'].map((m) => (
+            <span key={m} className="rounded border border-neutral-200 bg-neutral-50 px-2 py-0.5 font-medium">
+              {m}
+            </span>
+          ))}
+        </div>
+
+        <div className="mt-6 border-t border-neutral-100 pt-6 text-center text-xs text-neutral-400">
           © {new Date().getFullYear()} SAISFI · Undangan Pernikahan Digital
         </div>
       </div>
@@ -660,6 +805,7 @@ export default function LandingPage() {
         <FeaturesSection />
         <HowItWorksSection />
         <TemplatesSection />
+        <PricingSection />
         <CTASection />
       </main>
       <Footer />

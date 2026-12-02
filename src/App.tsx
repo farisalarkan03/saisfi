@@ -3,21 +3,28 @@ import RequireAuth from '@/components/RequireAuth'
 import RequireSuperAdmin from '@/components/RequireSuperAdmin'
 import LandingPage from '@/pages/LandingPage'
 import BuilderPage from '@/pages/admin/BuilderPage'
+import CheckInPage from '@/pages/admin/CheckInPage'
 import GuestsPage from '@/pages/admin/GuestsPage'
 import InvitationsPage from '@/pages/admin/InvitationsPage'
 import LoginPage from '@/pages/admin/LoginPage'
 import NewInvitationPage from '@/pages/admin/NewInvitationPage'
 import SuperAdminPage from '@/pages/superadmin/SuperAdminPage'
 import NotFound from '@/pages/NotFound'
+import ExamplesPage from '@/pages/public/ExamplesPage'
 import InvitationPage from '@/pages/public/InvitationPage'
+import LegalPage from '@/pages/public/LegalPage'
 import SharedGuestsPage from '@/pages/public/SharedGuestsPage'
 
 export default function App() {
   return (
     <BrowserRouter>
       <Routes>
-        {/* Landing Page SAISFI */}
+        {/* Landing Page & Halaman Informasi SAISFI */}
         <Route path="/" element={<LandingPage />} />
+        <Route path="/harga" element={<LandingPage />} />
+        <Route path="/contoh" element={<ExamplesPage />} />
+        <Route path="/syarat-ketentuan" element={<LegalPage kind="terms" />} />
+        <Route path="/kebijakan-privasi" element={<LegalPage kind="privacy" />} />
 
         {/* Super Admin */}
         <Route
@@ -61,6 +68,14 @@ export default function App() {
           element={
             <RequireAuth>
               <GuestsPage />
+            </RequireAuth>
+          }
+        />
+        <Route
+          path="/admin/invitations/:id/checkin"
+          element={
+            <RequireAuth>
+              <CheckInPage />
             </RequireAuth>
           }
         />

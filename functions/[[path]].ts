@@ -14,7 +14,24 @@ interface PublicInvitationOgResponse {
   guest_name?: string | null
 }
 
-const RESERVED = new Set(['admin', 'superadmin', 'share', 'assets', 'api', 'login', 'u', 'static', 'favicon', 'robots', 'functions'])
+const RESERVED = new Set([
+  'admin',
+  'superadmin',
+  'share',
+  'assets',
+  'audio',
+  'api',
+  'login',
+  'u',
+  'static',
+  'favicon',
+  'robots',
+  'functions',
+  'contoh',
+  'harga',
+  'syarat-ketentuan',
+  'kebijakan-privasi',
+])
 const SLUG_RE = /^[a-z0-9-]+$/i
 
 export const onRequestGet: PagesFunction<Env> = async ({ request, env, params }) => {

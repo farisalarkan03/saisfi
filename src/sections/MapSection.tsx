@@ -1,5 +1,8 @@
 import { MapPin, ExternalLink } from 'lucide-react'
 import { OrnamentDivider } from '@/components/InvitationContext'
+import { PlanLockBanner } from '@/components/PlanGateNotice'
+import { getPlan } from '@/lib/plans'
+import { useBuilder } from '@/stores/builderStore'
 import type { PropsOf } from '@/types/sections'
 import { TextAreaField, TextField } from './fields/Fields'
 
@@ -57,6 +60,9 @@ export function MapEditor({
   props: PropsOf<'map'>
   onChange: (patch: Partial<PropsOf<'map'>>) => void
 }) {
+  const planCode = useBuilder((s) => s.draft?.plan_code)
+  const canEmbed = getPlan(planCode).embedMaps
+
   return (
     <div className="space-y-4">
       <TextField label="Nama Tempat" value={props.venue} onChange={(venue) => onChange({ venue })} />
@@ -73,8 +79,9 @@ export function MapEditor({
         onChange={(mapsUrl) => onChange({ mapsUrl })}
         placeholder="https://maps.google.com/..."
       />
+      {!canEmbed && <PlanLockBanner required="platinum" featureName="Embed Peta Google Maps Interaktif" />}
       <TextField
-        label="URL Embed Google Maps (opsional)"
+        label="URL Embed Google Maps (Platinum)"
         type="url"
         value={props.embedUrl}
         onChange={(embedUrl) => onChange({ embedUrl })}

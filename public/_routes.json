@@ -1,5 +1,21 @@
 {
   "version": 1,
   "include": ["/*"],
-  "exclude": ["/admin", "/admin/*", "/superadmin", "/superadmin/*", "/share", "/share/*", "/assets/*", "/favicon.svg", "/favicon.ico", "/robots.txt"]
+  "exclude": [
+    "/admin",
+    "/admin/*",
+    "/superadmin",
+    "/superadmin/*",
+    "/share",
+    "/share/*",
+    "/contoh",
+    "/harga",
+    "/syarat-ketentuan",
+    "/kebijakan-privasi",
+    "/assets/*",
+    "/audio/*",
+    "/favicon.svg",
+    "/favicon.ico",
+    "/robots.txt"
+  ]
 }

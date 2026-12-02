@@ -1,3 +1,4 @@
+import type { PlanCode } from '@/lib/plans'
 import type { Theme, InvitationMeta, Section, NewSection } from './sections'
 
 export interface TemplateRow {
@@ -24,6 +25,14 @@ export interface InvitationRow {
   is_published: boolean
   event_date: string | null
   share_token?: string | null
+  plan_code: PlanCode
+  revision_used: number
+  revision_limit: number | null
+  has_published_once: boolean
+  auto_scroll: boolean
+  auto_scroll_speed: 'slow' | 'medium'
+  qr_checkin_enabled: boolean
+  created_by_admin: boolean
   created_at: string
   updated_at: string
 }
@@ -38,6 +47,39 @@ export interface GuestRow {
   wa_sent_at: string | null
   opened_at: string | null
   open_count: number
+  qr_token?: string | null
+  checked_in_at?: string | null
+  checked_in_pax?: number | null
+  created_at: string
+}
+
+export interface RsvpRow {
+  id: string
+  invitation_id?: string
+  guest_id?: string | null
+  guest_name: string
+  attending: boolean
+  pax: number
+  message: string | null
+  sticker_id: string | null
+  owner_reply: string | null
+  owner_replied_at: string | null
+  created_at: string
+}
+
+export interface OrderRow {
+  id: string
+  user_id: string
+  invitation_id: string | null
+  plan_code: Exclude<PlanCode, 'free'>
+  service_mode: 'self_service' | 'done_for_you'
+  amount_idr: number
+  payment_method: string
+  payment_status: 'pending' | 'paid' | 'expired' | 'failed'
+  gateway_ref: string | null
+  checkout_url: string | null
+  customer_note: string | null
+  paid_at: string | null
   created_at: string
 }
 
@@ -51,5 +93,11 @@ export interface PublicInvitation {
   sections: Section[]
   meta: InvitationMeta
   event_date: string | null
+  plan_code?: PlanCode
+  auto_scroll?: boolean
+  auto_scroll_speed?: 'slow' | 'medium'
+  qr_checkin_enabled?: boolean
   guest_name: string | null
+  guest_qr_token?: string | null
+  guest_checked_in_at?: string | null
 }

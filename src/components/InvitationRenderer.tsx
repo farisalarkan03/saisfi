@@ -1,31 +1,52 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import clsx from 'clsx'
+import { ChevronsDown, Pause } from 'lucide-react'
 import { InvitationCtx } from '@/components/InvitationContext'
+import QrPassCard from '@/components/QrPassCard'
+import { getPlan, type PlanCode } from '@/lib/plans'
 import { themeToCssVars } from '@/lib/theme'
 import { sectionRegistry, type SectionDef } from '@/sections/registry'
 import { styleOf } from '@/templates'
 import type { Section, Theme } from '@/types/sections'
 
 interface Props {
+  invSlug?: string
+  guestSlug?: string | null
   templateId: string
   theme: Theme
   sections: Section[]
   coupleTitle?: string
   guestName?: string | null
+  planCode?: PlanCode
+  autoScroll?: boolean
+  autoScrollSpeed?: 'slow' | 'medium'
+  qrCheckinEnabled?: boolean
+  guestQrToken?: string | null
+  guestCheckedInAt?: string | null
   preview?: boolean // true di builder: langsung terbuka, tanpa gerbang cover
 }
 
 export default function InvitationRenderer({
+  invSlug,
+  guestSlug = null,
   templateId,
   theme,
   sections,
   coupleTitle,
   guestName = null,
+  planCode = 'platinum',
+  autoScroll = false,
+  autoScrollSpeed = 'slow',
+  qrCheckinEnabled = false,
+  guestQrToken = null,
+  guestCheckedInAt = null,
   preview = false,
 }: Props) {
   const [opened, setOpened] = useState(preview)
+  const [scrolling, setScrolling] = useState(false)
   const style = useMemo(() => themeToCssVars(theme), [theme])
   const { rootClass } = styleOf(templateId)
+  const entitlement = getPlan(planCode)
 
   const hasVisibleCover = sections.some((s) => s.visible && s.type === 'cover')
   const effectiveOpened = opened || !hasVisibleCover
@@ -34,11 +55,85 @@ export default function InvitationRenderer({
   const resolvedCoupleTitle =
     coupleTitle || (coverSection?.type === 'cover' ? coverSection.props.title : '') || 'Kami'
 
-  const list = sections.filter((s) => s.visible)
+  const canAutoScroll = !preview && effectiveOpened && autoScroll && entitlement.autoScroll
+  const rafRef = useRef<number | null>(null)
+
+  useEffect(() => {
+    if (canAutoScroll) {
+      setScrolling(true)
+    }
+  }, [canAutoScroll])
+
+  useEffect(() => {
+    if (!scrolling || !canAutoScroll) {
+      if (rafRef.current) cancelAnimationFrame(rafRef.current)
+      return
+    }
+
+    const pxPerFrame = autoScrollSpeed === 'medium' ? 1.15 : 0.6
+    let acc = 0
+
+    const stopOnUserInteract = () => setScrolling(false)
+    window.addEventListener('wheel', stopOnUserInteract, { passive: true })
+    window.addEventListener('touchstart', stopOnUserInteract, { passive: true })
+
+    const step = () => {
+      acc += pxPerFrame
+      if (acc >= 1) {
+        const delta = Math.floor(acc)
+        acc -= delta
+        window.scrollBy(0, delta)
+      }
+      const atBottom =
+        window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 4
+      if (atBottom) {
+        setScrolling(false)
+        return
+      }
+      rafRef.current = requestAnimationFrame(step)
+    }
+
+    rafRef.current = requestAnimationFrame(step)
+    return () => {
+      if (rafRef.current) cancelAnimationFrame(rafRef.current)
+      window.removeEventListener('wheel', stopOnUserInteract)
+      window.removeEventListener('touchstart', stopOnUserInteract)
+    }
+  }, [scrolling, canAutoScroll, autoScrollSpeed])
+
+  // Terapkan gating runtime hanya di undangan publik (di Builder preview tetap menampilkan seluruh section)
+  const list = sections.filter((s) => {
+    if (!s.visible) return false
+    if (preview) return true
+    if (s.type === 'music' && !entitlement.presetMusic) return false
+    if (s.type === 'story' && !entitlement.loveStory) return false
+    if (s.type === 'streaming' && !entitlement.streamingVideo) return false
+    if (s.type === 'gallery' && entitlement.maxGallery <= 0) return false
+    return true
+  })
+
+  function sanitizeProps(section: Section): Section['props'] {
+    if (preview) return section.props
+    if (section.type === 'gallery') {
+      return {
+        ...section.props,
+        images: section.props.images.slice(0, entitlement.maxGallery),
+      }
+    }
+    if (section.type === 'map' && !entitlement.embedMaps) {
+      return { ...section.props, embedUrl: '' }
+    }
+    if (section.type === 'gift' && !entitlement.giftAccount) {
+      return { ...section.props, accounts: [], qrisUrl: '' }
+    }
+    return section.props
+  }
 
   return (
     <InvitationCtx.Provider
       value={{
+        invSlug,
+        guestSlug,
         guestName,
         opened: effectiveOpened,
         open: () => setOpened(true),
@@ -46,6 +141,7 @@ export default function InvitationRenderer({
         templateId,
         ornament: theme.ornament ?? 'none',
         coupleTitle: resolvedCoupleTitle,
+        planCode,
       }}
     >
       <div
@@ -60,8 +156,33 @@ export default function InvitationRenderer({
         {list.map((s) => {
           const def = sectionRegistry[s.type] as unknown as SectionDef
           if (!def) return null
-          return <def.Render key={s.id} props={s.props as never} />
+          return <def.Render key={s.id} props={sanitizeProps(s) as never} />
         })}
+
+        {!preview &&
+          effectiveOpened &&
+          entitlement.qrCheckin &&
+          qrCheckinEnabled &&
+          guestName &&
+          guestQrToken && (
+            <QrPassCard
+              guestName={guestName}
+              qrToken={guestQrToken}
+              checkedInAt={guestCheckedInAt}
+            />
+          )}
+
+        {canAutoScroll && (
+          <button
+            type="button"
+            onClick={() => setScrolling((v) => !v)}
+            title={scrolling ? 'Jeda Auto Scroll' : 'Lanjutkan Auto Scroll'}
+            className="inv-btn fixed bottom-5 left-5 z-40 flex items-center gap-1.5 rounded-full px-3 py-2 text-[11px] font-medium shadow-lg"
+          >
+            {scrolling ? <Pause size={13} /> : <ChevronsDown size={13} />}
+            <span>{scrolling ? 'Auto Scroll' : 'Scroll'}</span>
+          </button>
+        )}
       </div>
     </InvitationCtx.Provider>
   )

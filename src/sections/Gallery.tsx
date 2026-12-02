@@ -1,8 +1,10 @@
 import { useRef, useState } from 'react'
 import { ChevronLeft, ChevronRight, Loader2, Plus, Upload, X } from 'lucide-react'
 import { OrnamentDivider, useInvitation } from '@/components/InvitationContext'
+import { PlanLockBanner } from '@/components/PlanGateNotice'
 import { useSession } from '@/hooks/useSession'
 import { uploadImage } from '@/lib/image'
+import { getPlan } from '@/lib/plans'
 import { useBuilder } from '@/stores/builderStore'
 import { styleOf } from '@/templates'
 import type { PropsOf } from '@/types/sections'
@@ -174,6 +176,9 @@ export function GalleryEditor({
 }) {
   const { session } = useSession()
   const invitationId = useBuilder((s) => s.draft?.id)
+  const planCode = useBuilder((s) => s.draft?.plan_code)
+  const entitlement = getPlan(planCode)
+  const maxAllowed = entitlement.maxGallery > 0 ? entitlement.maxGallery : 5
   const fileRef = useRef<HTMLInputElement>(null)
   const [uploading, setUploading] = useState(false)
   const [urlInput, setUrlInput] = useState('')
@@ -185,12 +190,17 @@ export function GalleryEditor({
       setError('Sesi admin tidak ditemukan')
       return
     }
+    const remaining = maxAllowed - props.images.length
+    if (remaining <= 0) {
+      setError(`Batas maksimal galeri paket ${entitlement.name} adalah ${maxAllowed} foto.`)
+      return
+    }
     setUploading(true)
     setError(null)
     try {
       const uploaded: { url: string; caption: string }[] = []
-      for (const file of Array.from(files)) {
-        const url = await uploadImage(session.user.id, invitationId, file)
+      for (const file of Array.from(files).slice(0, remaining)) {
+        const url = await uploadImage(session.user.id, invitationId, file, entitlement.galleryHd)
         uploaded.push({ url, caption: '' })
       }
       onChange({ images: [...props.images, ...uploaded] })
@@ -218,6 +228,14 @@ export function GalleryEditor({
 
   return (
     <div className="space-y-4">
+      <div className="rounded-lg border border-neutral-200 bg-neutral-50 px-3 py-2 text-[11px] text-neutral-600">
+        Kuota galeri paket <strong>{entitlement.name}</strong>:{' '}
+        <strong>{props.images.length} / {entitlement.maxGallery || 0}</strong> foto
+        {entitlement.galleryHd ? ' (Kualitas HD)' : ''}
+      </div>
+      {entitlement.maxGallery === 0 && (
+        <PlanLockBanner required="silver" featureName="Galeri Foto Publik" />
+      )}
       <SelectField
         label="Varian Galeri"
         value={props.variant}

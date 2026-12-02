@@ -14,6 +14,7 @@ import clsx from 'clsx'
 import {
   ArrowLeft,
   Check,
+  Crown,
   ExternalLink,
   Eye,
   EyeOff,
@@ -21,12 +22,16 @@ import {
   GripVertical,
   Layers,
   Plus,
+  QrCode,
   SlidersHorizontal,
   Trash2,
   Users,
 } from 'lucide-react'
 import InvitationRenderer from '@/components/InvitationRenderer'
 import PhoneFrame from '@/components/PhoneFrame'
+import { PlanBadge, PlanLockBanner } from '@/components/PlanGateNotice'
+import UpgradePlanModal from '@/components/UpgradePlanModal'
+import { getPlan } from '@/lib/plans'
 import { supabase } from '@/lib/supabase'
 import { validateInvitationSlug } from '@/lib/slug'
 import { FONT_BODY_OPTIONS, FONT_HEADING_OPTIONS } from '@/lib/theme'
@@ -65,6 +70,8 @@ export default function BuilderPage() {
   const [rightTab, setRightTab] = useState<RightTab>('section')
   const [mobilePane, setMobilePane] = useState<MobilePane>('preview')
   const [showAddMenu, setShowAddMenu] = useState(false)
+  const [showUpgradeModal, setShowUpgradeModal] = useState(false)
+  const [publishing, setPublishing] = useState(false)
 
   useEffect(() => {
     if (!id) return
@@ -98,6 +105,13 @@ export default function BuilderPage() {
         wa_message_template: row.wa_message_template,
         is_published: row.is_published,
         event_date: row.event_date,
+        plan_code: row.plan_code ?? 'free',
+        revision_used: row.revision_used ?? 0,
+        revision_limit: row.revision_limit ?? null,
+        has_published_once: row.has_published_once ?? false,
+        auto_scroll: row.auto_scroll ?? false,
+        auto_scroll_speed: row.auto_scroll_speed ?? 'slow',
+        qr_checkin_enabled: row.qr_checkin_enabled ?? false,
       })
 
       if (!tplRes.error && tplRes.data) {
@@ -127,9 +141,11 @@ export default function BuilderPage() {
           sections: draft.sections,
           meta: draft.meta,
           wa_message_template: draft.wa_message_template,
-          is_published: draft.is_published,
           event_date: draft.event_date,
           slug: draft.slug,
+          auto_scroll: draft.auto_scroll,
+          auto_scroll_speed: draft.auto_scroll_speed,
+          qr_checkin_enabled: draft.qr_checkin_enabled,
         })
         .eq('id', draft.id)
 
@@ -165,6 +181,46 @@ export default function BuilderPage() {
 
   const selectedSection = draft.sections.find((s) => s.id === selectedId) ?? null
   const SelectedDef = selectedSection ? sectionRegistry[selectedSection.type] : null
+  const currentPlan = getPlan(draft.plan_code)
+
+  async function handlePublishClick() {
+    if (!draft) return
+    if (draft.plan_code === 'free') {
+      setShowUpgradeModal(true)
+      return
+    }
+    setPublishing(true)
+    setSaveError(null)
+    if (draft.is_published) {
+      const { error } = await supabase
+        .from('invitations')
+        .update({ is_published: false })
+        .eq('id', draft.id)
+      setPublishing(false)
+      if (error) return setSaveError(error.message)
+      patchDraft({ is_published: false })
+      markSaved()
+      return
+    }
+    const { data: res, error } = await supabase.rpc('publish_invitation_revision', {
+      p_invitation_id: draft.id,
+    })
+    setPublishing(false)
+    if (error) return setSaveError(error.message)
+    const row = res as {
+      is_published: boolean
+      revision_used: number
+      revision_limit: number | null
+      has_published_once: boolean
+    }
+    patchDraft({
+      is_published: row.is_published,
+      revision_used: row.revision_used,
+      revision_limit: row.revision_limit,
+      has_published_once: row.has_published_once,
+    })
+    markSaved()
+  }
 
   return (
     <div className="flex h-dvh flex-col bg-neutral-100 text-neutral-900">
@@ -194,7 +250,21 @@ export default function BuilderPage() {
           </div>
         </div>
 
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
+          <button
+            type="button"
+            onClick={() => setShowUpgradeModal(true)}
+            className="inline-flex items-center gap-1 rounded-lg border border-amber-300 bg-amber-50 px-2.5 py-1.5 text-xs font-semibold text-amber-800 hover:bg-amber-100"
+          >
+            <Crown size={13} />
+            {currentPlan.name}
+            {draft.revision_limit !== null && (
+              <span className="ml-1 font-normal text-[10px]">
+                ({draft.revision_used}/{draft.revision_limit} rev)
+              </span>
+            )}
+          </button>
+
           <Link
             to={`/admin/invitations/${draft.id}/guests`}
             className="inline-flex items-center gap-1.5 rounded-lg border border-neutral-300 bg-white px-3 py-1.5 text-xs font-medium text-neutral-700 hover:bg-neutral-50"
@@ -202,17 +272,30 @@ export default function BuilderPage() {
             <Users size={14} /> Tamu
           </Link>
 
+          <Link
+            to={`/admin/invitations/${draft.id}/checkin`}
+            className="inline-flex items-center gap-1.5 rounded-lg border border-neutral-300 bg-white px-3 py-1.5 text-xs font-medium text-neutral-700 hover:bg-neutral-50"
+            title="QR Code Check-in Tamu"
+          >
+            <QrCode size={14} /> Check-in
+          </Link>
+
           <button
             type="button"
-            onClick={() => patchDraft({ is_published: !draft.is_published })}
-            className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-medium ${
+            disabled={publishing}
+            onClick={handlePublishClick}
+            className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-medium disabled:opacity-60 ${
               draft.is_published
                 ? 'bg-emerald-600 text-white hover:bg-emerald-700'
                 : 'bg-neutral-900 text-white hover:bg-neutral-800'
             }`}
           >
             <Globe size={14} />
-            {draft.is_published ? 'Dipublikasikan' : 'Publikasikan'}
+            {draft.plan_code === 'free'
+              ? 'Pilih Paket & Publish'
+              : draft.is_published
+                ? 'Dipublikasikan'
+                : 'Publikasikan'}
           </button>
 
           {draft.is_published && (
@@ -288,10 +371,13 @@ export default function BuilderPage() {
                         setRightTab('section')
                         setShowAddMenu(false)
                       }}
-                      className="flex items-center gap-1.5 rounded-lg border border-neutral-200 bg-white px-2.5 py-1.5 text-left text-xs text-neutral-700 hover:bg-neutral-100 disabled:opacity-40"
+                      className="flex items-center justify-between gap-1.5 rounded-lg border border-neutral-200 bg-white px-2.5 py-1.5 text-left text-xs text-neutral-700 hover:bg-neutral-100 disabled:opacity-40"
                     >
-                      <def.icon size={13} />
-                      <span className="truncate">{def.label}</span>
+                      <span className="flex min-w-0 items-center gap-1.5">
+                        <def.icon size={13} className="shrink-0" />
+                        <span className="truncate">{def.label}</span>
+                      </span>
+                      {def.requiredPlan && <PlanBadge required={def.requiredPlan} />}
                     </button>
                   )
                 })}
@@ -384,6 +470,70 @@ export default function BuilderPage() {
 
             {rightTab === 'theme' && (
               <div className="space-y-4">
+                {/* Fitur Global: Auto Scroll & QR Check-in */}
+                <div className="space-y-3 rounded-xl border border-neutral-200 bg-neutral-50/70 p-3">
+                  <p className="text-xs font-semibold text-neutral-800">Fitur Interaktif Undangan</p>
+                  {!currentPlan.autoScroll && (
+                    <PlanLockBanner
+                      required="gold"
+                      featureName="Auto Scroll Undangan"
+                      onUpgrade={() => setShowUpgradeModal(true)}
+                    />
+                  )}
+                  <label className="flex items-center justify-between gap-2 text-xs text-neutral-700">
+                    <span>Aktifkan Auto Scroll Otomatis (Gold+)</span>
+                    <input
+                      type="checkbox"
+                      checked={draft.auto_scroll}
+                      onChange={(e) => patchDraft({ auto_scroll: e.target.checked })}
+                      className="h-4 w-4 rounded border-neutral-300"
+                    />
+                  </label>
+                  {draft.auto_scroll && (
+                    <SelectField
+                      label="Kecepatan Auto Scroll"
+                      value={draft.auto_scroll_speed}
+                      onChange={(auto_scroll_speed) => patchDraft({ auto_scroll_speed })}
+                      options={[
+                        { value: 'slow', label: 'Pelan & Lembut' },
+                        { value: 'medium', label: 'Sedang' },
+                      ]}
+                    />
+                  )}
+
+                  <hr className="border-neutral-200" />
+                  {!currentPlan.qrCheckin && (
+                    <PlanLockBanner
+                      required="platinum"
+                      featureName="QR Code Check-in Tamu"
+                      onUpgrade={() => setShowUpgradeModal(true)}
+                    />
+                  )}
+                  <label className="flex items-center justify-between gap-2 text-xs text-neutral-700">
+                    <span>Tampilkan E-Pass QR di Undangan Tamu (Platinum)</span>
+                    <input
+                      type="checkbox"
+                      checked={draft.qr_checkin_enabled}
+                      onChange={(e) => patchDraft({ qr_checkin_enabled: e.target.checked })}
+                      className="h-4 w-4 rounded border-neutral-300"
+                    />
+                  </label>
+                  <Link
+                    to={`/admin/invitations/${draft.id}/checkin`}
+                    className="inline-flex w-full items-center justify-center gap-1.5 rounded-lg border border-neutral-300 bg-white px-3 py-1.5 text-xs font-medium text-neutral-700 hover:bg-neutral-50"
+                  >
+                    <QrCode size={13} /> Buka Halaman Scanner Check-in
+                  </Link>
+                </div>
+
+                {!currentPlan.customColor && (
+                  <PlanLockBanner
+                    required="platinum"
+                    featureName="Custom Warna & Style Font Bebas"
+                    onUpgrade={() => setShowUpgradeModal(true)}
+                  />
+                )}
+
                 <ColorField
                   label="Warna Utama (Primary)"
                   value={draft.theme.primary}
@@ -541,6 +691,16 @@ export default function BuilderPage() {
           </div>
         </aside>
       </div>
+
+      {showUpgradeModal && (
+        <UpgradePlanModal
+          invitationId={draft.id}
+          invitationTitle={draft.title}
+          invitationSlug={draft.slug}
+          currentPlan={draft.plan_code}
+          onClose={() => setShowUpgradeModal(false)}
+        />
+      )}
     </div>
   )
 }

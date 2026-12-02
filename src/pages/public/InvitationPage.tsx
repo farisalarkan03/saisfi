@@ -55,11 +55,19 @@ export default function InvitationPage() {
 
   return (
     <InvitationRenderer
+      invSlug={inv.slug}
+      guestSlug={guestSlug ?? null}
       templateId={inv.template_id}
       theme={inv.theme}
       sections={inv.sections}
       coupleTitle={inv.title}
       guestName={inv.guest_name}
+      planCode={inv.plan_code ?? 'silver'}
+      autoScroll={inv.auto_scroll ?? false}
+      autoScrollSpeed={inv.auto_scroll_speed ?? 'slow'}
+      qrCheckinEnabled={inv.qr_checkin_enabled ?? false}
+      guestQrToken={inv.guest_qr_token ?? null}
+      guestCheckedInAt={inv.guest_checked_in_at ?? null}
     />
   )
 }

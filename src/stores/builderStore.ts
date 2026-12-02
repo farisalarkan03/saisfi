@@ -17,6 +17,13 @@ export type Draft = Pick<
   | 'wa_message_template'
   | 'is_published'
   | 'event_date'
+  | 'plan_code'
+  | 'revision_used'
+  | 'revision_limit'
+  | 'has_published_once'
+  | 'auto_scroll'
+  | 'auto_scroll_speed'
+  | 'qr_checkin_enabled'
 >
 
 interface BuilderState {

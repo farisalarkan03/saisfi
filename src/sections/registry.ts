@@ -6,12 +6,15 @@ import {
   Image,
   Images,
   MapPin,
+  MessageSquareHeart,
   Music as MusicIcon,
   Quote as QuoteIcon,
+  Radio,
   Sparkles,
   Timer,
   Users,
 } from 'lucide-react'
+import type { PaidPlanCode } from '@/lib/plans'
 import type { PropsOf, SectionType } from '@/types/sections'
 import Closing, { ClosingEditor } from './Closing'
 import Countdown, { CountdownEditor } from './Countdown'
@@ -23,13 +26,16 @@ import GiftSection, { GiftEditor } from './Gift'
 import MapSection, { MapEditor } from './MapSection'
 import Music, { MusicEditor } from './Music'
 import Quote, { QuoteEditor } from './Quote'
+import Rsvp, { RsvpEditor } from './Rsvp'
 import Story, { StoryEditor } from './Story'
+import Streaming, { StreamingEditor } from './Streaming'
 
 export interface SectionDef<T extends SectionType = SectionType> {
   type: T
   label: string
   icon: LucideIcon
   singleton?: boolean // hanya boleh 1 per undangan
+  requiredPlan?: PaidPlanCode
   defaultProps: PropsOf<T>
   Render: React.FC<{ props: PropsOf<T> }>
   Editor: React.FC<{ props: PropsOf<T>; onChange: (patch: Partial<PropsOf<T>>) => void }>
@@ -161,6 +167,7 @@ export const sectionRegistry: { [K in SectionType]: SectionDef<K> } = {
     type: 'story',
     label: 'Kisah Cinta',
     icon: BookHeart,
+    requiredPlan: 'gold',
     defaultProps: {
       items: [],
     },
@@ -199,13 +206,45 @@ export const sectionRegistry: { [K in SectionType]: SectionDef<K> } = {
     label: 'Musik',
     icon: MusicIcon,
     singleton: true,
+    requiredPlan: 'silver',
     defaultProps: {
-      url: '',
-      title: '',
+      url: '/audio/romantic-piano.m4a',
+      title: 'Romantic Piano',
       autoplay: true,
     },
     Render: Music,
     Editor: MusicEditor,
+  },
+  streaming: {
+    type: 'streaming',
+    label: 'Streaming & Video',
+    icon: Radio,
+    singleton: true,
+    requiredPlan: 'gold',
+    defaultProps: {
+      title: 'Live Streaming & Video',
+      platform: 'YouTube Live',
+      streamUrl: '',
+      embedVideoUrl: '',
+      scheduleNote: '',
+    },
+    Render: Streaming,
+    Editor: StreamingEditor,
+  },
+  rsvp: {
+    type: 'rsvp',
+    label: 'RSVP & Ucapan',
+    icon: MessageSquareHeart,
+    singleton: true,
+    requiredPlan: 'silver',
+    defaultProps: {
+      title: 'Konfirmasi Kehadiran & Ucapan',
+      subtitle: 'Mohon konfirmasi kehadiran serta kirimkan doa terbaik Anda.',
+      enableStickers: true,
+      maxPax: 5,
+    },
+    Render: Rsvp,
+    Editor: RsvpEditor,
   },
 }
 

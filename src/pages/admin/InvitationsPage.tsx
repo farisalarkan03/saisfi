@@ -1,7 +1,9 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { ExternalLink, Globe, Pencil, Plus, Trash2, Users } from 'lucide-react'
+import { Crown, ExternalLink, Globe, Pencil, Plus, QrCode, Trash2, Users } from 'lucide-react'
 import AdminLayout from '@/components/AdminLayout'
+import UpgradePlanModal from '@/components/UpgradePlanModal'
+import { getPlan } from '@/lib/plans'
 import { supabase } from '@/lib/supabase'
 import type { InvitationRow } from '@/types/db'
 
@@ -16,6 +18,7 @@ export default function InvitationsPage() {
   const [stats, setStats] = useState<Record<string, GuestStats>>({})
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
+  const [upgradeInv, setUpgradeInv] = useState<InvitationRow | null>(null)
 
   async function load() {
     setLoading(true)
@@ -56,12 +59,23 @@ export default function InvitationsPage() {
   }, [])
 
   async function togglePublish(inv: InvitationRow) {
+    if (!inv.is_published && inv.plan_code === 'free') {
+      setUpgradeInv(inv)
+      return
+    }
     const next = !inv.is_published
-    const { error: err } = await supabase
-      .from('invitations')
-      .update({ is_published: next })
-      .eq('id', inv.id)
-    if (err) return setError(err.message)
+    if (next) {
+      const { error: err } = await supabase.rpc('publish_invitation_revision', {
+        p_invitation_id: inv.id,
+      })
+      if (err) return setError(err.message)
+    } else {
+      const { error: err } = await supabase
+        .from('invitations')
+        .update({ is_published: false })
+        .eq('id', inv.id)
+      if (err) return setError(err.message)
+    }
     setItems((prev) => prev.map((x) => (x.id === inv.id ? { ...x, is_published: next } : x)))
   }
 
@@ -128,7 +142,16 @@ export default function InvitationsPage() {
                     </button>
                   </div>
 
-                  <p className="mt-2 text-xs text-neutral-500">Template: {inv.template_id}</p>
+                  <div className="mt-2 flex flex-wrap items-center gap-2 text-xs text-neutral-500">
+                    <span>Template: {inv.template_id}</span>
+                    <button
+                      type="button"
+                      onClick={() => setUpgradeInv(inv)}
+                      className="inline-flex items-center gap-1 rounded-md bg-amber-50 px-2 py-0.5 text-[11px] font-semibold text-amber-800 hover:bg-amber-100"
+                    >
+                      <Crown size={11} /> {getPlan(inv.plan_code).name}
+                    </button>
+                  </div>
 
                   {st && (
                     <div className="mt-4 grid grid-cols-3 gap-2 rounded-xl bg-neutral-50 p-2.5 text-center text-xs">
@@ -161,6 +184,13 @@ export default function InvitationsPage() {
                   >
                     <Users size={13} /> Tamu
                   </Link>
+                  <Link
+                    to={`/admin/invitations/${inv.id}/checkin`}
+                    className="rounded-lg border border-neutral-200 p-1.5 text-neutral-600 hover:bg-neutral-100"
+                    title="QR Code Check-in Tamu"
+                  >
+                    <QrCode size={14} />
+                  </Link>
                   {inv.is_published && (
                     <a
                       href={`/${inv.slug}`}
@@ -185,6 +215,16 @@ export default function InvitationsPage() {
             )
           })}
         </div>
+      )}
+
+      {upgradeInv && (
+        <UpgradePlanModal
+          invitationId={upgradeInv.id}
+          invitationTitle={upgradeInv.title}
+          invitationSlug={upgradeInv.slug}
+          currentPlan={upgradeInv.plan_code ?? 'free'}
+          onClose={() => setUpgradeInv(null)}
+        />
       )}
     </AdminLayout>
   )
