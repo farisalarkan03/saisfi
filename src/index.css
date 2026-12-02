@@ -1,0 +1,146 @@
+@import "tailwindcss";
+
+:root {
+  color-scheme: light;
+}
+
+/* Variabel tema di-set inline oleh InvitationRenderer */
+.inv-root {
+  background: var(--c-background, #fbf7f0);
+  color: var(--c-text, #3b3226);
+  font-family: var(--font-body, 'Cormorant Garamond', Georgia, serif);
+}
+
+.inv-heading {
+  font-family: var(--font-heading, 'Parisienne', 'Playfair Display', serif);
+}
+
+.inv-arabic {
+  font-family: 'Amiri', serif;
+  direction: rtl;
+  line-height: 2.1;
+}
+
+.inv-sc {
+  font-size: 0.78rem;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  font-weight: 600;
+}
+
+.inv-surface {
+  background: var(--c-surface, #ffffff);
+  border-radius: var(--radius, 0.75rem);
+}
+
+.inv-btn {
+  background: var(--c-primary, #b8975a);
+  color: #ffffff;
+  border-radius: var(--radius, 0.75rem);
+  transition: opacity 0.2s ease, transform 0.15s ease, background-color 0.25s ease;
+}
+
+.inv-btn:hover {
+  opacity: 0.9;
+}
+
+.inv-btn:active {
+  transform: scale(0.98);
+}
+
+.inv-btn-outline {
+  border: 1px solid var(--c-primary, #b8975a);
+  color: var(--c-primary, #b8975a);
+  border-radius: var(--radius, 0.75rem);
+  transition: background-color 0.25s ease, color 0.25s ease;
+}
+
+.inv-btn-outline:hover {
+  background: var(--c-primary, #b8975a);
+  color: #ffffff;
+}
+
+/* Variasi halus per template */
+.tpl-elegant {
+  letter-spacing: 0.01em;
+}
+
+.tpl-dusty {
+  letter-spacing: 0.01em;
+}
+
+.tpl-rustic {
+  letter-spacing: 0.015em;
+}
+
+.tpl-minimal {
+  letter-spacing: 0.02em;
+}
+
+/* Animasi tirai cover & botani */
+.inv-cover-curtain {
+  transition: transform 1.35s cubic-bezier(0.77, 0, 0.18, 1), opacity 0.6s ease;
+}
+
+.inv-cover-curtain.is-open {
+  transform: translateY(-105%);
+  pointer-events: none;
+}
+
+@keyframes invSway {
+  from {
+    transform: rotate(-1.5deg);
+  }
+  to {
+    transform: rotate(1.7deg);
+  }
+}
+
+.inv-sway {
+  transform-box: view-box;
+  transform-origin: 0 0;
+  animation: invSway 9s ease-in-out infinite alternate;
+}
+
+.inv-sway-slow {
+  transform-box: view-box;
+  transform-origin: 70% 20%;
+  animation: invSway 11s ease-in-out infinite alternate;
+}
+
+@keyframes invFadeUp {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.inv-fade-up {
+  animation: invFadeUp 0.75s ease-out both;
+}
+
+@keyframes invBob {
+  50% {
+    transform: translateY(6px);
+  }
+}
+
+.inv-bob {
+  animation: invBob 2.4s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .inv-sway,
+  .inv-sway-slow,
+  .inv-fade-up,
+  .inv-bob {
+    animation: none !important;
+  }
+  .inv-cover-curtain {
+    transition-duration: 0.01s !important;
+  }
+}
