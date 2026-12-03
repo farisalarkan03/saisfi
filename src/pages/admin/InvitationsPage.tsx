@@ -125,7 +125,7 @@ export default function InvitationsPage() {
       actions={
         <Link
           to="/admin/invitations/new"
-          className="inline-flex items-center gap-1.5 rounded-full bg-[#18181B] px-4 py-2 text-xs font-semibold text-white shadow-xs transition hover:bg-[#FF5A2C]"
+          className="inline-flex items-center gap-1.5 rounded-full bg-[#111315] px-4 py-2 text-xs font-semibold text-white shadow-xs transition hover:bg-[#1E7AD2]"
         >
           <Plus size={14} /> Buat Undangan
         </Link>
@@ -143,7 +143,7 @@ export default function InvitationsPage() {
 
       {/* Ringkasan KPI Bento (Finexy style) */}
       <div className="mb-6 grid grid-cols-2 gap-4 lg:grid-cols-4">
-        <div className="rounded-[24px] bg-gradient-to-br from-[#FF6B3D] to-[#E9451E] p-5 text-white shadow-md shadow-[#FF5A2C]/20">
+        <div className="rounded-[24px] bg-gradient-to-br from-[#1E7AD2] to-[#3DA2EC] p-5 text-white shadow-md shadow-[#1E7AD2]/20">
           <div className="flex items-center justify-between">
             <span className="text-xs font-medium text-white/90">Total Undangan</span>
             <span className="flex h-8 w-8 items-center justify-center rounded-full bg-white/20">
@@ -159,7 +159,7 @@ export default function InvitationsPage() {
         <div className="rounded-[24px] border border-black/[0.04] bg-white p-5 shadow-[0_2px_14px_rgba(0,0,0,0.03)]">
           <div className="flex items-center justify-between">
             <span className="text-xs font-medium text-neutral-500">Total Tamu</span>
-            <span className="flex h-8 w-8 items-center justify-center rounded-full bg-[#F4F5F7] text-neutral-700">
+            <span className="flex h-8 w-8 items-center justify-center rounded-full bg-[#F6F8FB] text-neutral-700">
               <Users size={15} />
             </span>
           </div>
@@ -170,7 +170,7 @@ export default function InvitationsPage() {
         <div className="rounded-[24px] border border-black/[0.04] bg-white p-5 shadow-[0_2px_14px_rgba(0,0,0,0.03)]">
           <div className="flex items-center justify-between">
             <span className="text-xs font-medium text-neutral-500">WA Terkirim</span>
-            <span className="flex h-8 w-8 items-center justify-center rounded-full bg-[#F4F5F7] text-neutral-700">
+            <span className="flex h-8 w-8 items-center justify-center rounded-full bg-[#F6F8FB] text-neutral-700">
               <Send size={15} />
             </span>
           </div>
@@ -181,7 +181,7 @@ export default function InvitationsPage() {
         <div className="rounded-[24px] border border-black/[0.04] bg-white p-5 shadow-[0_2px_14px_rgba(0,0,0,0.03)]">
           <div className="flex items-center justify-between">
             <span className="text-xs font-medium text-neutral-500">Undangan Dibuka</span>
-            <span className="flex h-8 w-8 items-center justify-center rounded-full bg-[#F4F5F7] text-neutral-700">
+            <span className="flex h-8 w-8 items-center justify-center rounded-full bg-[#F6F8FB] text-neutral-700">
               <Eye size={15} />
             </span>
           </div>
@@ -204,7 +204,7 @@ export default function InvitationsPage() {
           </p>
           <Link
             to="/admin/invitations/new"
-            className="mt-5 inline-flex items-center gap-1.5 rounded-full bg-[#18181B] px-5 py-2.5 text-xs font-semibold text-white hover:bg-[#FF5A2C]"
+            className="mt-5 inline-flex items-center gap-1.5 rounded-full bg-[#111315] px-5 py-2.5 text-xs font-semibold text-white hover:bg-[#1E7AD2]"
           >
             <Plus size={14} /> Buat Undangan Baru
           </Link>
@@ -231,7 +231,7 @@ export default function InvitationsPage() {
                       className={`inline-flex items-center gap-1 rounded-full px-3 py-1 text-[11px] font-semibold transition ${
                         inv.is_published
                           ? 'bg-emerald-500/15 text-emerald-700 hover:bg-emerald-500/25'
-                          : 'bg-[#F4F5F7] text-neutral-600 hover:bg-neutral-200'
+                          : 'bg-[#F6F8FB] text-neutral-600 hover:bg-neutral-200'
                       }`}
                     >
                       <Globe size={11} />
@@ -240,20 +240,20 @@ export default function InvitationsPage() {
                   </div>
 
                   <div className="mt-3 flex flex-wrap items-center gap-2 text-xs text-neutral-500">
-                    <span className="rounded-full bg-[#F4F5F7] px-2.5 py-0.5 text-[11px] font-medium text-neutral-700">
+                    <span className="rounded-full bg-[#F6F8FB] px-2.5 py-0.5 text-[11px] font-medium text-neutral-700">
                       {inv.template_id}
                     </span>
                     <button
                       type="button"
                       onClick={() => setUpgradeInv(inv)}
-                      className="inline-flex items-center gap-1 rounded-full bg-[#FF5A2C]/12 px-2.5 py-0.5 text-[11px] font-semibold text-[#FF5A2C] hover:bg-[#FF5A2C]/20"
+                      className="inline-flex items-center gap-1 rounded-full bg-[#1E7AD2]/12 px-2.5 py-0.5 text-[11px] font-semibold text-[#1E7AD2] hover:bg-[#1E7AD2]/20"
                     >
                       <Crown size={11} /> {plan.name}
                     </button>
                   </div>
 
                   {st && (
-                    <div className="mt-4 grid grid-cols-3 gap-2 rounded-2xl bg-[#F7F7F9] p-3 text-center text-xs">
+                    <div className="mt-4 grid grid-cols-3 gap-2 rounded-2xl bg-[#F6F8FB] p-3 text-center text-xs">
                       <div>
                         <p className="text-sm font-bold text-neutral-900 tabular-nums">{st.total}</p>
                         <p className="text-[10px] text-neutral-500">Tamu</p>
@@ -263,7 +263,7 @@ export default function InvitationsPage() {
                         <p className="text-[10px] text-neutral-500">Terkirim</p>
                       </div>
                       <div>
-                        <p className="text-sm font-bold text-[#FF5A2C] tabular-nums">{st.opened}</p>
+                        <p className="text-sm font-bold text-[#1E7AD2] tabular-nums">{st.opened}</p>
                         <p className="text-[10px] text-neutral-500">Dibuka</p>
                       </div>
                     </div>
@@ -273,19 +273,19 @@ export default function InvitationsPage() {
                 <div className="mt-5 flex flex-wrap items-center gap-2 border-t border-neutral-100 pt-4">
                   <Link
                     to={`/admin/invitations/${inv.id}/builder`}
-                    className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-full bg-[#18181B] px-3.5 py-2 text-xs font-semibold text-white transition hover:bg-[#FF5A2C]"
+                    className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-full bg-[#111315] px-3.5 py-2 text-xs font-semibold text-white transition hover:bg-[#1E7AD2]"
                   >
                     <Pencil size={13} /> Builder
                   </Link>
                   <Link
                     to={`/admin/invitations/${inv.id}/guests`}
-                    className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-full bg-[#F4F5F7] px-3.5 py-2 text-xs font-semibold text-neutral-800 transition hover:bg-neutral-200"
+                    className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-full bg-[#F6F8FB] px-3.5 py-2 text-xs font-semibold text-neutral-800 transition hover:bg-neutral-200"
                   >
                     <Users size={13} /> Tamu
                   </Link>
                   <Link
                     to={`/admin/invitations/${inv.id}/checkin`}
-                    className="rounded-full bg-[#F4F5F7] p-2 text-neutral-700 hover:bg-neutral-200"
+                    className="rounded-full bg-[#F6F8FB] p-2 text-neutral-700 hover:bg-neutral-200"
                     title="QR Code Check-in Tamu"
                   >
                     <QrCode size={14} />
@@ -295,7 +295,7 @@ export default function InvitationsPage() {
                       href={`/${inv.slug}`}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="rounded-full bg-[#F4F5F7] p-2 text-neutral-700 hover:bg-neutral-200"
+                      className="rounded-full bg-[#F6F8FB] p-2 text-neutral-700 hover:bg-neutral-200"
                       title="Buka halaman publik"
                     >
                       <ExternalLink size={14} />

@@ -181,7 +181,7 @@ export default function CheckInPage() {
             </div>
             <div className="rounded-2xl border border-neutral-200 bg-white p-4 shadow-xs">
               <p className="text-xs text-neutral-500">Total Tamu Hadir</p>
-              <p className="mt-1 text-2xl font-bold text-amber-700 tabular-nums">{totalPax} org</p>
+              <p className="mt-1 text-2xl font-bold text-sky-700 tabular-nums">{totalPax} org</p>
             </div>
           </div>
 
@@ -213,7 +213,7 @@ export default function CheckInPage() {
                   disabled={!unlocked}
                   onClick={toggleScanner}
                   className={`inline-flex items-center gap-1.5 rounded-lg px-3.5 py-2 text-xs font-semibold text-white disabled:opacity-45 ${
-                    scanning ? 'bg-red-600 hover:bg-red-700' : 'bg-neutral-900 hover:bg-neutral-800'
+                    scanning ? 'bg-red-600 hover:bg-red-700' : 'bg-[#111315] hover:bg-[#1E7AD2]'
                   }`}
                 >
                   {scanning ? <CameraOff size={14} /> : <Camera size={14} />}
@@ -276,7 +276,7 @@ export default function CheckInPage() {
                       type="button"
                       disabled={!unlocked}
                       onClick={() => manualCheckIn(g)}
-                      className="inline-flex items-center gap-1 rounded-lg border border-neutral-300 px-2.5 py-1 text-[11px] font-medium text-neutral-700 hover:bg-neutral-50 disabled:opacity-40"
+                      className="inline-flex items-center gap-1 rounded-lg border border-neutral-300 px-2.5 py-1 text-[11px] font-medium text-neutral-700 hover:bg-[#F6F8FB] disabled:opacity-40"
                     >
                       <UserCheck size={12} /> Check-in
                     </button>

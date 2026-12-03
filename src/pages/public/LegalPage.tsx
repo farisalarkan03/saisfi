@@ -5,14 +5,14 @@ export default function LegalPage({ kind }: { kind: 'terms' | 'privacy' }) {
   const isPrivacy = kind === 'privacy'
 
   return (
-    <div className="min-h-dvh bg-neutral-50 text-neutral-900">
+    <div className="min-h-dvh bg-[#F6F8FB] text-neutral-900">
       <header className="border-b border-neutral-200 bg-white">
         <div className="mx-auto flex max-w-4xl items-center justify-between px-5 py-4">
           <Link to="/" className="inline-flex items-center gap-2 text-xs font-medium text-neutral-600 hover:text-neutral-900">
             <ArrowLeft size={15} /> Kembali ke Beranda
           </Link>
           <div className="flex items-center gap-2">
-            <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-amber-700">
+            <div className="flex h-7 w-7 items-center justify-center rounded-full bg-gradient-to-br from-[#1E7AD2] to-[#3DA2EC]">
               <Heart size={13} className="fill-white text-white" />
             </div>
             <span className="text-lg font-bold" style={{ fontFamily: "'Playfair Display', serif" }}>

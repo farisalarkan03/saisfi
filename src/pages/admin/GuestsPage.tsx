@@ -381,7 +381,7 @@ export default function GuestsPage() {
           {id && (
             <Link
               to={`/admin/invitations/${id}/builder`}
-              className="inline-flex items-center gap-1 rounded-lg bg-neutral-900 px-3 py-1.5 text-xs font-medium text-white hover:bg-neutral-800"
+              className="inline-flex items-center gap-1 rounded-lg bg-[#111315] px-3 py-1.5 text-xs font-medium text-white hover:bg-[#1E7AD2]"
             >
               Builder
             </Link>
@@ -392,7 +392,7 @@ export default function GuestsPage() {
       {error && <p className="mb-4 rounded-lg bg-red-50 px-4 py-2.5 text-xs text-red-700">{error}</p>}
 
       {inv && !inv.is_published && (
-        <div className="mb-4 flex items-center gap-2 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-xs text-amber-800">
+        <div className="mb-4 flex items-center gap-2 rounded-xl border border-sky-200 bg-sky-50 px-4 py-3 text-xs text-sky-800">
           <AlertTriangle size={15} className="shrink-0" />
           Undangan masih berstatus Draft. Publikasikan di Builder sebelum mengirim link ke tamu.
         </div>
@@ -410,7 +410,7 @@ export default function GuestsPage() {
         </div>
         <div className="rounded-2xl border border-neutral-200 bg-white p-4 shadow-xs">
           <p className="text-xs text-neutral-500">Sudah Dibuka</p>
-          <p className="mt-1 text-2xl font-bold text-amber-700 tabular-nums">{stats.opened}</p>
+          <p className="mt-1 text-2xl font-bold text-sky-700 tabular-nums">{stats.opened}</p>
         </div>
       </div>
 
@@ -430,7 +430,7 @@ export default function GuestsPage() {
           <button
             type="button"
             onClick={() => setShowShareModal(true)}
-            className="inline-flex items-center gap-2 rounded-xl border border-amber-300 bg-amber-50 px-4 py-2.5 text-xs font-semibold text-amber-900 hover:bg-amber-100"
+            className="inline-flex items-center gap-2 rounded-xl border border-sky-300 bg-sky-50 px-4 py-2.5 text-xs font-semibold text-sky-900 hover:bg-sky-100"
           >
             <Share2 size={14} />
             Bagikan ke Pengirim Lain
@@ -444,7 +444,7 @@ export default function GuestsPage() {
           <button
             type="button"
             onClick={openAddModal}
-            className="inline-flex items-center gap-1.5 rounded-lg bg-neutral-900 px-3 py-2 text-xs font-medium text-white hover:bg-neutral-800"
+            className="inline-flex items-center gap-1.5 rounded-lg bg-[#111315] px-3 py-2 text-xs font-medium text-white hover:bg-[#1E7AD2]"
           >
             <Plus size={14} /> Tambah Tamu
           </button>
@@ -453,7 +453,7 @@ export default function GuestsPage() {
             <button
               type="button"
               onClick={copyFilteredListToWa}
-              className="inline-flex items-center gap-1.5 rounded-lg border border-neutral-300 px-3 py-2 text-xs font-medium text-neutral-700 hover:bg-neutral-50"
+              className="inline-flex items-center gap-1.5 rounded-lg border border-neutral-300 px-3 py-2 text-xs font-medium text-neutral-700 hover:bg-[#F6F8FB]"
               title="Salin seluruh daftar tamu yang tampil saat ini untuk langsung ditempel ke WA"
             >
               {copiedList ? <Check size={14} className="text-emerald-600" /> : <Copy size={14} />}
@@ -464,7 +464,7 @@ export default function GuestsPage() {
           <button
             type="button"
             onClick={downloadGuestTemplate}
-            className="inline-flex items-center gap-1.5 rounded-lg border border-neutral-300 px-3 py-2 text-xs font-medium text-neutral-700 hover:bg-neutral-50"
+            className="inline-flex items-center gap-1.5 rounded-lg border border-neutral-300 px-3 py-2 text-xs font-medium text-neutral-700 hover:bg-[#F6F8FB]"
           >
             <FileSpreadsheet size={14} /> Template Excel
           </button>
@@ -479,7 +479,7 @@ export default function GuestsPage() {
           <button
             type="button"
             onClick={() => fileInputRef.current?.click()}
-            className="inline-flex items-center gap-1.5 rounded-lg border border-neutral-300 px-3 py-2 text-xs font-medium text-neutral-700 hover:bg-neutral-50"
+            className="inline-flex items-center gap-1.5 rounded-lg border border-neutral-300 px-3 py-2 text-xs font-medium text-neutral-700 hover:bg-[#F6F8FB]"
           >
             <Upload size={14} /> Upload Excel
           </button>
@@ -489,7 +489,7 @@ export default function GuestsPage() {
               <button
                 type="button"
                 onClick={() => exportGuestsToExcel(guests, inv.slug)}
-                className="inline-flex items-center gap-1.5 rounded-lg border border-neutral-300 px-3 py-2 text-xs font-medium text-neutral-700 hover:bg-neutral-50"
+                className="inline-flex items-center gap-1.5 rounded-lg border border-neutral-300 px-3 py-2 text-xs font-medium text-neutral-700 hover:bg-[#F6F8FB]"
               >
                 <Download size={14} /> Ekspor Excel
               </button>
@@ -555,7 +555,7 @@ export default function GuestsPage() {
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-left text-xs">
-              <thead className="border-b border-neutral-200 bg-neutral-50 text-[11px] uppercase text-neutral-500">
+              <thead className="border-b border-neutral-200 bg-[#F6F8FB] text-[11px] uppercase text-neutral-500">
                 <tr>
                   <th className="px-4 py-3">Nama</th>
                   <th className="px-4 py-3">No WA</th>
@@ -567,7 +567,7 @@ export default function GuestsPage() {
               </thead>
               <tbody className="divide-y divide-neutral-100">
                 {filtered.map((g) => (
-                  <tr key={g.id} className="hover:bg-neutral-50/70">
+                  <tr key={g.id} className="hover:bg-[#F6F8FB]/70">
                     <td className="px-4 py-3 font-medium text-neutral-900">{g.name}</td>
                     <td className="px-4 py-3 font-mono text-neutral-600">{g.phone || '—'}</td>
                     <td className="px-4 py-3 text-neutral-600">{g.group_name || '—'}</td>
@@ -584,7 +584,7 @@ export default function GuestsPage() {
                     </td>
                     <td className="px-4 py-3">
                       {g.opened_at ? (
-                        <span className="inline-flex rounded-full bg-amber-50 px-2 py-0.5 text-[11px] font-medium text-amber-800">
+                        <span className="inline-flex rounded-full bg-sky-50 px-2 py-0.5 text-[11px] font-medium text-sky-800">
                           Dibuka ({g.open_count}×)
                         </span>
                       ) : (
@@ -607,7 +607,7 @@ export default function GuestsPage() {
                         <button
                           type="button"
                           onClick={() => copyWaMessage(g)}
-                          className="inline-flex items-center gap-1 rounded-md border border-neutral-300 px-2 py-1 text-[11px] font-medium text-neutral-700 hover:bg-neutral-50"
+                          className="inline-flex items-center gap-1 rounded-md border border-neutral-300 px-2 py-1 text-[11px] font-medium text-neutral-700 hover:bg-[#F6F8FB]"
                           title="Salin pesan WA lengkap siap tempel"
                         >
                           {copiedMsgId === g.id ? <Check size={11} className="text-emerald-600" /> : <MessageSquareText size={11} />}
@@ -616,7 +616,7 @@ export default function GuestsPage() {
                         <button
                           type="button"
                           onClick={() => copyLink(g)}
-                          className="inline-flex items-center gap-1 rounded-md border border-neutral-300 px-2 py-1 text-[11px] font-medium text-neutral-700 hover:bg-neutral-50"
+                          className="inline-flex items-center gap-1 rounded-md border border-neutral-300 px-2 py-1 text-[11px] font-medium text-neutral-700 hover:bg-[#F6F8FB]"
                           title="Salin link personal"
                         >
                           {copiedId === g.id ? <Check size={11} className="text-emerald-600" /> : <Copy size={11} />}
@@ -654,7 +654,7 @@ export default function GuestsPage() {
           <div className="w-full max-w-md rounded-2xl bg-white p-6 shadow-xl space-y-4">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2">
-                <Share2 size={18} className="text-amber-700" />
+                <Share2 size={18} className="text-sky-700" />
                 <h2 className="text-base font-semibold">Bagikan Daftar ke Pengirim Lain</h2>
               </div>
               <button
@@ -695,7 +695,7 @@ export default function GuestsPage() {
                   <button
                     type="button"
                     onClick={copyShareUrl}
-                    className="inline-flex shrink-0 items-center gap-1 rounded-lg bg-neutral-900 px-3 py-1.5 text-xs font-medium text-white hover:bg-neutral-800"
+                    className="inline-flex shrink-0 items-center gap-1 rounded-lg bg-[#111315] px-3 py-1.5 text-xs font-medium text-white hover:bg-[#1E7AD2]"
                   >
                     {copiedShareLink ? <Check size={13} /> : <Copy size={13} />}
                     {copiedShareLink ? 'Disalin' : 'Salin'}
@@ -728,13 +728,13 @@ export default function GuestsPage() {
                 </div>
               </div>
             ) : (
-              <div className="rounded-xl border border-dashed border-neutral-300 bg-neutral-50 p-5 text-center">
+              <div className="rounded-xl border border-dashed border-neutral-300 bg-[#F6F8FB] p-5 text-center">
                 <p className="text-xs text-neutral-500">Link berbagi belum diaktifkan untuk proyek ini.</p>
                 <button
                   type="button"
                   disabled={updatingShare}
                   onClick={() => setShareToken(nanoid(16))}
-                  className="mt-3 inline-flex items-center gap-2 rounded-lg bg-neutral-900 px-4 py-2 text-xs font-medium text-white hover:bg-neutral-800 disabled:opacity-50"
+                  className="mt-3 inline-flex items-center gap-2 rounded-lg bg-[#111315] px-4 py-2 text-xs font-medium text-white hover:bg-[#1E7AD2] disabled:opacity-50"
                 >
                   <Share2 size={14} />
                   {updatingShare ? 'Mengaktifkan…' : 'Aktifkan Link Berbagi'}
@@ -765,7 +765,7 @@ export default function GuestsPage() {
                 <p className="text-lg font-bold">{importPreview.valid.length}</p>
                 <p>Siap Impor</p>
               </div>
-              <div className="rounded-xl bg-amber-50 p-3 text-amber-800">
+              <div className="rounded-xl bg-sky-50 p-3 text-sky-800">
                 <p className="text-lg font-bold">{importPreview.warnings.length}</p>
                 <p>Peringatan</p>
               </div>
@@ -790,9 +790,9 @@ export default function GuestsPage() {
               )}
 
               {importPreview.warnings.length > 0 && (
-                <div className="rounded-lg border border-amber-200 bg-amber-50 p-3">
-                  <p className="font-semibold text-amber-800">Peringatan (tetap diimpor):</p>
-                  <ul className="mt-1 list-disc space-y-0.5 pl-4 text-amber-700">
+                <div className="rounded-lg border border-sky-200 bg-sky-50 p-3">
+                  <p className="font-semibold text-sky-800">Peringatan (tetap diimpor):</p>
+                  <ul className="mt-1 list-disc space-y-0.5 pl-4 text-sky-700">
                     {importPreview.warnings.map((w, i) => (
                       <li key={i}>
                         Baris {w.row}: {w.reason}
@@ -805,7 +805,7 @@ export default function GuestsPage() {
               {importPreview.valid.length > 0 && (
                 <div className="rounded-lg border border-neutral-200">
                   <table className="w-full text-left">
-                    <thead className="bg-neutral-50 text-[11px] text-neutral-500">
+                    <thead className="bg-[#F6F8FB] text-[11px] text-neutral-500">
                       <tr>
                         <th className="px-3 py-2">Nama</th>
                         <th className="px-3 py-2">No WA</th>
@@ -835,7 +835,7 @@ export default function GuestsPage() {
               <button
                 type="button"
                 onClick={() => setImportPreview(null)}
-                className="rounded-lg border border-neutral-300 px-4 py-2 text-xs font-medium text-neutral-700 hover:bg-neutral-50"
+                className="rounded-lg border border-neutral-300 px-4 py-2 text-xs font-medium text-neutral-700 hover:bg-[#F6F8FB]"
               >
                 Batal
               </button>
@@ -843,7 +843,7 @@ export default function GuestsPage() {
                 type="button"
                 disabled={importing || importPreview.valid.length === 0}
                 onClick={confirmImport}
-                className="rounded-lg bg-neutral-900 px-4 py-2 text-xs font-medium text-white hover:bg-neutral-800 disabled:opacity-50"
+                className="rounded-lg bg-[#111315] px-4 py-2 text-xs font-medium text-white hover:bg-[#1E7AD2] disabled:opacity-50"
               >
                 {importing ? 'Mengimpor…' : `Impor ${importPreview.valid.length} Tamu`}
               </button>
@@ -905,14 +905,14 @@ export default function GuestsPage() {
               <button
                 type="button"
                 onClick={() => setShowAddModal(false)}
-                className="rounded-lg border border-neutral-300 px-4 py-2 text-xs font-medium text-neutral-700 hover:bg-neutral-50"
+                className="rounded-lg border border-neutral-300 px-4 py-2 text-xs font-medium text-neutral-700 hover:bg-[#F6F8FB]"
               >
                 Batal
               </button>
               <button
                 type="submit"
                 disabled={savingGuest}
-                className="rounded-lg bg-neutral-900 px-4 py-2 text-xs font-medium text-white hover:bg-neutral-800 disabled:opacity-50"
+                className="rounded-lg bg-[#111315] px-4 py-2 text-xs font-medium text-white hover:bg-[#1E7AD2] disabled:opacity-50"
               >
                 {savingGuest ? 'Menyimpan…' : 'Simpan'}
               </button>

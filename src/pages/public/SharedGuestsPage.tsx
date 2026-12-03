@@ -138,7 +138,7 @@ export default function SharedGuestsPage() {
 
   if (data === undefined) {
     return (
-      <div className="flex min-h-dvh items-center justify-center bg-neutral-50 p-8 text-sm text-neutral-500">
+      <div className="flex min-h-dvh items-center justify-center bg-[#F6F8FB] p-8 text-sm text-neutral-500">
         Memuat daftar tamu…
       </div>
     )
@@ -146,7 +146,7 @@ export default function SharedGuestsPage() {
 
   if (data === null) {
     return (
-      <div className="flex min-h-dvh flex-col items-center justify-center bg-neutral-50 px-6 text-center">
+      <div className="flex min-h-dvh flex-col items-center justify-center bg-[#F6F8FB] px-6 text-center">
         <p className="text-xs font-semibold tracking-[0.25em] text-neutral-400 uppercase">Link Tidak Valid</p>
         <h1 className="mt-2 text-xl font-semibold text-neutral-900">Akses Daftar Tamu Tidak Tersedia</h1>
         <p className="mt-2 max-w-sm text-xs text-neutral-500">
@@ -161,11 +161,11 @@ export default function SharedGuestsPage() {
   const openedCount = guests.filter((g) => Boolean(g.opened_at)).length
 
   return (
-    <div className="min-h-dvh bg-neutral-50 text-neutral-900">
+    <div className="min-h-dvh bg-[#F6F8FB] text-neutral-900">
       <header className="sticky top-0 z-20 border-b border-neutral-200 bg-white">
         <div className="mx-auto flex max-w-5xl items-center justify-between gap-4 px-4 py-3 sm:px-6">
           <div className="flex items-center gap-2.5">
-            <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-amber-50 text-amber-700">
+            <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-sky-50 text-sky-700">
               <Heart size={16} className="fill-current" />
             </span>
             <div>
@@ -186,7 +186,7 @@ export default function SharedGuestsPage() {
 
       <main className="mx-auto max-w-5xl px-4 py-6 sm:px-6">
         {!data.is_published && (
-          <div className="mb-4 flex items-center gap-2 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-xs text-amber-800">
+          <div className="mb-4 flex items-center gap-2 rounded-xl border border-sky-200 bg-sky-50 px-4 py-3 text-xs text-sky-800">
             <AlertTriangle size={15} className="shrink-0" />
             Undangan masih berstatus Draft. Minta admin untuk mempublikasikan undangan sebelum dikirim ke tamu.
           </div>
@@ -204,7 +204,7 @@ export default function SharedGuestsPage() {
           </div>
           <div className="rounded-2xl border border-neutral-200 bg-white p-4 shadow-xs">
             <p className="text-xs text-neutral-500">Sudah Dibuka</p>
-            <p className="mt-1 text-2xl font-bold text-amber-700 tabular-nums">{openedCount}</p>
+            <p className="mt-1 text-2xl font-bold text-sky-700 tabular-nums">{openedCount}</p>
           </div>
         </div>
 
@@ -224,7 +224,7 @@ export default function SharedGuestsPage() {
             <button
               type="button"
               onClick={copyFilteredList}
-              className="inline-flex items-center gap-1.5 rounded-lg border border-neutral-300 px-3.5 py-2 text-xs font-medium text-neutral-700 hover:bg-neutral-50"
+              className="inline-flex items-center gap-1.5 rounded-lg border border-neutral-300 px-3.5 py-2 text-xs font-medium text-neutral-700 hover:bg-[#F6F8FB]"
             >
               {copiedList ? <Check size={14} className="text-emerald-600" /> : <Copy size={14} />}
               {copiedList ? 'Daftar Disalin!' : `Salin Daftar WA (${filtered.length})`}
@@ -278,7 +278,7 @@ export default function SharedGuestsPage() {
           ) : (
             <div className="overflow-x-auto">
               <table className="w-full text-left text-xs">
-                <thead className="border-b border-neutral-200 bg-neutral-50 text-[11px] uppercase text-neutral-500">
+                <thead className="border-b border-neutral-200 bg-[#F6F8FB] text-[11px] uppercase text-neutral-500">
                   <tr>
                     <th className="px-4 py-3">Nama</th>
                     <th className="px-4 py-3">No WA</th>
@@ -289,7 +289,7 @@ export default function SharedGuestsPage() {
                 </thead>
                 <tbody className="divide-y divide-neutral-100">
                   {filtered.map((g) => (
-                    <tr key={g.id} className="hover:bg-neutral-50/70">
+                    <tr key={g.id} className="hover:bg-[#F6F8FB]/70">
                       <td className="px-4 py-3 font-medium text-neutral-900">{g.name}</td>
                       <td className="px-4 py-3 font-mono text-neutral-600">{g.phone || '—'}</td>
                       <td className="px-4 py-3 text-neutral-600">{g.group_name || '—'}</td>
@@ -305,7 +305,7 @@ export default function SharedGuestsPage() {
                             </span>
                           )}
                           {g.opened_at && (
-                            <span className="inline-flex rounded-full bg-amber-50 px-2 py-0.5 text-[11px] font-medium text-amber-800">
+                            <span className="inline-flex rounded-full bg-sky-50 px-2 py-0.5 text-[11px] font-medium text-sky-800">
                               Dibuka ({g.open_count}×)
                             </span>
                           )}
@@ -324,7 +324,7 @@ export default function SharedGuestsPage() {
                           <button
                             type="button"
                             onClick={() => copyWaMessage(g)}
-                            className="inline-flex items-center gap-1 rounded-md border border-neutral-300 px-2 py-1 text-[11px] font-medium text-neutral-700 hover:bg-neutral-50"
+                            className="inline-flex items-center gap-1 rounded-md border border-neutral-300 px-2 py-1 text-[11px] font-medium text-neutral-700 hover:bg-[#F6F8FB]"
                           >
                             {copiedMsgId === g.id ? (
                               <Check size={11} className="text-emerald-600" />
@@ -336,7 +336,7 @@ export default function SharedGuestsPage() {
                           <button
                             type="button"
                             onClick={() => copyLink(g)}
-                            className="inline-flex items-center gap-1 rounded-md border border-neutral-300 px-2 py-1 text-[11px] font-medium text-neutral-700 hover:bg-neutral-50"
+                            className="inline-flex items-center gap-1 rounded-md border border-neutral-300 px-2 py-1 text-[11px] font-medium text-neutral-700 hover:bg-[#F6F8FB]"
                           >
                             {copiedId === g.id ? (
                               <Check size={11} className="text-emerald-600" />

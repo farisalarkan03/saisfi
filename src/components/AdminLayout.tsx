@@ -48,7 +48,7 @@ export default function AdminLayout({
       : []),
   ]
 
-  const shellBg = dark ? 'bg-[#0F1014] text-zinc-100' : 'bg-[#F4F5F7] text-[#18181B]'
+  const shellBg = dark ? 'bg-[#0F1014] text-zinc-100' : 'bg-[#F6F8FB] text-[#111315]'
   const pillBg = dark
     ? 'bg-[#181A20] border border-white/[0.07]'
     : 'bg-white border border-black/[0.04] shadow-[0_2px_10px_rgba(0,0,0,0.03)]'
@@ -64,12 +64,12 @@ export default function AdminLayout({
         <header className="flex flex-wrap items-center justify-between gap-3">
           {/* Brand */}
           <Link to="/admin/invitations" className="flex items-center gap-2.5">
-            <div className="flex h-10 w-10 items-center justify-center rounded-full bg-gradient-to-br from-[#FF6B3D] to-[#E9451E] text-white shadow-sm">
+            <div className="flex h-10 w-10 items-center justify-center rounded-full bg-gradient-to-br from-[#1E7AD2] to-[#3DA2EC] text-white shadow-sm">
               <Heart size={18} className="fill-white" />
             </div>
             <div>
               <span className="text-lg font-bold tracking-tight">SAISFI</span>
-              <span className="ml-1.5 rounded-full bg-[#FF5A2C]/15 px-2 py-0.5 text-[10px] font-semibold text-[#FF5A2C]">
+              <span className="ml-1.5 rounded-full bg-sky-500/15 px-2 py-0.5 text-[10px] font-semibold text-sky-600">
                 {isSuperAdmin ? 'Super Admin' : 'Dashboard'}
               </span>
             </div>
@@ -85,8 +85,8 @@ export default function AdminLayout({
                   item.match
                     ? dark
                       ? 'bg-white text-neutral-900 shadow-xs'
-                      : 'bg-[#18181B] text-white shadow-xs'
-                    : `${mutedText} hover:text-[#FF5A2C]`
+                      : 'bg-[#111315] text-white shadow-xs'
+                    : `${mutedText} hover:text-sky-600`
                 }`}
               >
                 <item.icon size={13} />
@@ -113,7 +113,7 @@ export default function AdminLayout({
                     referrerPolicy="no-referrer"
                   />
                 ) : (
-                  <div className="flex h-8 w-8 items-center justify-center rounded-full bg-[#18181B] text-xs font-bold text-white">
+                  <div className="flex h-8 w-8 items-center justify-center rounded-full bg-[#111315] text-xs font-bold text-white">
                     {firstName.slice(0, 1).toUpperCase()}
                   </div>
                 )}
@@ -130,7 +130,7 @@ export default function AdminLayout({
                     <Link
                       to="/superadmin"
                       onClick={() => setMenuOpen(false)}
-                      className="flex items-center gap-2 rounded-xl px-3 py-2 text-xs font-semibold text-[#FF5A2C] hover:bg-[#FF5A2C]/10"
+                      className="flex items-center gap-2 rounded-xl px-3 py-2 text-xs font-semibold text-sky-600 hover:bg-sky-500/10"
                     >
                       <ShieldCheck size={14} /> Panel Super Admin
                     </Link>
@@ -163,7 +163,7 @@ export default function AdminLayout({
               key={item.to}
               to={item.to}
               className={`shrink-0 rounded-full px-3.5 py-1.5 text-xs font-medium transition ${
-                item.match ? 'bg-[#18181B] text-white' : `${pillBg} ${mutedText}`
+                item.match ? 'bg-[#111315] text-white' : `${pillBg} ${mutedText}`
               }`}
             >
               {item.label}
@@ -182,7 +182,7 @@ export default function AdminLayout({
                   type="button"
                   onClick={() => setDark(false)}
                   title="Mode Terang"
-                  className={`rounded-full p-2 transition ${!dark ? 'bg-[#F4F5F7] text-[#FF5A2C]' : 'text-zinc-400 hover:text-white'}`}
+                  className={`rounded-full p-2 transition ${!dark ? 'bg-[#F6F8FB] text-sky-600' : 'text-zinc-400 hover:text-white'}`}
                 >
                   <Sun size={15} />
                 </button>
@@ -190,7 +190,7 @@ export default function AdminLayout({
                   type="button"
                   onClick={() => setDark(true)}
                   title="Mode Gelap"
-                  className={`rounded-full p-2 transition ${dark ? 'bg-white/15 text-[#FF7A52]' : 'text-neutral-400 hover:text-neutral-700'}`}
+                  className={`rounded-full p-2 transition ${dark ? 'bg-white/15 text-sky-400' : 'text-neutral-400 hover:text-neutral-700'}`}
                 >
                   <Moon size={15} />
                 </button>
@@ -209,7 +209,7 @@ export default function AdminLayout({
                         item.match
                           ? dark
                             ? 'bg-white text-neutral-900 shadow-sm'
-                            : 'bg-[#18181B] text-white shadow-sm'
+                            : 'bg-[#111315] text-white shadow-sm'
                           : `${mutedText} hover:bg-black/5`
                       }`}
                     >
@@ -225,7 +225,7 @@ export default function AdminLayout({
               <Link
                 to="/contoh"
                 title="Contoh Desain"
-                className={`flex h-10 w-10 items-center justify-center rounded-full ${mutedText} hover:text-[#FF5A2C]`}
+                className={`flex h-10 w-10 items-center justify-center rounded-full ${mutedText} hover:text-sky-600`}
               >
                 <HelpCircle size={17} />
               </Link>

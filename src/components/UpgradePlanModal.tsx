@@ -137,7 +137,7 @@ export default function UpgradePlanModal({
         <div className="flex items-start justify-between gap-3">
           <div>
             <h2 className="flex items-center gap-2 text-lg font-bold text-neutral-900">
-              <Crown size={18} className="text-[#FF5A2C]" />
+              <Crown size={18} className="text-sky-600" />
               Pilih Paket Undangan — {invitationTitle}
             </h2>
             <p className="mt-0.5 text-xs text-neutral-500">
@@ -168,7 +168,7 @@ export default function UpgradePlanModal({
             {qrDataUrl && (
               <div className="flex flex-col items-center rounded-2xl border border-emerald-200 bg-white p-4 text-center">
                 <p className="flex items-center gap-1.5 text-xs font-bold text-neutral-900">
-                  <QrCode size={14} className="text-[#FF5A2C]" /> Scan QRIS untuk Membayar
+                  <QrCode size={14} className="text-sky-600" /> Scan QRIS untuk Membayar
                 </p>
                 <img src={qrDataUrl} alt="QRIS Pembayaran Fintar" className="mt-3 h-52 w-52 rounded-lg" />
                 <p className="mt-2 text-[11px] text-neutral-500">
@@ -194,7 +194,7 @@ export default function UpgradePlanModal({
               {checkoutUrl ? (
                 <a
                   href={checkoutUrl}
-                  className="inline-flex items-center gap-2 rounded-full bg-[#18181B] px-4 py-2.5 text-xs font-semibold text-white hover:bg-[#FF5A2C]"
+                  className="inline-flex items-center gap-2 rounded-full bg-[#111315] px-4 py-2.5 text-xs font-semibold text-white hover:bg-sky-600"
                 >
                   <ExternalLink size={14} /> Buka Halaman QRIS Fintar
                 </a>
@@ -203,7 +203,7 @@ export default function UpgradePlanModal({
                   type="button"
                   disabled={submittingMode === 'fintar'}
                   onClick={handleFintarPayment}
-                  className="inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-[#FF6B3D] to-[#E9451E] px-4 py-2.5 text-xs font-semibold text-white hover:brightness-105 disabled:opacity-50"
+                  className="inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-[#1E7AD2] to-[#3DA2EC] px-4 py-2.5 text-xs font-semibold text-white hover:brightness-105 disabled:opacity-50"
                 >
                   {submittingMode === 'fintar' ? (
                     <Loader2 size={14} className="animate-spin" />
@@ -244,17 +244,17 @@ export default function UpgradePlanModal({
                     onClick={() => setSelected(p.code as PaidPlanCode)}
                     className={`relative flex flex-col rounded-2xl border p-4 text-left transition ${
                       active
-                        ? 'border-[#18181B] bg-[#F8F8FA] ring-2 ring-[#FF5A2C]/25'
+                        ? 'border-[#111315] bg-[#F6F8FB] ring-2 ring-sky-500/25'
                         : 'border-neutral-200 hover:border-neutral-400'
                     }`}
                   >
                     {p.popular && (
-                      <span className="mb-1.5 inline-block w-fit rounded-full bg-[#FF5A2C]/15 px-2.5 py-0.5 text-[10px] font-bold text-[#FF5A2C]">
+                      <span className="mb-1.5 inline-block w-fit rounded-full bg-sky-500/15 px-2.5 py-0.5 text-[10px] font-bold text-sky-600">
                         Terlaris
                       </span>
                     )}
                     <p className="text-sm font-bold text-neutral-900">{p.name}</p>
-                    <p className="mt-0.5 text-lg font-extrabold text-[#18181B]">{p.priceLabel}</p>
+                    <p className="mt-0.5 text-lg font-extrabold text-[#111315]">{p.priceLabel}</p>
                     <p className="mt-1 text-[11px] leading-snug text-neutral-500">{p.tagline}</p>
                     <ul className="mt-3 space-y-1 text-[11px] text-neutral-700">
                       {p.features.slice(0, 5).map((f) => (
@@ -281,7 +281,7 @@ export default function UpgradePlanModal({
                   name="serviceMode"
                   checked={serviceMode === 'self_service'}
                   onChange={() => setServiceMode('self_service')}
-                  className="mt-0.5 accent-[#FF5A2C]"
+                  className="mt-0.5 accent-sky-600"
                 />
                 <div>
                   <p className="font-semibold text-neutral-900">Edit Sendiri di Builder</p>
@@ -294,7 +294,7 @@ export default function UpgradePlanModal({
                   name="serviceMode"
                   checked={serviceMode === 'done_for_you'}
                   onChange={() => setServiceMode('done_for_you')}
-                  className="mt-0.5 accent-[#FF5A2C]"
+                  className="mt-0.5 accent-sky-600"
                 />
                 <div>
                   <p className="font-semibold text-neutral-900">Terima Beres Dibuatin Admin</p>
@@ -334,7 +334,7 @@ export default function UpgradePlanModal({
                 type="button"
                 disabled={submittingMode !== null}
                 onClick={handleFintarPayment}
-                className="inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-[#FF6B3D] to-[#E9451E] px-5 py-2.5 text-xs font-bold text-white shadow-sm hover:brightness-105 disabled:opacity-50"
+                className="inline-flex items-center gap-2 rounded-full bg-[#D9F95F] px-5 py-2.5 text-xs font-bold text-[#111315] shadow-sm hover:brightness-95 disabled:opacity-50"
               >
                 {submittingMode === 'fintar' ? (
                   <Loader2 size={14} className="animate-spin" />

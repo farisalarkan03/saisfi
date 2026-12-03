@@ -103,7 +103,7 @@ export default function LandingPage() {
 
   if (redirecting) {
     return (
-      <div className="flex min-h-dvh items-center justify-center bg-[#F4F5F7] text-sm text-neutral-500">
+      <div className="flex min-h-dvh items-center justify-center bg-[#F6F8FB] text-sm text-neutral-500">
         Mengarahkan ke dashboard Anda…
       </div>
     )

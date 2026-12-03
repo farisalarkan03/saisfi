@@ -166,7 +166,7 @@ export default function NewInvitationPage() {
                     }`}
                   >
                     {active && (
-                      <span className="absolute top-3 right-3 flex h-5 w-5 items-center justify-center rounded-full bg-neutral-900 text-white">
+                      <span className="absolute top-3 right-3 flex h-5 w-5 items-center justify-center rounded-full bg-[#111315] text-white">
                         <Check size={12} />
                       </span>
                     )}
@@ -215,7 +215,7 @@ export default function NewInvitationPage() {
             <button
               type="submit"
               disabled={creating}
-              className="inline-flex items-center gap-2 rounded-lg bg-neutral-900 px-5 py-2.5 text-sm font-medium text-white hover:bg-neutral-800 disabled:opacity-50"
+              className="inline-flex items-center gap-2 rounded-lg bg-[#111315] px-5 py-2.5 text-sm font-medium text-white hover:bg-[#1E7AD2] disabled:opacity-50"
             >
               {creating && <Loader2 size={15} className="animate-spin" />}
               {creating ? 'Membuat…' : 'Buat & Buka Builder'}

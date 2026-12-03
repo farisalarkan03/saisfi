@@ -154,7 +154,7 @@ export default function ExamplesPage() {
   const previewSections = useMemo(() => buildDemoSections(active.id), [active.id])
 
   return (
-    <div className="min-h-dvh bg-[#F4F5F7] text-[#111315]">
+    <div className="min-h-dvh bg-[#F6F8FB] text-[#111315]">
       <header className="border-b border-neutral-200 bg-white">
         <div className="mx-auto flex max-w-6xl items-center justify-between px-5 py-4">
           <Link to="/" className="inline-flex items-center gap-2 text-xs font-medium text-neutral-600 hover:text-neutral-900">

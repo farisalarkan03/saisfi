@@ -236,18 +236,18 @@ export default function BuilderPage() {
 
   if (loading) {
     return (
-      <div className={`flex min-h-dvh items-center justify-center text-sm ${dark ? 'bg-[#0F1014] text-zinc-400' : 'bg-[#F4F5F7] text-neutral-500'}`}>
+      <div className={`flex min-h-dvh items-center justify-center text-sm ${dark ? 'bg-[#0F1014] text-zinc-400' : 'bg-[#F6F8FB] text-neutral-500'}`}>
         Memuat Page Builder SAISFI…
       </div>
     )
   }
   if (loadError || !draft) {
     return (
-      <div className="flex min-h-dvh flex-col items-center justify-center bg-[#F4F5F7] p-8 text-center">
+      <div className="flex min-h-dvh flex-col items-center justify-center bg-[#F6F8FB] p-8 text-center">
         <p className="text-sm text-rose-600">{loadError || 'Gagal memuat undangan'}</p>
         <Link
           to={isSuperAdmin ? '/superadmin' : '/admin/invitations'}
-          className="mt-4 rounded-full bg-[#18181B] px-4 py-2 text-xs font-semibold text-white"
+          className="mt-4 rounded-full bg-[#111315] px-4 py-2 text-xs font-semibold text-white"
         >
           Kembali ke Dashboard
         </Link>
@@ -327,14 +327,14 @@ export default function BuilderPage() {
     navigate(backPath, { replace: true })
   }
 
-  const shellBg = dark ? 'bg-[#0F1014] text-zinc-100' : 'bg-[#F4F5F7] text-[#18181B]'
+  const shellBg = dark ? 'bg-[#0F1014] text-zinc-100' : 'bg-[#F6F8FB] text-[#111315]'
   const cardBg = dark
     ? 'bg-[#181A20] border border-white/[0.07]'
     : 'bg-white border border-black/[0.04] shadow-[0_2px_14px_rgba(0,0,0,0.03)]'
   const pillBg = dark
     ? 'bg-[#181A20] border border-white/[0.07]'
     : 'bg-white border border-black/[0.04] shadow-[0_2px_10px_rgba(0,0,0,0.03)]'
-  const subSurface = dark ? 'bg-[#111217]' : 'bg-[#F7F7F9]'
+  const subSurface = dark ? 'bg-[#111217]' : 'bg-[#F6F8FB]'
 
   return (
     <div className={`flex h-dvh flex-col transition-colors duration-200 ${shellBg}`}>
@@ -345,19 +345,19 @@ export default function BuilderPage() {
           <div className="flex min-w-0 flex-1 items-center gap-2 sm:gap-2.5">
             <Link
               to={backPath}
-              className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full transition lg:h-8 lg:w-8 ${subSurface} hover:bg-[#FF5A2C] hover:text-white`}
+              className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full transition lg:h-8 lg:w-8 ${subSurface} hover:bg-[#1E7AD2] hover:text-white`}
               aria-label="Kembali"
             >
               <ArrowLeft size={16} />
             </Link>
-            <div className="hidden h-8 w-8 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-[#FF6B3D] to-[#E9451E] text-white sm:flex">
+            <div className="hidden h-8 w-8 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-[#1E7AD2] to-[#3DA2EC] text-white sm:flex">
               <Heart size={14} className="fill-white" />
             </div>
             <div className="min-w-0 flex-1">
               <div className="flex items-center gap-1.5">
                 <h1 className="truncate text-sm font-bold leading-tight">{draft.title}</h1>
                 {isEditingOthers && (
-                  <span className="hidden shrink-0 items-center gap-1 rounded-full bg-[#FF5A2C]/15 px-2 py-0.5 text-[10px] font-semibold text-[#FF5A2C] md:inline-flex">
+                  <span className="hidden shrink-0 items-center gap-1 rounded-full bg-[#1E7AD2]/15 px-2 py-0.5 text-[10px] font-semibold text-[#1E7AD2] md:inline-flex">
                     <ShieldCheck size={11} /> Terima Beres
                   </span>
                 )}
@@ -393,7 +393,7 @@ export default function BuilderPage() {
               className={`inline-flex h-9 items-center gap-1.5 whitespace-nowrap rounded-full px-3.5 text-xs font-semibold text-white shadow-xs transition disabled:opacity-60 ${
                 draft.is_published
                   ? 'bg-emerald-600 hover:bg-emerald-700'
-                  : 'bg-gradient-to-r from-[#FF6B3D] to-[#E9451E] hover:brightness-105'
+                  : 'bg-gradient-to-r from-[#1E7AD2] to-[#3DA2EC] hover:brightness-105'
               }`}
             >
               <Globe size={13} className="shrink-0" />
@@ -424,7 +424,7 @@ export default function BuilderPage() {
               title={dark ? 'Mode Terang' : 'Mode Gelap'}
               className={`flex h-8 w-8 items-center justify-center rounded-full ${subSurface}`}
             >
-              {dark ? <Sun size={14} className="text-[#FF7A52]" /> : <Moon size={14} />}
+              {dark ? <Sun size={14} className="text-[#3DA2EC]" /> : <Moon size={14} />}
             </button>
 
             {isSuperAdmin ? (
@@ -432,7 +432,7 @@ export default function BuilderPage() {
                 value={draft.plan_code}
                 onChange={(e) => handleSuperAdminPlanChange(e.target.value as PlanCode)}
                 title="Ubah paket undangan (Super Admin)"
-                className="rounded-full bg-[#FF5A2C]/15 px-3 py-1.5 text-xs font-semibold text-[#FF5A2C] focus:outline-none"
+                className="rounded-full bg-[#1E7AD2]/15 px-3 py-1.5 text-xs font-semibold text-[#1E7AD2] focus:outline-none"
               >
                 <option value="free">Free (Uji Coba)</option>
                 <option value="silver">Silver (50k)</option>
@@ -443,7 +443,7 @@ export default function BuilderPage() {
               <button
                 type="button"
                 onClick={() => setShowUpgradeModal(true)}
-                className="inline-flex items-center gap-1 rounded-full bg-[#FF5A2C]/12 px-3 py-1.5 text-xs font-semibold text-[#FF5A2C] hover:bg-[#FF5A2C]/20"
+                className="inline-flex items-center gap-1 rounded-full bg-[#1E7AD2]/12 px-3 py-1.5 text-xs font-semibold text-[#1E7AD2] hover:bg-[#1E7AD2]/20"
               >
                 <Crown size={13} />
                 {currentPlan.name}
@@ -477,7 +477,7 @@ export default function BuilderPage() {
               className={`inline-flex items-center gap-1.5 rounded-full px-4 py-1.5 text-xs font-semibold text-white shadow-xs transition disabled:opacity-60 ${
                 draft.is_published
                   ? 'bg-emerald-600 hover:bg-emerald-700'
-                  : 'bg-gradient-to-r from-[#FF6B3D] to-[#E9451E] hover:brightness-105'
+                  : 'bg-gradient-to-r from-[#1E7AD2] to-[#3DA2EC] hover:brightness-105'
               }`}
             >
               <Globe size={13} />
@@ -551,14 +551,14 @@ export default function BuilderPage() {
             <button
               type="button"
               onClick={() => setShowAddMenu((v) => !v)}
-              className="inline-flex items-center gap-1 rounded-full bg-[#18181B] px-3 py-1 text-xs font-semibold text-white transition hover:bg-[#FF5A2C]"
+              className="inline-flex items-center gap-1 rounded-full bg-[#111315] px-3 py-1 text-xs font-semibold text-white transition hover:bg-[#1E7AD2]"
             >
               <Plus size={13} /> Tambah
             </button>
           </div>
 
           {showAddMenu && (
-            <div className={`border-b p-3 ${dark ? 'border-white/10 bg-[#111217]' : 'border-neutral-100 bg-[#F8F8FA]'}`}>
+            <div className={`border-b p-3 ${dark ? 'border-white/10 bg-[#111217]' : 'border-neutral-100 bg-[#F6F8FB]'}`}>
               <p className="mb-2 text-[11px] font-medium text-neutral-500">Pilih section untuk ditambahkan:</p>
               <div className="grid grid-cols-1 gap-1.5">
                 {sectionTypeList.map((def) => {
@@ -576,12 +576,12 @@ export default function BuilderPage() {
                       }}
                       className={`flex items-center justify-between gap-1.5 rounded-xl border px-3 py-2 text-left text-xs transition disabled:opacity-40 ${
                         dark
-                          ? 'border-white/10 bg-[#181A20] text-zinc-200 hover:border-[#FF5A2C]'
-                          : 'border-neutral-200 bg-white text-neutral-700 hover:border-[#FF5A2C]'
+                          ? 'border-white/10 bg-[#181A20] text-zinc-200 hover:border-[#1E7AD2]'
+                          : 'border-neutral-200 bg-white text-neutral-700 hover:border-[#1E7AD2]'
                       }`}
                     >
                       <span className="flex min-w-0 items-center gap-2">
-                        <def.icon size={13} className="shrink-0 text-[#FF5A2C]" />
+                        <def.icon size={13} className="shrink-0 text-[#1E7AD2]" />
                         <span className="truncate font-medium">{def.label}</span>
                       </span>
                       {def.requiredPlan && <PlanBadge required={def.requiredPlan} />}
@@ -654,8 +654,8 @@ export default function BuilderPage() {
                     rightTab === key
                       ? dark
                         ? 'bg-white font-semibold text-neutral-900 shadow-xs'
-                        : 'bg-[#18181B] font-semibold text-white shadow-xs'
-                      : 'text-neutral-500 hover:text-[#FF5A2C]',
+                        : 'bg-[#111315] font-semibold text-white shadow-xs'
+                      : 'text-neutral-500 hover:text-[#1E7AD2]',
                   )}
                 >
                   {label}
@@ -678,10 +678,10 @@ export default function BuilderPage() {
                       className={clsx(
                         'inline-flex shrink-0 items-center gap-1.5 rounded-full border px-3 py-1.5 text-[11px] font-medium whitespace-nowrap transition',
                         isActive
-                          ? 'border-[#FF5A2C] bg-[#FF5A2C] text-white'
+                          ? 'border-[#1E7AD2] bg-[#1E7AD2] text-white'
                           : dark
                             ? 'border-white/10 bg-[#111217] text-zinc-300'
-                            : 'border-neutral-200 bg-[#F8F8FA] text-neutral-700',
+                            : 'border-neutral-200 bg-[#F6F8FB] text-neutral-700',
                       )}
                     >
                       <def.icon size={12} className="shrink-0" />
@@ -700,7 +700,7 @@ export default function BuilderPage() {
                   <div className="space-y-4">
                     <div className="flex items-center justify-between border-b border-neutral-100 pb-2.5">
                       <div className="flex items-center gap-2">
-                        <span className="flex h-7 w-7 items-center justify-center rounded-full bg-[#FF5A2C]/12 text-[#FF5A2C]">
+                        <span className="flex h-7 w-7 items-center justify-center rounded-full bg-[#1E7AD2]/12 text-[#1E7AD2]">
                           <SelectedDef.icon size={14} />
                         </span>
                         <h2 className="text-sm font-bold">{SelectedDef.label}</h2>
@@ -722,7 +722,7 @@ export default function BuilderPage() {
 
             {rightTab === 'theme' && (
               <div className="space-y-4">
-                <div className="space-y-3 rounded-2xl border border-neutral-200 bg-[#F8F8FA] p-3.5">
+                <div className="space-y-3 rounded-2xl border border-neutral-200 bg-[#F6F8FB] p-3.5">
                   <p className="text-xs font-bold text-neutral-800">Fitur Interaktif Undangan</p>
                   {!currentPlan.autoScroll && (
                     <PlanLockBanner
@@ -737,7 +737,7 @@ export default function BuilderPage() {
                       type="checkbox"
                       checked={draft.auto_scroll}
                       onChange={(e) => patchDraft({ auto_scroll: e.target.checked })}
-                      className="h-4 w-4 rounded accent-[#FF5A2C]"
+                      className="h-4 w-4 rounded accent-[#1E7AD2]"
                     />
                   </label>
                   {draft.auto_scroll && (
@@ -766,12 +766,12 @@ export default function BuilderPage() {
                       type="checkbox"
                       checked={draft.qr_checkin_enabled}
                       onChange={(e) => patchDraft({ qr_checkin_enabled: e.target.checked })}
-                      className="h-4 w-4 rounded accent-[#FF5A2C]"
+                      className="h-4 w-4 rounded accent-[#1E7AD2]"
                     />
                   </label>
                   <Link
                     to={`/admin/invitations/${draft.id}/checkin`}
-                    className="inline-flex w-full items-center justify-center gap-1.5 rounded-full bg-[#18181B] px-3 py-2 text-xs font-semibold text-white hover:bg-[#FF5A2C]"
+                    className="inline-flex w-full items-center justify-center gap-1.5 rounded-full bg-[#111315] px-3 py-2 text-xs font-semibold text-white hover:bg-[#1E7AD2]"
                   >
                     <QrCode size={13} /> Buka Scanner Check-in
                   </Link>
@@ -867,7 +867,7 @@ export default function BuilderPage() {
                       }}
                       className={clsx(
                         'flex w-full items-center gap-3 rounded-2xl border p-3 text-left transition',
-                        active ? 'border-[#FF5A2C] bg-[#FF5A2C]/5' : 'border-neutral-200 hover:border-neutral-400',
+                        active ? 'border-[#1E7AD2] bg-[#1E7AD2]/5' : 'border-neutral-200 hover:border-neutral-400',
                       )}
                     >
                       <div
@@ -880,7 +880,7 @@ export default function BuilderPage() {
                         <p className="text-sm font-semibold">{tpl.name}</p>
                         {tpl.description && <p className="truncate text-xs text-neutral-500">{tpl.description}</p>}
                       </div>
-                      {active && <Check size={16} className="text-[#FF5A2C]" />}
+                      {active && <Check size={16} className="text-[#1E7AD2]" />}
                     </button>
                   )
                 })}
@@ -966,7 +966,7 @@ export default function BuilderPage() {
                 className={clsx(
                   'flex flex-col items-center justify-center gap-1 rounded-2xl py-2 text-[11px] font-semibold transition',
                   active
-                    ? 'bg-[#FF5A2C] text-white shadow-xs'
+                    ? 'bg-[#1E7AD2] text-white shadow-xs'
                     : dark
                       ? 'text-zinc-400 hover:bg-white/5'
                       : 'text-neutral-500 hover:bg-neutral-100',
@@ -1007,7 +1007,7 @@ export default function BuilderPage() {
             <div className="space-y-2">
               {isSuperAdmin ? (
                 <label className={`flex items-center justify-between gap-3 rounded-2xl px-3.5 py-3 text-xs font-semibold ${subSurface}`}>
-                  <span className="flex items-center gap-2 text-[#FF5A2C]">
+                  <span className="flex items-center gap-2 text-[#1E7AD2]">
                     <Crown size={15} /> Paket Undangan
                   </span>
                   <select
@@ -1031,7 +1031,7 @@ export default function BuilderPage() {
                     setShowMobileActions(false)
                     setShowUpgradeModal(true)
                   }}
-                  className="flex w-full items-center justify-between rounded-2xl bg-[#FF5A2C]/12 px-3.5 py-3 text-xs font-semibold text-[#FF5A2C]"
+                  className="flex w-full items-center justify-between rounded-2xl bg-[#1E7AD2]/12 px-3.5 py-3 text-xs font-semibold text-[#1E7AD2]"
                 >
                   <span className="flex items-center gap-2">
                     <Crown size={15} />
@@ -1047,7 +1047,7 @@ export default function BuilderPage() {
                 onClick={() => setShowMobileActions(false)}
                 className={`flex w-full items-center gap-2.5 rounded-2xl px-3.5 py-3 text-xs font-semibold ${subSurface}`}
               >
-                <Users size={15} className="text-[#FF5A2C]" /> Kelola Daftar Tamu &amp; Sebar WA
+                <Users size={15} className="text-[#1E7AD2]" /> Kelola Daftar Tamu &amp; Sebar WA
               </Link>
 
               <Link
@@ -1055,7 +1055,7 @@ export default function BuilderPage() {
                 onClick={() => setShowMobileActions(false)}
                 className={`flex w-full items-center gap-2.5 rounded-2xl px-3.5 py-3 text-xs font-semibold ${subSurface}`}
               >
-                <QrCode size={15} className="text-[#FF5A2C]" /> QR Code Check-in Tamu
+                <QrCode size={15} className="text-[#1E7AD2]" /> QR Code Check-in Tamu
               </Link>
 
               {draft.is_published && (
@@ -1078,7 +1078,7 @@ export default function BuilderPage() {
                 }}
                 className={`flex w-full items-center gap-2.5 rounded-2xl px-3.5 py-3 text-xs font-semibold ${subSurface}`}
               >
-                {dark ? <Sun size={15} className="text-[#FF7A52]" /> : <Moon size={15} />}
+                {dark ? <Sun size={15} className="text-[#3DA2EC]" /> : <Moon size={15} />}
                 {dark ? 'Ganti ke Mode Terang' : 'Ganti ke Mode Gelap'}
               </button>
 
@@ -1178,10 +1178,10 @@ function SortableRow({
       className={clsx(
         'flex items-center gap-1.5 rounded-2xl border px-2.5 py-2.5 text-xs transition',
         active
-          ? 'border-[#FF5A2C] bg-[#FF5A2C]/10 font-semibold'
+          ? 'border-[#1E7AD2] bg-[#1E7AD2]/10 font-semibold'
           : dark
             ? 'border-white/10 bg-[#111217] hover:border-white/25'
-            : 'border-neutral-200/80 bg-[#F8F8FA] hover:border-neutral-300',
+            : 'border-neutral-200/80 bg-[#F6F8FB] hover:border-neutral-300',
         !section.visible && 'opacity-50',
       )}
     >
@@ -1199,7 +1199,7 @@ function SortableRow({
         className="flex min-w-0 flex-1 items-center gap-2 py-1 text-left lg:py-0"
         onClick={onSelect}
       >
-        <def.icon size={15} className={active ? 'shrink-0 text-[#FF5A2C]' : 'shrink-0 text-neutral-500'} />
+        <def.icon size={15} className={active ? 'shrink-0 text-[#1E7AD2]' : 'shrink-0 text-neutral-500'} />
         <span className="truncate">{def.label}</span>
       </button>
       <button

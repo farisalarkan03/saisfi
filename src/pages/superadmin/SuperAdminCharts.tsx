@@ -22,7 +22,7 @@ export function MonthlyStackedChart({
   return (
     <div
       className={`rounded-2xl p-4 ${
-        dark ? 'bg-[#111216]' : 'bg-[#F8F8FA]'
+        dark ? 'bg-[#111216]' : 'bg-[#F6F8FB]'
       }`}
     >
       <div className="mb-3 flex items-center justify-between text-[11px]">
@@ -31,10 +31,10 @@ export function MonthlyStackedChart({
         </span>
         <div className="flex items-center gap-3">
           <span className={`flex items-center gap-1.5 ${dark ? 'text-zinc-400' : 'text-neutral-500'}`}>
-            <span className="h-2 w-2 rounded-full bg-[#FF5A2C]" /> Order Lunas
+            <span className="h-2 w-2 rounded-full bg-[#1E7AD2]" /> Order Lunas
           </span>
           <span className={`flex items-center gap-1.5 ${dark ? 'text-zinc-400' : 'text-neutral-500'}`}>
-            <span className={`h-2 w-2 rounded-full ${dark ? 'bg-zinc-200' : 'bg-[#18181B]'}`} /> Undangan
+            <span className={`h-2 w-2 rounded-full ${dark ? 'bg-zinc-200' : 'bg-[#111315]'}`} /> Undangan
           </span>
         </div>
       </div>
@@ -55,12 +55,12 @@ export function MonthlyStackedChart({
               {isHovered && (
                 <div
                   className={`pointer-events-none absolute -top-2 z-20 w-max rounded-xl px-2.5 py-1.5 text-[10px] shadow-lg ${
-                    dark ? 'bg-white text-neutral-900' : 'bg-[#18181B] text-white'
+                    dark ? 'bg-white text-neutral-900' : 'bg-[#111315] text-white'
                   }`}
                 >
                   <p className="font-semibold">{item.label}</p>
                   <p>{item.invitations} undangan · {item.paidOrders} order</p>
-                  {item.revenue > 0 && <p className="font-semibold text-[#FF7A52]">{formatRupiah(item.revenue)}</p>}
+                  {item.revenue > 0 && <p className="font-semibold text-sky-400">{formatRupiah(item.revenue)}</p>}
                 </div>
               )}
 
@@ -71,14 +71,14 @@ export function MonthlyStackedChart({
                   style={{
                     height: `${Math.min(55, ordHeight)}%`,
                     backgroundImage:
-                      'repeating-linear-gradient(-45deg, #FF5A2C, #FF5A2C 4px, #FF7B54 4px, #FF7B54 8px)',
+                      'repeating-linear-gradient(-45deg, #1E7AD2, #1E7AD2 4px, #3DA2EC 4px, #3DA2EC 8px)',
                     opacity: item.paidOrders > 0 ? 1 : 0.25,
                   }}
                 />
                 {/* Bottom charcoal bar (New Invitations) */}
                 <div
                   className={`w-full rounded-lg transition-all duration-300 ${
-                    dark ? 'bg-zinc-200' : 'bg-[#18181B]'
+                    dark ? 'bg-zinc-200' : 'bg-[#111315]'
                   }`}
                   style={{
                     height: `${Math.min(55, invHeight)}%`,
@@ -90,7 +90,7 @@ export function MonthlyStackedChart({
               <span
                 className={`text-[10px] font-medium ${
                   isHovered
-                    ? 'text-[#FF5A2C]'
+                    ? 'text-sky-600'
                     : dark
                       ? 'text-zinc-400'
                       : 'text-neutral-500'
