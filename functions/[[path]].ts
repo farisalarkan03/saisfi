@@ -14,6 +14,16 @@ interface PublicInvitationOgResponse {
   guest_name?: string | null
 }
 
+interface PublicBuilderPageOgResponse {
+  title: string
+  seo?: {
+    metaTitle?: string
+    metaDescription?: string
+    ogImage?: string
+    noindex?: boolean
+  }
+}
+
 const RESERVED = new Set([
   'admin',
   'superadmin',
@@ -32,23 +42,92 @@ const RESERVED = new Set([
   'harga',
   'syarat-ketentuan',
   'kebijakan-privasi',
+  'p',
+  'pages',
 ])
 const SLUG_RE = /^[a-z0-9-]+$/i
+
+function rewriteOgHtml(
+  shell: Response,
+  opts: { title: string; description: string; image?: string; pageUrl: string; noindex?: boolean },
+): Response {
+  const setContent = (v: string) => ({
+    element(el: Element) {
+      el.setAttribute('content', v)
+    },
+  })
+
+  let rw = new HTMLRewriter()
+    .on('title', {
+      element(el) {
+        el.setInnerContent(opts.title)
+      },
+    })
+    .on('meta[name="description"]', setContent(opts.description))
+    .on('meta[property="og:title"]', setContent(opts.title))
+    .on('meta[property="og:description"]', setContent(opts.description))
+    .on('meta[property="og:url"]', setContent(opts.pageUrl))
+    .on('meta[name="twitter:title"]', setContent(opts.title))
+    .on('meta[name="twitter:description"]', setContent(opts.description))
+
+  if (opts.image) {
+    rw = rw
+      .on('meta[property="og:image"]', setContent(opts.image))
+      .on('meta[name="twitter:image"]', setContent(opts.image))
+  }
+
+  if (opts.noindex) {
+    rw = rw.on('head', {
+      element(el) {
+        el.append('<meta name="robots" content="noindex, nofollow" />', { html: true })
+      },
+    })
+  }
+
+  const out = new Response(rw.transform(shell).body, shell)
+  out.headers.set('Cache-Control', 'public, max-age=0, must-revalidate')
+  return out
+}
 
 export const onRequestGet: PagesFunction<Env> = async ({ request, env, params }) => {
   const segs = ([] as string[]).concat((params.path as string | string[] | undefined) ?? [])
 
-  // Bukan pola /{inv} atau /{inv}/{guest} → serahkan ke aset statis / SPA
+  if (!env.SUPABASE_URL || !env.SUPABASE_ANON_KEY) {
+    return env.ASSETS.fetch(request)
+  }
+
+  // 1. Halaman Visual Page Builder: /p/{pageSlug}
+  if (segs.length === 2 && segs[0].toLowerCase() === 'p' && SLUG_RE.test(segs[1])) {
+    const rpc = await fetch(`${env.SUPABASE_URL}/rest/v1/rpc/get_published_builder_page`, {
+      method: 'POST',
+      headers: {
+        apikey: env.SUPABASE_ANON_KEY,
+        Authorization: `Bearer ${env.SUPABASE_ANON_KEY}`,
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({ p_slug: segs[1].toLowerCase() }),
+    })
+
+    const pb = rpc.ok ? await rpc.json<PublicBuilderPageOgResponse | null>() : null
+    if (!pb) return env.ASSETS.fetch(request)
+
+    const shell = await env.ASSETS.fetch(new Request(new URL('/', request.url).toString()))
+    return rewriteOgHtml(shell, {
+      title: pb.seo?.metaTitle || `${pb.title} — SAISFI`,
+      description: pb.seo?.metaDescription || `Halaman resmi ${pb.title} di SAISFI.`,
+      image: pb.seo?.ogImage || '',
+      pageUrl: new URL(request.url).toString(),
+      noindex: Boolean(pb.seo?.noindex),
+    })
+  }
+
+  // 2. Bukan pola /{inv} atau /{inv}/{guest} → serahkan ke aset statis / SPA
   if (
     segs.length < 1 ||
     segs.length > 2 ||
     RESERVED.has(segs[0].toLowerCase()) ||
     !segs.every((s) => SLUG_RE.test(s))
   ) {
-    return env.ASSETS.fetch(request)
-  }
-
-  if (!env.SUPABASE_URL || !env.SUPABASE_ANON_KEY) {
     return env.ASSETS.fetch(request)
   }
 
@@ -73,35 +152,6 @@ export const onRequestGet: PagesFunction<Env> = async ({ request, env, params })
   const image: string = inv.meta?.ogImage || ''
   const pageUrl = new URL(request.url).toString()
 
-  // Ambil index.html (SPA shell)
   const shell = await env.ASSETS.fetch(new Request(new URL('/', request.url).toString()))
-
-  const setContent = (v: string) => ({
-    element(el: Element) {
-      el.setAttribute('content', v)
-    },
-  })
-
-  let rw = new HTMLRewriter()
-    .on('title', {
-      element(el) {
-        el.setInnerContent(title)
-      },
-    })
-    .on('meta[name="description"]', setContent(description))
-    .on('meta[property="og:title"]', setContent(title))
-    .on('meta[property="og:description"]', setContent(description))
-    .on('meta[property="og:url"]', setContent(pageUrl))
-    .on('meta[name="twitter:title"]', setContent(title))
-    .on('meta[name="twitter:description"]', setContent(description))
-
-  if (image) {
-    rw = rw
-      .on('meta[property="og:image"]', setContent(image))
-      .on('meta[name="twitter:image"]', setContent(image))
-  }
-
-  const out = new Response(rw.transform(shell).body, shell)
-  out.headers.set('Cache-Control', 'public, max-age=0, must-revalidate')
-  return out
+  return rewriteOgHtml(shell, { title, description, image, pageUrl })
 }

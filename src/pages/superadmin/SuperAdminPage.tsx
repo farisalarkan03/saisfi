@@ -5,6 +5,7 @@ import {
   ArrowUpRight,
   BarChart3,
   Bell,
+  Blocks,
   CheckCircle2,
   ChevronDown,
   Crown,
@@ -475,6 +476,13 @@ export default function SuperAdminPage() {
                 )}
               </button>
               <Link
+                to="/admin/pages"
+                title="Visual Page Builder"
+                className={`hidden rounded-full p-2 transition sm:inline-flex ${dark ? 'hover:bg-white/10' : 'hover:bg-neutral-100'}`}
+              >
+                <Blocks size={15} />
+              </Link>
+              <Link
                 to="/admin/invitations"
                 title="Kelola Undangan Saya"
                 className={`hidden rounded-full p-2 transition sm:inline-flex ${dark ? 'hover:bg-white/10' : 'hover:bg-neutral-100'}`}
@@ -513,6 +521,13 @@ export default function SuperAdminPage() {
                 <div
                   className={`absolute right-0 z-30 mt-2 w-52 rounded-2xl p-2 shadow-xl ${cardBg}`}
                 >
+                  <Link
+                    to="/admin/pages"
+                    onClick={() => setProfileMenuOpen(false)}
+                    className={`flex items-center gap-2 rounded-xl px-3 py-2 text-xs font-semibold ${dark ? 'text-[#D9F95F] hover:bg-white/10' : 'text-[#1E7AD2] hover:bg-neutral-100'}`}
+                  >
+                    <Blocks size={14} /> Visual Page Builder
+                  </Link>
                   <Link
                     to="/admin/invitations"
                     onClick={() => setProfileMenuOpen(false)}

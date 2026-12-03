@@ -22,6 +22,8 @@ export const RESERVED_SLUGS = new Set([
   'harga',
   'syarat-ketentuan',
   'kebijakan-privasi',
+  'p',
+  'pages',
 ])
 
 export const INVITATION_SLUG_RE = /^[a-z0-9]+(-[a-z0-9]+)*$/
@@ -34,6 +36,16 @@ export const slugify = (s: string) =>
     .replace(/[^a-z0-9]+/g, '-')
     .replace(/^-+|-+$/g, '')
     .slice(0, 44)
+    .replace(/-+$/g, '')
+
+export const slugifyText = (s: string) =>
+  s
+    .normalize('NFKD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '')
+    .slice(0, 72)
     .replace(/-+$/g, '')
 
 /** Buat akhiran unik pendek 4 karakter, mis. 'budi-siti-k7m2' */

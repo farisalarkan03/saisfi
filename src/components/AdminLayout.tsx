@@ -1,6 +1,7 @@
 import { useState, type ReactNode } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
 import {
+  Blocks,
   ChevronDown,
   Eye,
   Globe,
@@ -42,6 +43,7 @@ export default function AdminLayout({
   const navLinks = [
     { to: '/admin/invitations', label: 'Undangan', icon: LayoutGrid, match: location.pathname === '/admin/invitations' },
     { to: '/admin/invitations/new', label: 'Buat Baru', icon: Plus, match: location.pathname === '/admin/invitations/new' },
+    { to: '/admin/pages', label: 'Page Builder', icon: Blocks, match: location.pathname.startsWith('/admin/pages') },
     { to: '/contoh', label: 'Demo Tema', icon: Eye, match: location.pathname === '/contoh' },
     ...(isSuperAdmin
       ? [{ to: '/superadmin', label: 'Super Admin', icon: ShieldCheck, match: location.pathname === '/superadmin' }]

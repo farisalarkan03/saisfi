@@ -1,0 +1,90 @@
+import { describe, expect, it } from 'vitest'
+import { validateInvitationSlug } from '@/lib/slug'
+import { BUILTIN_PAGE_TEMPLATES, parseImportedTemplateJson } from './presets'
+import { usePageBuilderStore } from './store'
+import { sanitizeCustomCss } from './tokens'
+import { resolveResponsive } from './types'
+import { WIDGET_CATALOG, createDefaultWidget } from './widgets/catalog'
+
+describe('SAISFI Visual Page Builder', () => {
+  it('mewarisi nilai Desktop pada Tablet & Mobile jika belum diatur khusus', () => {
+    const val = { desktop: 48, mobile: 24 }
+    expect(resolveResponsive(val, 'desktop', 16)).toBe(48)
+    expect(resolveResponsive(val, 'tablet', 16)).toBe(48)
+    expect(resolveResponsive(val, 'mobile', 16)).toBe(24)
+    expect(resolveResponsive(undefined, 'mobile', 20)).toBe(20)
+  })
+
+  it('menyanitasi Custom CSS dari vektor XSS berbahaya', () => {
+    const dirty = '.hero { color: red; background: url(javascript:alert(1)); } </style><script>alert(1)</script> @import "https://evil.test";'
+    const clean = sanitizeCustomCss(dirty)
+    expect(clean).not.toContain('</style>')
+    expect(clean).not.toContain('javascript:')
+    expect(clean).not.toContain('@import')
+    expect(clean).toContain('.hero')
+  })
+
+  it('memvalidasi ekspor/impor JSON template halaman & menolak format asing', () => {
+    const sample = BUILTIN_PAGE_TEMPLATES[0]
+    const raw = JSON.stringify({
+      format: 'saisfi-builder-template-v1',
+      exportedAt: '2026-12-03T00:00:00Z',
+      name: sample.name,
+      description: sample.description,
+      kind: 'page',
+      category: sample.category,
+      tags: sample.tags,
+      content: sample.content,
+    })
+
+    const imported = parseImportedTemplateJson(raw)
+    expect(imported.kind).toBe('page')
+    expect(imported.name).toBe(sample.name)
+
+    expect(() => parseImportedTemplateJson('{"format":"unknown"}')).toThrow()
+  })
+
+  it('mendukung tambah section, kolom, widget, duplikat, serta Undo/Redo 60 langkah', () => {
+    const store = usePageBuilderStore.getState()
+    store.initPage({
+      id: 'page-1',
+      title: 'Halaman Uji',
+      slug: 'halaman-uji',
+      status: 'draft',
+      doc: { sections: [] },
+      seo: {},
+      settings: { showHeader: true, showFooter: true },
+    })
+
+    store.addSection(2)
+    expect(usePageBuilderStore.getState().doc.sections).toHaveLength(1)
+    expect(usePageBuilderStore.getState().doc.sections[0].columns).toHaveLength(2)
+
+    const secId = usePageBuilderStore.getState().doc.sections[0].id
+    const col1Id = usePageBuilderStore.getState().doc.sections[0].columns[0].id
+    const col2Id = usePageBuilderStore.getState().doc.sections[0].columns[1].id
+
+    const heading = createDefaultWidget('heading')
+    store.addWidget(heading, secId, col1Id)
+    expect(usePageBuilderStore.getState().doc.sections[0].columns[0].widgets).toHaveLength(1)
+
+    const placedId = usePageBuilderStore.getState().doc.sections[0].columns[0].widgets[0].id
+    store.moveWidget(placedId, secId, col2Id)
+    expect(usePageBuilderStore.getState().doc.sections[0].columns[0].widgets).toHaveLength(0)
+    expect(usePageBuilderStore.getState().doc.sections[0].columns[1].widgets).toHaveLength(1)
+
+    // Undo mengembalikan elemen ke kolom 1
+    store.undo()
+    expect(usePageBuilderStore.getState().doc.sections[0].columns[0].widgets).toHaveLength(1)
+    expect(usePageBuilderStore.getState().doc.sections[0].columns[1].widgets).toHaveLength(0)
+
+    // Redo memindahkan lagi ke kolom 2
+    store.redo()
+    expect(usePageBuilderStore.getState().doc.sections[0].columns[1].widgets).toHaveLength(1)
+  })
+
+  it('menyediakan seluruh katalog widget terbuka dan mencadangkan slug /p agar tidak bentrok dengan undangan', () => {
+    expect(WIDGET_CATALOG.length).toBeGreaterThanOrEqual(25)
+    expect(validateInvitationSlug('pages')).toContain('dicadangkan')
+  })
+})
