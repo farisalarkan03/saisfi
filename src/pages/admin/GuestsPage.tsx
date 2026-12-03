@@ -381,7 +381,7 @@ export default function GuestsPage() {
           {id && (
             <Link
               to={`/admin/invitations/${id}/builder`}
-              className="inline-flex items-center gap-1 rounded-lg bg-[#111315] px-3 py-1.5 text-xs font-medium text-white hover:bg-[#1E7AD2]"
+              className="inline-flex items-center gap-1 rounded-lg bg-[#111315] px-3 py-1.5 text-xs font-medium text-white hover:bg-emerald-600"
             >
               Builder
             </Link>
@@ -392,7 +392,7 @@ export default function GuestsPage() {
       {error && <p className="mb-4 rounded-lg bg-red-50 px-4 py-2.5 text-xs text-red-700">{error}</p>}
 
       {inv && !inv.is_published && (
-        <div className="mb-4 flex items-center gap-2 rounded-xl border border-sky-200 bg-sky-50 px-4 py-3 text-xs text-sky-800">
+        <div className="mb-4 flex items-center gap-2 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-xs text-emerald-800">
           <AlertTriangle size={15} className="shrink-0" />
           Undangan masih berstatus Draft. Publikasikan di Builder sebelum mengirim link ke tamu.
         </div>
@@ -410,7 +410,7 @@ export default function GuestsPage() {
         </div>
         <div className="rounded-2xl border border-neutral-200 bg-white p-4 shadow-xs">
           <p className="text-xs text-neutral-500">Sudah Dibuka</p>
-          <p className="mt-1 text-2xl font-bold text-sky-700 tabular-nums">{stats.opened}</p>
+          <p className="mt-1 text-2xl font-bold text-emerald-700 tabular-nums">{stats.opened}</p>
         </div>
       </div>
 
@@ -430,7 +430,7 @@ export default function GuestsPage() {
           <button
             type="button"
             onClick={() => setShowShareModal(true)}
-            className="inline-flex items-center gap-2 rounded-xl border border-sky-300 bg-sky-50 px-4 py-2.5 text-xs font-semibold text-sky-900 hover:bg-sky-100"
+            className="inline-flex items-center gap-2 rounded-xl border border-emerald-300 bg-emerald-50 px-4 py-2.5 text-xs font-semibold text-emerald-900 hover:bg-emerald-100"
           >
             <Share2 size={14} />
             Bagikan ke Pengirim Lain
@@ -444,7 +444,7 @@ export default function GuestsPage() {
           <button
             type="button"
             onClick={openAddModal}
-            className="inline-flex items-center gap-1.5 rounded-lg bg-[#111315] px-3 py-2 text-xs font-medium text-white hover:bg-[#1E7AD2]"
+            className="inline-flex items-center gap-1.5 rounded-lg bg-[#111315] px-3 py-2 text-xs font-medium text-white hover:bg-emerald-600"
           >
             <Plus size={14} /> Tambah Tamu
           </button>
@@ -584,7 +584,7 @@ export default function GuestsPage() {
                     </td>
                     <td className="px-4 py-3">
                       {g.opened_at ? (
-                        <span className="inline-flex rounded-full bg-sky-50 px-2 py-0.5 text-[11px] font-medium text-sky-800">
+                        <span className="inline-flex rounded-full bg-emerald-50 px-2 py-0.5 text-[11px] font-medium text-emerald-800">
                           Dibuka ({g.open_count}×)
                         </span>
                       ) : (
@@ -654,7 +654,7 @@ export default function GuestsPage() {
           <div className="w-full max-w-md rounded-2xl bg-white p-6 shadow-xl space-y-4">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2">
-                <Share2 size={18} className="text-sky-700" />
+                <Share2 size={18} className="text-emerald-700" />
                 <h2 className="text-base font-semibold">Bagikan Daftar ke Pengirim Lain</h2>
               </div>
               <button
@@ -695,7 +695,7 @@ export default function GuestsPage() {
                   <button
                     type="button"
                     onClick={copyShareUrl}
-                    className="inline-flex shrink-0 items-center gap-1 rounded-lg bg-[#111315] px-3 py-1.5 text-xs font-medium text-white hover:bg-[#1E7AD2]"
+                    className="inline-flex shrink-0 items-center gap-1 rounded-lg bg-[#111315] px-3 py-1.5 text-xs font-medium text-white hover:bg-emerald-600"
                   >
                     {copiedShareLink ? <Check size={13} /> : <Copy size={13} />}
                     {copiedShareLink ? 'Disalin' : 'Salin'}
@@ -734,7 +734,7 @@ export default function GuestsPage() {
                   type="button"
                   disabled={updatingShare}
                   onClick={() => setShareToken(nanoid(16))}
-                  className="mt-3 inline-flex items-center gap-2 rounded-lg bg-[#111315] px-4 py-2 text-xs font-medium text-white hover:bg-[#1E7AD2] disabled:opacity-50"
+                  className="mt-3 inline-flex items-center gap-2 rounded-lg bg-[#111315] px-4 py-2 text-xs font-medium text-white hover:bg-emerald-600 disabled:opacity-50"
                 >
                   <Share2 size={14} />
                   {updatingShare ? 'Mengaktifkan…' : 'Aktifkan Link Berbagi'}
@@ -765,7 +765,7 @@ export default function GuestsPage() {
                 <p className="text-lg font-bold">{importPreview.valid.length}</p>
                 <p>Siap Impor</p>
               </div>
-              <div className="rounded-xl bg-sky-50 p-3 text-sky-800">
+              <div className="rounded-xl bg-emerald-50 p-3 text-emerald-800">
                 <p className="text-lg font-bold">{importPreview.warnings.length}</p>
                 <p>Peringatan</p>
               </div>
@@ -790,9 +790,9 @@ export default function GuestsPage() {
               )}
 
               {importPreview.warnings.length > 0 && (
-                <div className="rounded-lg border border-sky-200 bg-sky-50 p-3">
-                  <p className="font-semibold text-sky-800">Peringatan (tetap diimpor):</p>
-                  <ul className="mt-1 list-disc space-y-0.5 pl-4 text-sky-700">
+                <div className="rounded-lg border border-emerald-200 bg-emerald-50 p-3">
+                  <p className="font-semibold text-emerald-800">Peringatan (tetap diimpor):</p>
+                  <ul className="mt-1 list-disc space-y-0.5 pl-4 text-emerald-700">
                     {importPreview.warnings.map((w, i) => (
                       <li key={i}>
                         Baris {w.row}: {w.reason}
@@ -843,7 +843,7 @@ export default function GuestsPage() {
                 type="button"
                 disabled={importing || importPreview.valid.length === 0}
                 onClick={confirmImport}
-                className="rounded-lg bg-[#111315] px-4 py-2 text-xs font-medium text-white hover:bg-[#1E7AD2] disabled:opacity-50"
+                className="rounded-lg bg-[#111315] px-4 py-2 text-xs font-medium text-white hover:bg-emerald-600 disabled:opacity-50"
               >
                 {importing ? 'Mengimpor…' : `Impor ${importPreview.valid.length} Tamu`}
               </button>
@@ -912,7 +912,7 @@ export default function GuestsPage() {
               <button
                 type="submit"
                 disabled={savingGuest}
-                className="rounded-lg bg-[#111315] px-4 py-2 text-xs font-medium text-white hover:bg-[#1E7AD2] disabled:opacity-50"
+                className="rounded-lg bg-[#111315] px-4 py-2 text-xs font-medium text-white hover:bg-emerald-600 disabled:opacity-50"
               >
                 {savingGuest ? 'Menyimpan…' : 'Simpan'}
               </button>

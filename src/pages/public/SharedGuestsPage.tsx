@@ -165,7 +165,7 @@ export default function SharedGuestsPage() {
       <header className="sticky top-0 z-20 border-b border-neutral-200 bg-white">
         <div className="mx-auto flex max-w-5xl items-center justify-between gap-4 px-4 py-3 sm:px-6">
           <div className="flex items-center gap-2.5">
-            <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-sky-50 text-sky-700">
+            <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-emerald-50 text-emerald-700">
               <Heart size={16} className="fill-current" />
             </span>
             <div>
@@ -186,7 +186,7 @@ export default function SharedGuestsPage() {
 
       <main className="mx-auto max-w-5xl px-4 py-6 sm:px-6">
         {!data.is_published && (
-          <div className="mb-4 flex items-center gap-2 rounded-xl border border-sky-200 bg-sky-50 px-4 py-3 text-xs text-sky-800">
+          <div className="mb-4 flex items-center gap-2 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-xs text-emerald-800">
             <AlertTriangle size={15} className="shrink-0" />
             Undangan masih berstatus Draft. Minta admin untuk mempublikasikan undangan sebelum dikirim ke tamu.
           </div>
@@ -204,7 +204,7 @@ export default function SharedGuestsPage() {
           </div>
           <div className="rounded-2xl border border-neutral-200 bg-white p-4 shadow-xs">
             <p className="text-xs text-neutral-500">Sudah Dibuka</p>
-            <p className="mt-1 text-2xl font-bold text-sky-700 tabular-nums">{openedCount}</p>
+            <p className="mt-1 text-2xl font-bold text-emerald-700 tabular-nums">{openedCount}</p>
           </div>
         </div>
 
@@ -305,7 +305,7 @@ export default function SharedGuestsPage() {
                             </span>
                           )}
                           {g.opened_at && (
-                            <span className="inline-flex rounded-full bg-sky-50 px-2 py-0.5 text-[11px] font-medium text-sky-800">
+                            <span className="inline-flex rounded-full bg-emerald-50 px-2 py-0.5 text-[11px] font-medium text-emerald-800">
                               Dibuka ({g.open_count}×)
                             </span>
                           )}

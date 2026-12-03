@@ -95,7 +95,7 @@ export default function LoginPage() {
     <div className="flex min-h-dvh items-center justify-center bg-[#F6F8FB] px-4 py-10">
       <div className="w-full max-w-sm rounded-[24px] border border-black/[0.04] bg-white p-7 shadow-[0_2px_14px_rgba(0,0,0,0.04)]">
         <div className="mb-6 flex flex-col items-center text-center">
-          <Link to="/" className="flex h-11 w-11 items-center justify-center rounded-full bg-gradient-to-br from-[#1E7AD2] to-[#3DA2EC] text-white shadow-sm">
+          <Link to="/" className="flex h-11 w-11 items-center justify-center rounded-full bg-gradient-to-br from-[#059669] to-[#10B981] text-white shadow-sm">
             <Heart size={20} className="fill-white" />
           </Link>
           <h1 className="mt-3 text-xl font-semibold text-neutral-900">
@@ -197,7 +197,7 @@ export default function LoginPage() {
           <button
             type="submit"
             disabled={submitting}
-            className="flex w-full items-center justify-center gap-2 rounded-full bg-[#111315] px-4 py-2.5 text-sm font-medium text-white hover:bg-[#1E7AD2] disabled:opacity-50"
+            className="flex w-full items-center justify-center gap-2 rounded-full bg-[#111315] px-4 py-2.5 text-sm font-medium text-white hover:bg-emerald-600 disabled:opacity-50"
           >
             {submitting && <Loader2 size={15} className="animate-spin" />}
             {submitting ? 'Memproses…' : mode === 'login' ? 'Masuk' : 'Daftar'}

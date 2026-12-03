@@ -181,7 +181,7 @@ export default function CheckInPage() {
             </div>
             <div className="rounded-2xl border border-neutral-200 bg-white p-4 shadow-xs">
               <p className="text-xs text-neutral-500">Total Tamu Hadir</p>
-              <p className="mt-1 text-2xl font-bold text-sky-700 tabular-nums">{totalPax} org</p>
+              <p className="mt-1 text-2xl font-bold text-emerald-700 tabular-nums">{totalPax} org</p>
             </div>
           </div>
 
@@ -213,7 +213,7 @@ export default function CheckInPage() {
                   disabled={!unlocked}
                   onClick={toggleScanner}
                   className={`inline-flex items-center gap-1.5 rounded-lg px-3.5 py-2 text-xs font-semibold text-white disabled:opacity-45 ${
-                    scanning ? 'bg-red-600 hover:bg-red-700' : 'bg-[#111315] hover:bg-[#1E7AD2]'
+                    scanning ? 'bg-red-600 hover:bg-red-700' : 'bg-[#111315] hover:bg-emerald-600'
                   }`}
                 >
                   {scanning ? <CameraOff size={14} /> : <Camera size={14} />}

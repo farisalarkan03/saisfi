@@ -34,15 +34,15 @@ export function PlanLockBanner({
   onUpgrade?: () => void
 }) {
   return (
-    <div className="flex items-start justify-between gap-2 rounded-xl border border-sky-200 bg-sky-50/80 p-3 text-xs text-sky-950">
+    <div className="flex items-start justify-between gap-2 rounded-xl border border-emerald-200 bg-emerald-50/80 p-3 text-xs text-emerald-950">
       <div className="flex items-start gap-2">
-        <Lock size={14} className="mt-0.5 shrink-0 text-sky-600" />
+        <Lock size={14} className="mt-0.5 shrink-0 text-emerald-600" />
         <div>
           <p className="font-semibold">
             {featureName} — khusus paket {PLAN_LABEL[required]}
             {required === 'gold' ? ' / Platinum' : ''}
           </p>
-          <p className="mt-0.5 text-[11px] text-sky-900/80">
+          <p className="mt-0.5 text-[11px] text-emerald-900/80">
             Anda tetap bisa mencoba mengisinya di preview Builder, namun fitur ini baru aktif di undangan publik setelah upgrade ke paket {PLAN_LABEL[required]}.
           </p>
         </div>
@@ -51,7 +51,7 @@ export function PlanLockBanner({
         <button
           type="button"
           onClick={onUpgrade}
-          className="shrink-0 rounded-full bg-[#111315] px-3 py-1 text-[11px] font-semibold text-white hover:bg-sky-600"
+          className="shrink-0 rounded-full bg-[#111315] px-3 py-1 text-[11px] font-semibold text-white hover:bg-emerald-600"
         >
           Upgrade
         </button>

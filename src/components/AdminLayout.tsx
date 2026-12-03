@@ -64,12 +64,12 @@ export default function AdminLayout({
         <header className="flex flex-wrap items-center justify-between gap-3">
           {/* Brand */}
           <Link to="/admin/invitations" className="flex items-center gap-2.5">
-            <div className="flex h-10 w-10 items-center justify-center rounded-full bg-gradient-to-br from-[#1E7AD2] to-[#3DA2EC] text-white shadow-sm">
+            <div className="flex h-10 w-10 items-center justify-center rounded-full bg-gradient-to-br from-[#059669] to-[#10B981] text-white shadow-sm">
               <Heart size={18} className="fill-white" />
             </div>
             <div>
               <span className="text-lg font-bold tracking-tight">SAISFI</span>
-              <span className="ml-1.5 rounded-full bg-sky-500/15 px-2 py-0.5 text-[10px] font-semibold text-sky-600">
+              <span className="ml-1.5 rounded-full bg-emerald-500/15 px-2 py-0.5 text-[10px] font-semibold text-emerald-600">
                 {isSuperAdmin ? 'Super Admin' : 'Dashboard'}
               </span>
             </div>
@@ -86,7 +86,7 @@ export default function AdminLayout({
                     ? dark
                       ? 'bg-white text-neutral-900 shadow-xs'
                       : 'bg-[#111315] text-white shadow-xs'
-                    : `${mutedText} hover:text-sky-600`
+                    : `${mutedText} hover:text-emerald-600`
                 }`}
               >
                 <item.icon size={13} />
@@ -130,7 +130,7 @@ export default function AdminLayout({
                     <Link
                       to="/superadmin"
                       onClick={() => setMenuOpen(false)}
-                      className="flex items-center gap-2 rounded-xl px-3 py-2 text-xs font-semibold text-sky-600 hover:bg-sky-500/10"
+                      className="flex items-center gap-2 rounded-xl px-3 py-2 text-xs font-semibold text-emerald-600 hover:bg-emerald-500/10"
                     >
                       <ShieldCheck size={14} /> Panel Super Admin
                     </Link>
@@ -182,7 +182,7 @@ export default function AdminLayout({
                   type="button"
                   onClick={() => setDark(false)}
                   title="Mode Terang"
-                  className={`rounded-full p-2 transition ${!dark ? 'bg-[#F6F8FB] text-sky-600' : 'text-zinc-400 hover:text-white'}`}
+                  className={`rounded-full p-2 transition ${!dark ? 'bg-[#F6F8FB] text-emerald-600' : 'text-zinc-400 hover:text-white'}`}
                 >
                   <Sun size={15} />
                 </button>
@@ -190,7 +190,7 @@ export default function AdminLayout({
                   type="button"
                   onClick={() => setDark(true)}
                   title="Mode Gelap"
-                  className={`rounded-full p-2 transition ${dark ? 'bg-white/15 text-sky-400' : 'text-neutral-400 hover:text-neutral-700'}`}
+                  className={`rounded-full p-2 transition ${dark ? 'bg-white/15 text-[#D9F95F]' : 'text-neutral-400 hover:text-neutral-700'}`}
                 >
                   <Moon size={15} />
                 </button>
@@ -225,7 +225,7 @@ export default function AdminLayout({
               <Link
                 to="/contoh"
                 title="Contoh Desain"
-                className={`flex h-10 w-10 items-center justify-center rounded-full ${mutedText} hover:text-sky-600`}
+                className={`flex h-10 w-10 items-center justify-center rounded-full ${mutedText} hover:text-emerald-600`}
               >
                 <HelpCircle size={17} />
               </Link>

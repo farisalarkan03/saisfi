@@ -125,7 +125,7 @@ export default function InvitationsPage() {
       actions={
         <Link
           to="/admin/invitations/new"
-          className="inline-flex items-center gap-1.5 rounded-full bg-[#111315] px-4 py-2 text-xs font-semibold text-white shadow-xs transition hover:bg-[#1E7AD2]"
+          className="inline-flex items-center gap-1.5 rounded-full bg-[#111315] px-4 py-2 text-xs font-semibold text-white shadow-xs transition hover:bg-emerald-600"
         >
           <Plus size={14} /> Buat Undangan
         </Link>
@@ -143,7 +143,7 @@ export default function InvitationsPage() {
 
       {/* Ringkasan KPI Bento (Finexy style) */}
       <div className="mb-6 grid grid-cols-2 gap-4 lg:grid-cols-4">
-        <div className="rounded-[24px] bg-gradient-to-br from-[#1E7AD2] to-[#3DA2EC] p-5 text-white shadow-md shadow-[#1E7AD2]/20">
+        <div className="rounded-[24px] bg-gradient-to-br from-[#059669] to-[#10B981] p-5 text-white shadow-md shadow-emerald-500/20">
           <div className="flex items-center justify-between">
             <span className="text-xs font-medium text-white/90">Total Undangan</span>
             <span className="flex h-8 w-8 items-center justify-center rounded-full bg-white/20">
@@ -204,7 +204,7 @@ export default function InvitationsPage() {
           </p>
           <Link
             to="/admin/invitations/new"
-            className="mt-5 inline-flex items-center gap-1.5 rounded-full bg-[#111315] px-5 py-2.5 text-xs font-semibold text-white hover:bg-[#1E7AD2]"
+            className="mt-5 inline-flex items-center gap-1.5 rounded-full bg-[#111315] px-5 py-2.5 text-xs font-semibold text-white hover:bg-emerald-600"
           >
             <Plus size={14} /> Buat Undangan Baru
           </Link>
@@ -246,7 +246,7 @@ export default function InvitationsPage() {
                     <button
                       type="button"
                       onClick={() => setUpgradeInv(inv)}
-                      className="inline-flex items-center gap-1 rounded-full bg-[#1E7AD2]/12 px-2.5 py-0.5 text-[11px] font-semibold text-[#1E7AD2] hover:bg-[#1E7AD2]/20"
+                      className="inline-flex items-center gap-1 rounded-full bg-emerald-500/12 px-2.5 py-0.5 text-[11px] font-semibold text-emerald-600 hover:bg-emerald-500/20"
                     >
                       <Crown size={11} /> {plan.name}
                     </button>
@@ -263,7 +263,7 @@ export default function InvitationsPage() {
                         <p className="text-[10px] text-neutral-500">Terkirim</p>
                       </div>
                       <div>
-                        <p className="text-sm font-bold text-[#1E7AD2] tabular-nums">{st.opened}</p>
+                        <p className="text-sm font-bold text-emerald-600 tabular-nums">{st.opened}</p>
                         <p className="text-[10px] text-neutral-500">Dibuka</p>
                       </div>
                     </div>
@@ -273,7 +273,7 @@ export default function InvitationsPage() {
                 <div className="mt-5 flex flex-wrap items-center gap-2 border-t border-neutral-100 pt-4">
                   <Link
                     to={`/admin/invitations/${inv.id}/builder`}
-                    className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-full bg-[#111315] px-3.5 py-2 text-xs font-semibold text-white transition hover:bg-[#1E7AD2]"
+                    className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-full bg-[#111315] px-3.5 py-2 text-xs font-semibold text-white transition hover:bg-emerald-600"
                   >
                     <Pencil size={13} /> Builder
                   </Link>

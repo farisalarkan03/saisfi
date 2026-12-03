@@ -215,7 +215,7 @@ export default function NewInvitationPage() {
             <button
               type="submit"
               disabled={creating}
-              className="inline-flex items-center gap-2 rounded-lg bg-[#111315] px-5 py-2.5 text-sm font-medium text-white hover:bg-[#1E7AD2] disabled:opacity-50"
+              className="inline-flex items-center gap-2 rounded-lg bg-[#111315] px-5 py-2.5 text-sm font-medium text-white hover:bg-emerald-600 disabled:opacity-50"
             >
               {creating && <Loader2 size={15} className="animate-spin" />}
               {creating ? 'Membuat…' : 'Buat & Buka Builder'}

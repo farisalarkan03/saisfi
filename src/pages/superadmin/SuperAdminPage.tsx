@@ -407,12 +407,12 @@ export default function SuperAdminPage() {
         <header className="flex items-center justify-between gap-2 sm:gap-3">
           {/* Brand */}
           <Link to="/superadmin" onClick={() => setTab('overview')} className="flex min-w-0 items-center gap-2 sm:gap-2.5">
-            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-[#1E7AD2] to-[#3DA2EC] text-white shadow-sm sm:h-10 sm:w-10">
+            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-[#059669] to-[#10B981] text-white shadow-sm sm:h-10 sm:w-10">
               <Heart size={16} className="fill-white sm:h-[18px] sm:w-[18px]" />
             </div>
             <div className="flex min-w-0 items-center gap-1.5">
               <span className="text-base font-bold tracking-tight sm:text-lg">SAISFI</span>
-              <span className="truncate rounded-full bg-[#1E7AD2]/15 px-2 py-0.5 text-[10px] font-semibold text-[#1E7AD2]">
+              <span className="truncate rounded-full bg-emerald-500/15 px-2 py-0.5 text-[10px] font-semibold text-emerald-600">
                 Admin
               </span>
             </div>
@@ -432,12 +432,12 @@ export default function SuperAdminPage() {
                       ? dark
                         ? 'bg-white text-neutral-900 shadow-xs'
                         : 'bg-[#111315] text-white shadow-xs'
-                      : `${mutedText} hover:text-[#1E7AD2]`
+                      : `${mutedText} hover:text-emerald-600`
                   }`}
                 >
                   {item.label}
                   {item.key === 'orders' && metrics.pendingCount > 0 && (
-                    <span className="ml-1.5 inline-flex h-4 min-w-4 items-center justify-center rounded-full bg-[#1E7AD2] px-1 text-[10px] font-bold text-white">
+                    <span className="ml-1.5 inline-flex h-4 min-w-4 items-center justify-center rounded-full bg-emerald-600 px-1 text-[10px] font-bold text-white">
                       {metrics.pendingCount}
                     </span>
                   )}
@@ -468,7 +468,7 @@ export default function SuperAdminPage() {
               >
                 <Bell size={15} />
                 {metrics.pendingCount > 0 && (
-                  <span className="absolute top-1.5 right-1.5 h-2 w-2 rounded-full bg-[#1E7AD2]" />
+                  <span className="absolute top-1.5 right-1.5 h-2 w-2 rounded-full bg-emerald-600" />
                 )}
               </button>
               <Link
@@ -532,7 +532,7 @@ export default function SuperAdminPage() {
                     }}
                     className={`flex w-full items-center gap-2 rounded-xl px-3 py-2 text-xs font-medium lg:hidden ${dark ? 'hover:bg-white/10' : 'hover:bg-neutral-100'}`}
                   >
-                    {dark ? <Sun size={14} className="text-[#3DA2EC]" /> : <Moon size={14} />}
+                    {dark ? <Sun size={14} className="text-[#D9F95F]" /> : <Moon size={14} />}
                     {dark ? 'Mode Terang' : 'Mode Gelap'}
                   </button>
                   <hr className={`my-1.5 ${dark ? 'border-white/10' : 'border-neutral-100'}`} />
@@ -560,7 +560,7 @@ export default function SuperAdminPage() {
                   type="button"
                   onClick={() => setDark(false)}
                   title="Mode Terang"
-                  className={`rounded-full p-2 transition ${!dark ? 'bg-[#F6F8FB] text-[#1E7AD2]' : 'text-zinc-400 hover:text-white'}`}
+                  className={`rounded-full p-2 transition ${!dark ? 'bg-[#F6F8FB] text-emerald-600' : 'text-zinc-400 hover:text-white'}`}
                 >
                   <Sun size={15} />
                 </button>
@@ -568,7 +568,7 @@ export default function SuperAdminPage() {
                   type="button"
                   onClick={() => setDark(true)}
                   title="Mode Gelap"
-                  className={`rounded-full p-2 transition ${dark ? 'bg-white/15 text-[#3DA2EC]' : 'text-neutral-400 hover:text-neutral-700'}`}
+                  className={`rounded-full p-2 transition ${dark ? 'bg-white/15 text-[#D9F95F]' : 'text-neutral-400 hover:text-neutral-700'}`}
                 >
                   <Moon size={15} />
                 </button>
@@ -595,7 +595,7 @@ export default function SuperAdminPage() {
                     >
                       <Icon size={17} />
                       {item.key === 'orders' && metrics.pendingCount > 0 && !active && (
-                        <span className="absolute top-2 right-2 h-2 w-2 rounded-full bg-[#1E7AD2]" />
+                        <span className="absolute top-2 right-2 h-2 w-2 rounded-full bg-emerald-600" />
                       )}
                     </button>
                   )
@@ -608,7 +608,7 @@ export default function SuperAdminPage() {
               <Link
                 to="/contoh"
                 title="Lihat Demo Template"
-                className={`flex h-10 w-10 items-center justify-center rounded-full ${mutedText} hover:text-[#1E7AD2]`}
+                className={`flex h-10 w-10 items-center justify-center rounded-full ${mutedText} hover:text-emerald-600`}
               >
                 <HelpCircle size={17} />
               </Link>
@@ -739,7 +739,7 @@ export default function SuperAdminPage() {
                         <button
                           type="button"
                           onClick={() => setTab('customers')}
-                          className="flex min-w-0 flex-col justify-between rounded-[20px] bg-gradient-to-br from-[#1E7AD2] to-[#3DA2EC] p-3.5 text-left text-white shadow-md shadow-[#1E7AD2]/20 transition hover:brightness-105 sm:p-4"
+                          className="flex min-w-0 flex-col justify-between rounded-[20px] bg-gradient-to-br from-[#059669] to-[#10B981] p-3.5 text-left text-white shadow-md shadow-emerald-500/20 transition hover:brightness-105 sm:p-4"
                         >
                           <div className="flex items-center justify-between gap-1.5">
                             <span className="truncate text-[11px] font-medium text-white/90 sm:text-xs">Total Customer</span>
@@ -851,7 +851,7 @@ export default function SuperAdminPage() {
                                 const n = Number(input?.replace(/[^0-9]/g, ''))
                                 if (n > 0) setMonthlyTarget(n)
                               }}
-                              className="text-[11px] font-medium text-[#1E7AD2] hover:underline"
+                              className="text-[11px] font-medium text-emerald-600 hover:underline"
                             >
                               Ubah Target
                             </button>
@@ -866,7 +866,7 @@ export default function SuperAdminPage() {
                             }}
                           >
                             <div
-                              className="h-full rounded-full bg-gradient-to-r from-[#1E7AD2] to-[#3DA2EC] transition-all duration-500"
+                              className="h-full rounded-full bg-gradient-to-r from-[#059669] to-[#10B981] transition-all duration-500"
                               style={{ width: `${Math.max(targetPct, metrics.thisMonthRevenue > 0 ? 8 : 0)}%` }}
                             />
                           </div>
@@ -905,7 +905,7 @@ export default function SuperAdminPage() {
                             </div>
 
                             {/* Orange Gold Card */}
-                            <div className="relative min-w-0 overflow-hidden rounded-2xl bg-gradient-to-br from-[#1E7AD2] to-[#3DA2EC] p-3.5 text-white sm:p-4">
+                            <div className="relative min-w-0 overflow-hidden rounded-2xl bg-gradient-to-br from-[#059669] to-[#10B981] p-3.5 text-white sm:p-4">
                               <div className="flex items-center justify-between gap-1">
                                 <span className="rounded-full bg-white/20 px-2 py-0.5 text-[10px] font-semibold">
                                   Terlaris
@@ -976,7 +976,7 @@ export default function SuperAdminPage() {
                                         Lunas
                                       </span>
                                     ) : (
-                                      <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-[#1E7AD2]/15 px-2 py-0.5 text-[10px] font-semibold text-[#1E7AD2]">
+                                      <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-emerald-500/15 px-2 py-0.5 text-[10px] font-semibold text-emerald-600">
                                         Pending
                                       </span>
                                     )}
@@ -997,7 +997,7 @@ export default function SuperAdminPage() {
                                           type="button"
                                           disabled={busyId === ord.id}
                                           onClick={() => activateOrder(ord)}
-                                          className="rounded-full bg-[#1E7AD2] px-3 py-1 text-[11px] font-semibold text-white"
+                                          className="rounded-full bg-emerald-600 px-3 py-1 text-[11px] font-semibold text-white"
                                         >
                                           {busyId === ord.id ? '…' : 'Aktifkan'}
                                         </button>
@@ -1060,8 +1060,8 @@ export default function SuperAdminPage() {
                                             <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" /> Lunas
                                           </span>
                                         ) : (
-                                          <span className="inline-flex items-center gap-1.5 text-[11px] font-medium text-[#1E7AD2]">
-                                            <span className="h-1.5 w-1.5 rounded-full bg-[#1E7AD2]" /> Pending
+                                          <span className="inline-flex items-center gap-1.5 text-[11px] font-medium text-emerald-600">
+                                            <span className="h-1.5 w-1.5 rounded-full bg-emerald-600" /> Pending
                                           </span>
                                         )}
                                       </td>
@@ -1077,7 +1077,7 @@ export default function SuperAdminPage() {
                                           {ord.invitation_id && (
                                             <Link
                                               to={`/admin/invitations/${ord.invitation_id}/builder`}
-                                              className={`rounded-full px-2.5 py-1 text-[11px] font-semibold transition ${subSurface} hover:text-[#1E7AD2]`}
+                                              className={`rounded-full px-2.5 py-1 text-[11px] font-semibold transition ${subSurface} hover:text-emerald-600`}
                                               title="Edit undangan di Builder"
                                             >
                                               Edit
@@ -1088,7 +1088,7 @@ export default function SuperAdminPage() {
                                               type="button"
                                               disabled={busyId === ord.id}
                                               onClick={() => activateOrder(ord)}
-                                              className="rounded-full bg-[#1E7AD2] px-3 py-1 text-[11px] font-semibold text-white hover:bg-[#3DA2EC] disabled:opacity-50"
+                                              className="rounded-full bg-emerald-600 px-3 py-1 text-[11px] font-semibold text-white hover:bg-emerald-700 disabled:opacity-50"
                                             >
                                               {busyId === ord.id ? '…' : 'Aktifkan'}
                                             </button>
@@ -1173,7 +1173,7 @@ export default function SuperAdminPage() {
                                 <div className="min-w-0">
                                   <p className="truncate font-semibold">{ord.invitation_title || '—'}</p>
                                   <p className={`text-[11px] ${mutedText}`}>
-                                    <span className="font-semibold uppercase text-[#1E7AD2]">{ord.plan_code}</span> ·{' '}
+                                    <span className="font-semibold uppercase text-emerald-600">{ord.plan_code}</span> ·{' '}
                                     {ord.service_mode === 'done_for_you' ? 'Terima Beres' : 'Edit Sendiri'}
                                   </p>
                                 </div>
@@ -1197,7 +1197,7 @@ export default function SuperAdminPage() {
                                       type="button"
                                       disabled={busyId === ord.id}
                                       onClick={() => activateOrder(ord)}
-                                      className="rounded-full bg-[#111315] px-3.5 py-1.5 text-[11px] font-semibold text-white hover:bg-[#1E7AD2] disabled:opacity-50"
+                                      className="rounded-full bg-[#111315] px-3.5 py-1.5 text-[11px] font-semibold text-white hover:bg-emerald-600 disabled:opacity-50"
                                     >
                                       {busyId === ord.id ? 'Memproses…' : 'Aktifkan Paket'}
                                     </button>
@@ -1244,7 +1244,7 @@ export default function SuperAdminPage() {
                                   )}
                                 </td>
                                 <td className="py-3 pr-3">
-                                  <span className="rounded-full bg-[#1E7AD2]/15 px-2.5 py-0.5 text-[11px] font-semibold uppercase text-[#1E7AD2]">
+                                  <span className="rounded-full bg-emerald-500/15 px-2.5 py-0.5 text-[11px] font-semibold uppercase text-emerald-600">
                                     {ord.plan_code}
                                   </span>
                                   <p className={`mt-1 text-[11px] ${mutedText}`}>
@@ -1268,7 +1268,7 @@ export default function SuperAdminPage() {
                                     {ord.invitation_id && (
                                       <Link
                                         to={`/admin/invitations/${ord.invitation_id}/builder`}
-                                        className={`inline-flex items-center gap-1 rounded-full px-3 py-1.5 text-[11px] font-semibold transition ${subSurface} hover:text-[#1E7AD2]`}
+                                        className={`inline-flex items-center gap-1 rounded-full px-3 py-1.5 text-[11px] font-semibold transition ${subSurface} hover:text-emerald-600`}
                                       >
                                         <Pencil size={11} /> Edit Builder
                                       </Link>
@@ -1279,7 +1279,7 @@ export default function SuperAdminPage() {
                                           type="button"
                                           disabled={busyId === ord.id}
                                           onClick={() => activateOrder(ord)}
-                                          className="rounded-full bg-[#111315] px-3.5 py-1.5 text-[11px] font-semibold text-white hover:bg-[#1E7AD2] disabled:opacity-50"
+                                          className="rounded-full bg-[#111315] px-3.5 py-1.5 text-[11px] font-semibold text-white hover:bg-emerald-600 disabled:opacity-50"
                                         >
                                           {busyId === ord.id ? 'Memproses…' : 'Aktifkan Paket'}
                                         </button>
@@ -1349,7 +1349,7 @@ export default function SuperAdminPage() {
                                 href={`/${inv.slug}`}
                                 target="_blank"
                                 rel="noopener noreferrer"
-                                className="block truncate font-mono text-[11px] text-[#1E7AD2] hover:underline"
+                                className="block truncate font-mono text-[11px] text-emerald-600 hover:underline"
                               >
                                 /{inv.slug}
                               </a>
@@ -1386,7 +1386,7 @@ export default function SuperAdminPage() {
                           <div className="mt-3 flex flex-wrap items-center gap-1.5">
                             <Link
                               to={`/admin/invitations/${inv.id}/builder`}
-                              className="inline-flex items-center gap-1 rounded-full bg-[#1E7AD2] px-3 py-1.5 text-[11px] font-semibold text-white"
+                              className="inline-flex items-center gap-1 rounded-full bg-emerald-600 px-3 py-1.5 text-[11px] font-semibold text-white"
                             >
                               <Pencil size={11} /> Edit
                             </Link>
@@ -1441,7 +1441,7 @@ export default function SuperAdminPage() {
                                   href={`/${inv.slug}`}
                                   target="_blank"
                                   rel="noopener noreferrer"
-                                  className="font-mono text-[11px] text-[#1E7AD2] hover:underline"
+                                  className="font-mono text-[11px] text-emerald-600 hover:underline"
                                 >
                                   /{inv.slug}
                                 </a>
@@ -1478,7 +1478,7 @@ export default function SuperAdminPage() {
                                 <div className="inline-flex items-center justify-end gap-1.5">
                                   <Link
                                     to={`/admin/invitations/${inv.id}/builder`}
-                                    className="inline-flex items-center gap-1 rounded-full bg-[#1E7AD2] px-3 py-1.5 text-[11px] font-semibold text-white hover:bg-[#3DA2EC]"
+                                    className="inline-flex items-center gap-1 rounded-full bg-emerald-600 px-3 py-1.5 text-[11px] font-semibold text-white hover:bg-emerald-700"
                                     title="Edit undangan di Page Builder"
                                   >
                                     <Pencil size={11} /> Edit
@@ -1667,7 +1667,7 @@ export default function SuperAdminPage() {
                       <button
                         type="button"
                         onClick={exportCsvReport}
-                        className="inline-flex items-center gap-2 rounded-full bg-[#1E7AD2] px-4 py-2 text-xs font-semibold text-white hover:bg-[#3DA2EC]"
+                        className="inline-flex items-center gap-2 rounded-full bg-emerald-600 px-4 py-2 text-xs font-semibold text-white hover:bg-emerald-700"
                       >
                         <Download size={14} /> Unduh CSV Transaksi
                       </button>
@@ -1682,7 +1682,7 @@ export default function SuperAdminPage() {
                       </div>
                       <div className={`rounded-2xl p-4 ${subSurface}`}>
                         <p className={`text-xs ${mutedText}`}>Pendapatan Bulan Ini</p>
-                        <p className="mt-1 text-2xl font-extrabold text-[#1E7AD2]">{formatRupiah(metrics.thisMonthRevenue)}</p>
+                        <p className="mt-1 text-2xl font-extrabold text-emerald-600">{formatRupiah(metrics.thisMonthRevenue)}</p>
                       </div>
                       <div className={`rounded-2xl p-4 ${subSurface}`}>
                         <p className={`text-xs ${mutedText}`}>Konversi Paket Berbayar</p>
@@ -1724,7 +1724,7 @@ export default function SuperAdminPage() {
               >
                 <Icon size={18} />
                 {item.key === 'orders' && metrics.pendingCount > 0 && !active && (
-                  <span className="absolute top-2.5 right-2.5 h-2 w-2 rounded-full bg-[#1E7AD2]" />
+                  <span className="absolute top-2.5 right-2.5 h-2 w-2 rounded-full bg-emerald-600" />
                 )}
               </button>
             )
@@ -1787,7 +1787,7 @@ export default function SuperAdminPage() {
                 type="button"
                 disabled={!targetEmail.trim() || busyId === transferInv.id}
                 onClick={submitTransfer}
-                className="rounded-full bg-[#1E7AD2] px-5 py-2 text-xs font-semibold text-white hover:bg-[#3DA2EC] disabled:opacity-50"
+                className="rounded-full bg-emerald-600 px-5 py-2 text-xs font-semibold text-white hover:bg-emerald-700 disabled:opacity-50"
               >
                 Serahkan Sekarang
               </button>
