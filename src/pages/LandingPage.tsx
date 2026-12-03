@@ -285,7 +285,7 @@ export default function LandingPage() {
                     <div className="mx-auto mb-3 h-4 w-20 rounded-full bg-black/80" />
                     <p className="text-[10px] tracking-[0.2em] uppercase text-white/80">The Wedding of</p>
                     <p className="mt-1 text-2xl font-semibold italic" style={EDITORIAL_SERIF}>
-                      Rizka &amp; Aal
+                      Angel &amp; Anton
                     </p>
                     <p className="mt-0.5 text-[10px] text-white/85">Minggu, 24 Mei 2026 · Jakarta</p>
                     <div className="mt-3 grid grid-cols-2 gap-2">
@@ -303,17 +303,20 @@ export default function LandingPage() {
                       <span>Lihat semua</span>
                     </div>
                     <div className="mt-2.5 flex items-center justify-between">
-                      {['Budi', 'Siti', 'Ahmad', 'Rina', 'Dani'].map((n, idx) => (
-                        <div key={n} className="flex flex-col items-center gap-1">
-                          <span
-                            className="flex h-8 w-8 items-center justify-center rounded-full text-[10px] font-bold text-white"
-                            style={{
-                              backgroundColor: ['#0284C7', '#111315', '#059669', '#D97706', '#7C3AED'][idx],
-                            }}
-                          >
-                            {n[0]}
-                          </span>
-                          <span className="text-[9px] text-neutral-500">{n}</span>
+                      {[
+                        { name: 'Budi', avatar: '/images/guests/budi.jpg' },
+                        { name: 'Siti', avatar: '/images/guests/siti.jpg' },
+                        { name: 'Ahmad', avatar: '/images/guests/ahmad.jpg' },
+                        { name: 'Rina', avatar: '/images/guests/rina.jpg' },
+                        { name: 'Dani', avatar: '/images/guests/dani.jpg' },
+                      ].map((g) => (
+                        <div key={g.name} className="flex flex-col items-center gap-1">
+                          <img
+                            src={g.avatar}
+                            alt={g.name}
+                            className="h-8 w-8 rounded-full border border-neutral-200 object-cover object-top shadow-2xs"
+                          />
+                          <span className="text-[9px] text-neutral-500">{g.name}</span>
                         </div>
                       ))}
                     </div>
@@ -797,7 +800,7 @@ export default function LandingPage() {
                       className="relative z-10 mt-2 text-2xl font-semibold"
                       style={{ fontFamily: `'${tpl.defaultTheme.fontHeading}', serif` }}
                     >
-                      Rizka &amp; Aal
+                      Angel &amp; Anton
                     </p>
                     <p className="relative z-10 mt-0.5 text-[10px] opacity-80" style={{ color: tpl.defaultTheme.text }}>
                       22 Agustus 2026
@@ -842,7 +845,7 @@ export default function LandingPage() {
             {
               quote:
                 'Fitur bagikan daftar tamu ke panitia sangat membantu! Orang tua dan adik saya bisa ikut kirim undangan WA personal tanpa ribet minta login admin.',
-              name: 'Rizka & Aal',
+              name: 'Angel & Anton',
               role: 'Paket Platinum · Jakarta',
               photo: '/images/testi-1.jpg',
             },
