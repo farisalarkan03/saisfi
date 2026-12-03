@@ -96,7 +96,7 @@ export const SectionSchema = z.discriminatedUnion('type', [
     'gallery',
     z.object({
       variant: z.enum(['grid', 'masonry', 'carousel']).default('grid'),
-      images: z.array(z.object({ url: z.string().url(), caption: z.string().default('') })),
+      images: z.array(z.object({ url, caption: z.string().default('') })),
     }),
   ),
   sec(

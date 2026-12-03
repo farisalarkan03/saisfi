@@ -24,6 +24,7 @@ import {
 import { getRoleRedirectPath } from '@/hooks/useProfile'
 import { useSession } from '@/hooks/useSession'
 import { PAID_PLAN_LIST } from '@/lib/plans'
+import { TEMPLATE_CATALOG } from '@/templates'
 
 const ADMIN_WA = '6281234567890'
 
@@ -67,41 +68,6 @@ const CORE_FEATURES = [
     title: 'RSVP Stiker Ucapan & QR Code Check-in',
     desc: 'Tamu mengirim doa dengan stiker lucu, mempelai bisa membalas ucapan, dan panitia cukup scan QR E-Pass tamu di meja resepsi.',
     icon: QrCode,
-  },
-]
-
-const TEMPLATES_PREVIEW = [
-  {
-    id: 'dusty-blue',
-    name: 'Dusty Blue Floral',
-    tag: 'Terpopuler',
-    bg: '#EEF4FA',
-    primary: '#4A7094',
-    desc: 'Nuansa biru lembut romantis dengan ilustrasi bunga & tipografi kaligrafi.',
-  },
-  {
-    id: 'elegant-gold',
-    name: 'Elegant Gold',
-    tag: 'Klasik Mewah',
-    bg: '#FAF6EE',
-    primary: '#9C7A3C',
-    desc: 'Palet emas hangat berkelas dengan ornamen mewah untuk resepsi formal.',
-  },
-  {
-    id: 'rustic-green',
-    name: 'Rustic Botanical',
-    tag: 'Natural',
-    bg: '#F2F6F1',
-    primary: '#4E6E52',
-    desc: 'Sentuhan hijau sage & dedaunan eukaliptus yang segar dan menenangkan.',
-  },
-  {
-    id: 'minimal-white',
-    name: 'Minimal White',
-    tag: 'Modern Clean',
-    bg: '#F8F8FA',
-    primary: '#1E293B',
-    desc: 'Garis geometris bersih dan tipografi modern untuk gaya pernikahan kontemporer.',
   },
 ]
 
@@ -411,9 +377,9 @@ export default function LandingPage() {
               className="h-full w-full object-cover"
             />
             <div className="absolute right-3 bottom-3 left-3 rounded-2xl bg-white/95 p-4 shadow-md backdrop-blur-xs">
-              <p className="text-2xl font-extrabold text-[#111315]">4+ Tema</p>
+              <p className="text-2xl font-extrabold text-[#111315]">12 Tema</p>
               <p className="mt-1 text-xs text-neutral-500">
-                Desain eksklusif lengkap dengan ilustrasi floral, kaligrafi Arab, &amp; kustomisasi penuh.
+                Koleksi desain terbaru dengan aset bunga &amp; amplop PNG transparan yang elegan.
               </p>
             </div>
           </div>
@@ -797,32 +763,54 @@ export default function LandingPage() {
           </div>
 
           <div className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
-            {TEMPLATES_PREVIEW.map((tpl) => (
+            {TEMPLATE_CATALOG.map((tpl) => (
               <div
                 key={tpl.id}
                 className="flex flex-col justify-between overflow-hidden rounded-[24px] border border-neutral-200/80 bg-white p-4 shadow-xs transition hover:-translate-y-1 hover:shadow-md"
               >
                 <div>
                   <div
-                    className="flex h-36 flex-col items-center justify-center rounded-2xl p-4 text-center"
-                    style={{ backgroundColor: tpl.bg, color: tpl.primary }}
+                    className="relative flex h-44 flex-col items-center justify-center overflow-hidden rounded-2xl p-4 text-center"
+                    style={{
+                      backgroundColor: tpl.defaultTheme.background,
+                      color: tpl.defaultTheme.primary,
+                    }}
                   >
-                    <span className="rounded-full bg-white/80 px-2.5 py-0.5 text-[10px] font-semibold">
+                    <img
+                      src={tpl.floralPng}
+                      alt=""
+                      aria-hidden="true"
+                      className="pointer-events-none absolute -top-3 left-1/2 w-36 -translate-x-1/2 object-contain opacity-90"
+                    />
+                    {tpl.envelopePng && (
+                      <img
+                        src={tpl.envelopePng}
+                        alt=""
+                        aria-hidden="true"
+                        className="pointer-events-none absolute right-2 bottom-2 w-14 -rotate-6 object-contain opacity-90 drop-shadow-xs"
+                      />
+                    )}
+                    <span className="relative z-10 rounded-full bg-white/85 px-2.5 py-0.5 text-[10px] font-semibold text-neutral-800">
                       {tpl.tag}
                     </span>
-                    <p className="mt-2 text-2xl italic font-semibold" style={EDITORIAL_SERIF}>
+                    <p
+                      className="relative z-10 mt-2 text-2xl font-semibold"
+                      style={{ fontFamily: `'${tpl.defaultTheme.fontHeading}', serif` }}
+                    >
                       Rizka &amp; Aal
                     </p>
-                    <p className="mt-0.5 text-[10px] opacity-75">24 Mei 2026</p>
+                    <p className="relative z-10 mt-0.5 text-[10px] opacity-80" style={{ color: tpl.defaultTheme.text }}>
+                      22 Agustus 2026
+                    </p>
                   </div>
                   <h3 className="mt-4 text-sm font-bold text-[#111315]">{tpl.name}</h3>
-                  <p className="mt-1 text-xs leading-relaxed text-neutral-500">{tpl.desc}</p>
+                  <p className="mt-1 text-xs leading-relaxed text-neutral-500">{tpl.description}</p>
                 </div>
                 <Link
-                  to="/contoh"
+                  to={`/contoh?tema=${tpl.id}`}
                   className="mt-4 inline-flex items-center gap-1 text-xs font-semibold text-[#111315] hover:text-sky-600"
                 >
-                  Lihat Preview <ArrowUpRight size={13} />
+                  Lihat Preview Live <ArrowUpRight size={13} />
                 </Link>
               </div>
             ))}

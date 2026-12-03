@@ -1,29 +1,316 @@
-import type { SectionType } from '@/types/sections'
+import type { SectionType, Theme } from '@/types/sections'
+
+export type TemplateMotif =
+  | 'editorial'
+  | 'velvet-drape'
+  | 'wine-rose'
+  | 'blush-arch'
+  | 'envelope-flap'
+  | 'olive-lace'
+  | 'espresso-arch'
+  | 'sage-rose'
+  | 'lace-cameo'
+  | 'chateau-garden'
+  | 'sage-peach'
+  | 'terracotta-seal'
 
 export interface TemplateStyle {
+  id: string
+  name: string
+  tag: string
+  description: string
+  motif: TemplateMotif
+  floralPng: string
+  envelopePng?: string
+  defaultCouplePhoto: string
+  defaultTheme: Theme
   /** varian default tiap section jika props.variant tidak diisi */
   variants: Partial<Record<SectionType, string>>
-  /** class tambahan pada wrapper (mis. ornamen, tekstur) */
+  /** class tambahan pada wrapper */
   rootClass?: string
 }
 
-export const templateStyles: Record<string, TemplateStyle> = {
-  'dusty-blue': {
+export const TEMPLATE_CATALOG: TemplateStyle[] = [
+  {
+    id: 'burgundy-editorial',
+    name: 'Burgundy Editorial',
+    tag: 'Classic Luxury',
+    description: 'Ivory hangat & burgundy wine elegan bergaya majalah editorial dengan amplop lilin.',
+    motif: 'editorial',
+    floralPng: '/assets/templates/floral-burgundy.png',
+    envelopePng: '/assets/templates/envelope-burgundy.png',
+    defaultCouplePhoto: '/images/couple-formal.jpg',
+    defaultTheme: {
+      primary: '#5A121A',
+      secondary: '#9E3A44',
+      background: '#F5F1E6',
+      surface: '#FFFFFF',
+      text: '#2A181A',
+      fontHeading: 'Playfair Display',
+      fontBody: 'Lora',
+      radius: 'sm',
+      ornament: 'floral',
+    },
     variants: { cover: 'center', event: 'cards', gallery: 'masonry' },
-    rootClass: 'tpl-dusty',
+    rootClass: 'tpl-burgundy-editorial',
   },
-  'elegant-gold': {
+  {
+    id: 'velvet-maroon',
+    name: 'Royal Velvet Maroon',
+    tag: 'Royal Dark',
+    description: 'Beludru maroon mewah berpadu krem antik, segel lilin emas, dan buket mawar klasik.',
+    motif: 'velvet-drape',
+    floralPng: '/assets/templates/floral-burgundy.png',
+    envelopePng: '/assets/templates/envelope-burgundy.png',
+    defaultCouplePhoto: '/images/couple-formal.jpg',
+    defaultTheme: {
+      primary: '#D4AF6A',
+      secondary: '#7C1D28',
+      background: '#3B0B11',
+      surface: '#4E121A',
+      text: '#F7EFE6',
+      fontHeading: 'Cormorant Garamond',
+      fontBody: 'Lora',
+      radius: 'md',
+      ornament: 'floral',
+    },
+    variants: { cover: 'center', event: 'timeline', gallery: 'carousel' },
+    rootClass: 'tpl-velvet-maroon',
+  },
+  {
+    id: 'wine-rose',
+    name: 'Touch of Wine Rose',
+    tag: 'Romantic Wine',
+    description: 'Perpaduan foto dramatis, mawar merah-putih romantis, dan nuansa wine yang anggun.',
+    motif: 'wine-rose',
+    floralPng: '/assets/templates/floral-burgundy.png',
+    envelopePng: '/assets/templates/envelope-burgundy.png',
+    defaultCouplePhoto: '/images/couple-formal.jpg',
+    defaultTheme: {
+      primary: '#64131E',
+      secondary: '#B97A82',
+      background: '#FAF6F2',
+      surface: '#FFFFFF',
+      text: '#2B1619',
+      fontHeading: 'Playfair Display',
+      fontBody: 'Poppins',
+      radius: 'md',
+      ornament: 'floral',
+    },
+    variants: { cover: 'fullbleed', event: 'timeline', gallery: 'grid' },
+    rootClass: 'tpl-wine-rose',
+  },
+  {
+    id: 'blush-peony',
+    name: 'Blush Pink Peony',
+    tag: 'Soft Pastel',
+    description: 'Pastel merah muda lembut dengan lengkungan peony cat air dan pita satin romantis.',
+    motif: 'blush-arch',
+    floralPng: '/assets/templates/floral-blush.png',
+    defaultCouplePhoto: '/images/couple-ivory.jpg',
+    defaultTheme: {
+      primary: '#7D515E',
+      secondary: '#D9A7B5',
+      background: '#FAF0F3',
+      surface: '#FFFFFF',
+      text: '#3D272E',
+      fontHeading: 'Parisienne',
+      fontBody: 'Lora',
+      radius: 'lg',
+      ornament: 'floral',
+    },
     variants: { cover: 'center', event: 'cards', gallery: 'masonry' },
-    rootClass: 'tpl-elegant',
+    rootClass: 'tpl-blush-peony',
   },
-  'rustic-green': {
-    variants: { cover: 'split', event: 'timeline', gallery: 'grid' },
-    rootClass: 'tpl-rustic',
+  {
+    id: 'mocha-envelope',
+    name: 'Mocha Envelope',
+    tag: 'Warm Earthy',
+    description: 'Tema amplop cokelat mocha hangat, krem linen, dan bunga putih mungil minimalis.',
+    motif: 'envelope-flap',
+    floralPng: '/assets/templates/floral-white-sage.png',
+    envelopePng: '/assets/templates/envelope-mocha.png',
+    defaultCouplePhoto: '/images/couple-ivory.jpg',
+    defaultTheme: {
+      primary: '#7D5E4A',
+      secondary: '#B89B86',
+      background: '#F8F5F0',
+      surface: '#FFFFFF',
+      text: '#34261E',
+      fontHeading: 'Cormorant Garamond',
+      fontBody: 'Lora',
+      radius: 'sm',
+      ornament: 'floral',
+    },
+    variants: { cover: 'split', event: 'cards', gallery: 'grid' },
+    rootClass: 'tpl-mocha-envelope',
   },
-  'minimal-white': {
-    variants: { cover: 'fullbleed', event: 'cards', gallery: 'carousel' },
-    rootClass: 'tpl-minimal',
+  {
+    id: 'olive-lace',
+    name: 'Olive Vintage Lace',
+    tag: 'Vintage Garden',
+    description: 'Hijau olive tenang dengan renda putih vintage, bingkai klasik, dan aksen botani.',
+    motif: 'olive-lace',
+    floralPng: '/assets/templates/floral-white-sage.png',
+    envelopePng: '/assets/templates/envelope-sage.png',
+    defaultCouplePhoto: '/images/couple-ivory.jpg',
+    defaultTheme: {
+      primary: '#4A5440',
+      secondary: '#9AA58E',
+      background: '#F6F5EE',
+      surface: '#FFFFFF',
+      text: '#282E22',
+      fontHeading: 'Great Vibes',
+      fontBody: 'Lora',
+      radius: 'md',
+      ornament: 'wave',
+    },
+    variants: { cover: 'center', event: 'timeline', gallery: 'masonry' },
+    rootClass: 'tpl-olive-lace',
   },
-}
+  {
+    id: 'espresso-silk',
+    name: 'Espresso Satin',
+    tag: 'Dark Elegant',
+    description: 'Cokelat espresso mewah berpadu krem lembut, bingkai lengkung, dan tipografi skrip.',
+    motif: 'espresso-arch',
+    floralPng: '/assets/templates/floral-peach.png',
+    envelopePng: '/assets/templates/envelope-mocha.png',
+    defaultCouplePhoto: '/images/couple-formal.jpg',
+    defaultTheme: {
+      primary: '#3B2316',
+      secondary: '#A68368',
+      background: '#FBF7F0',
+      surface: '#FFFFFF',
+      text: '#2B1A11',
+      fontHeading: 'Cormorant Garamond',
+      fontBody: 'Lora',
+      radius: 'lg',
+      ornament: 'wave',
+    },
+    variants: { cover: 'center', event: 'cards', gallery: 'carousel' },
+    rootClass: 'tpl-espresso-silk',
+  },
+  {
+    id: 'white-rose-sage',
+    name: 'White Rose Sage',
+    tag: 'Clean Botanical',
+    description: 'Putih porselen bersih dengan mahkota mawar putih, kartu sage lengkung, & amplop hijau.',
+    motif: 'sage-rose',
+    floralPng: '/assets/templates/floral-white-sage.png',
+    envelopePng: '/assets/templates/envelope-sage.png',
+    defaultCouplePhoto: '/images/couple-ivory.jpg',
+    defaultTheme: {
+      primary: '#4F5D4A',
+      secondary: '#A4B09E',
+      background: '#F8F9F7',
+      surface: '#FFFFFF',
+      text: '#242B22',
+      fontHeading: 'Parisienne',
+      fontBody: 'Poppins',
+      radius: 'lg',
+      ornament: 'floral',
+    },
+    variants: { cover: 'center', event: 'timeline', gallery: 'grid' },
+    rootClass: 'tpl-white-rose-sage',
+  },
+  {
+    id: 'botanical-lily',
+    name: 'Botanical Lily Lace',
+    tag: 'Enchanted Lace',
+    description: 'Bingkai oval renda vintage, bunga lili putih elegan, dan hijau hutan yang syahdu.',
+    motif: 'lace-cameo',
+    floralPng: '/assets/templates/floral-white-sage.png',
+    envelopePng: '/assets/templates/envelope-sage.png',
+    defaultCouplePhoto: '/images/couple-ivory.jpg',
+    defaultTheme: {
+      primary: '#4A5A42',
+      secondary: '#9CA894',
+      background: '#F7F3E8',
+      surface: '#FFFFFF',
+      text: '#262E22',
+      fontHeading: 'Great Vibes',
+      fontBody: 'Lora',
+      radius: 'md',
+      ornament: 'floral',
+    },
+    variants: { cover: 'split', event: 'timeline', gallery: 'masonry' },
+    rootClass: 'tpl-botanical-lily',
+  },
+  {
+    id: 'castle-garden',
+    name: 'Chateau Garden',
+    tag: 'Fairytale Ivory',
+    description: 'Putih gading bersih dengan bingkai daun olive cat air, nuansa taman klasik & segel lilin.',
+    motif: 'chateau-garden',
+    floralPng: '/assets/templates/floral-white-sage.png',
+    envelopePng: '/assets/templates/envelope-sage.png',
+    defaultCouplePhoto: '/images/couple-ivory.jpg',
+    defaultTheme: {
+      primary: '#717854',
+      secondary: '#B4BA9B',
+      background: '#FAF9F5',
+      surface: '#FFFFFF',
+      text: '#2D3022',
+      fontHeading: 'Playfair Display',
+      fontBody: 'Lora',
+      radius: 'sm',
+      ornament: 'geometric',
+    },
+    variants: { cover: 'center', event: 'cards', gallery: 'grid' },
+    rootClass: 'tpl-castle-garden',
+  },
+  {
+    id: 'sage-peach',
+    name: 'Sage & Peach Blossom',
+    tag: 'Fresh Floral',
+    description: 'Kombinasi hijau sage lembut, bunga mawar peach-krem, dan amplop bersegel emas.',
+    motif: 'sage-peach',
+    floralPng: '/assets/templates/floral-peach.png',
+    envelopePng: '/assets/templates/envelope-sage.png',
+    defaultCouplePhoto: '/images/couple-ivory.jpg',
+    defaultTheme: {
+      primary: '#728870',
+      secondary: '#E3A486',
+      background: '#FAF5F2',
+      surface: '#FFFFFF',
+      text: '#2C352B',
+      fontHeading: 'Parisienne',
+      fontBody: 'Poppins',
+      radius: 'md',
+      ornament: 'floral',
+    },
+    variants: { cover: 'center', event: 'timeline', gallery: 'masonry' },
+    rootClass: 'tpl-sage-peach',
+  },
+  {
+    id: 'terracotta-amber',
+    name: 'Terracotta Envelope',
+    tag: 'Warm Sunset',
+    description: 'Amplop terracotta karamel hangat dengan segel lilin krem dan ranting bunga persik.',
+    motif: 'terracotta-seal',
+    floralPng: '/assets/templates/floral-peach.png',
+    envelopePng: '/assets/templates/envelope-terracotta.png',
+    defaultCouplePhoto: '/images/couple-ivory.jpg',
+    defaultTheme: {
+      primary: '#B86E38',
+      secondary: '#E2A472',
+      background: '#FFFDF9',
+      surface: '#FAF4EC',
+      text: '#382214',
+      fontHeading: 'Cormorant Garamond',
+      fontBody: 'Lora',
+      radius: 'md',
+      ornament: 'floral',
+    },
+    variants: { cover: 'center', event: 'timeline', gallery: 'carousel' },
+    rootClass: 'tpl-terracotta-amber',
+  },
+]
 
-export const styleOf = (id: string): TemplateStyle => templateStyles[id] ?? { variants: {} }
+export const templateStyles: Record<string, TemplateStyle> = Object.fromEntries(
+  TEMPLATE_CATALOG.map((t) => [t.id, t]),
+)
+
+export const styleOf = (id: string): TemplateStyle =>
+  templateStyles[id] ?? TEMPLATE_CATALOG[0]

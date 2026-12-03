@@ -5,6 +5,7 @@ import { nanoid } from 'nanoid'
 import AdminLayout from '@/components/AdminLayout'
 import { slugify, validateInvitationSlug } from '@/lib/slug'
 import { supabase } from '@/lib/supabase'
+import { styleOf } from '@/templates'
 import type { TemplateRow } from '@/types/db'
 
 export default function NewInvitationPage() {
@@ -170,16 +171,25 @@ export default function NewInvitationPage() {
                       </span>
                     )}
                     <div
-                      className="mb-3 flex h-24 w-full flex-col items-center justify-center rounded-lg border border-black/5 p-3"
+                      className="relative mb-3 flex h-28 w-full flex-col items-center justify-center overflow-hidden rounded-lg border border-black/5 p-3"
                       style={{ backgroundColor: tpl.default_theme.background, color: tpl.default_theme.text }}
                     >
+                      <img
+                        src={styleOf(tpl.id).floralPng}
+                        alt=""
+                        aria-hidden="true"
+                        className="pointer-events-none absolute -top-2 left-1/2 w-28 -translate-x-1/2 object-contain opacity-90"
+                      />
                       <span
-                        className="text-lg font-semibold"
-                        style={{ fontFamily: `'${tpl.default_theme.fontHeading}', serif` }}
+                        className="relative z-10 text-lg font-semibold"
+                        style={{
+                          fontFamily: `'${tpl.default_theme.fontHeading}', serif`,
+                          color: tpl.default_theme.primary,
+                        }}
                       >
-                        Rani &amp; Budi
+                        Rizka &amp; Aal
                       </span>
-                      <div className="mt-2 flex gap-1.5">
+                      <div className="relative z-10 mt-2 flex gap-1.5">
                         {[tpl.default_theme.primary, tpl.default_theme.secondary, tpl.default_theme.surface].map(
                           (color, i) => (
                             <span
