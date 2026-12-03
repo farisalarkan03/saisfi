@@ -145,7 +145,7 @@ export default function Rsvp({ props }: { props: PropsOf<'rsvp'> }) {
             onChange={(e) => setName(e.target.value)}
             placeholder="Masukkan nama Anda"
             required
-            className="w-full rounded-lg border border-black/15 bg-white/80 px-3 py-2 text-xs text-neutral-900 focus:outline-none"
+            className="w-full rounded-lg border border-black/15 bg-white px-3 py-2 text-xs text-neutral-900 placeholder:text-neutral-400 focus:outline-none"
           />
         </div>
 
@@ -156,8 +156,8 @@ export default function Rsvp({ props }: { props: PropsOf<'rsvp'> }) {
             className="rounded-lg border px-3 py-2 text-xs font-medium transition"
             style={
               attending
-                ? { backgroundColor: 'var(--c-primary)', color: '#fff', borderColor: 'var(--c-primary)' }
-                : { borderColor: 'color-mix(in srgb, var(--c-primary) 25%, transparent)' }
+                ? { backgroundColor: 'var(--c-primary)', color: 'var(--c-on-primary, #fff)', borderColor: 'var(--c-primary)' }
+                : { borderColor: 'color-mix(in srgb, var(--c-primary) 28%, transparent)' }
             }
           >
             InsyaAllah Hadir
@@ -168,8 +168,8 @@ export default function Rsvp({ props }: { props: PropsOf<'rsvp'> }) {
             className="rounded-lg border px-3 py-2 text-xs font-medium transition"
             style={
               !attending
-                ? { backgroundColor: 'var(--c-primary)', color: '#fff', borderColor: 'var(--c-primary)' }
-                : { borderColor: 'color-mix(in srgb, var(--c-primary) 25%, transparent)' }
+                ? { backgroundColor: 'var(--c-primary)', color: 'var(--c-on-primary, #fff)', borderColor: 'var(--c-primary)' }
+                : { borderColor: 'color-mix(in srgb, var(--c-primary) 28%, transparent)' }
             }
           >
             Maaf Berhalangan
@@ -182,7 +182,7 @@ export default function Rsvp({ props }: { props: PropsOf<'rsvp'> }) {
             <select
               value={pax}
               onChange={(e) => setPax(Number(e.target.value))}
-              className="w-full rounded-lg border border-black/15 bg-white/80 px-3 py-2 text-xs text-neutral-900 focus:outline-none"
+              className="w-full rounded-lg border border-black/15 bg-white px-3 py-2 text-xs text-neutral-900 placeholder:text-neutral-400 focus:outline-none"
             >
               {Array.from({ length: props.maxPax || 5 }, (_, i) => i + 1).map((n) => (
                 <option key={n} value={n}>
@@ -201,7 +201,7 @@ export default function Rsvp({ props }: { props: PropsOf<'rsvp'> }) {
             onChange={(e) => setMessage(e.target.value)}
             placeholder="Tulis doa dan ucapan terbaik untuk kedua mempelai…"
             maxLength={500}
-            className="w-full rounded-lg border border-black/15 bg-white/80 px-3 py-2 text-xs text-neutral-900 focus:outline-none"
+            className="w-full rounded-lg border border-black/15 bg-white px-3 py-2 text-xs text-neutral-900 placeholder:text-neutral-400 focus:outline-none"
           />
         </div>
 
@@ -219,7 +219,8 @@ export default function Rsvp({ props }: { props: PropsOf<'rsvp'> }) {
                     className="flex flex-col items-center rounded-lg border px-2 py-2 text-[10px] transition"
                     style={{
                       backgroundColor: active ? st.bg : 'transparent',
-                      borderColor: active ? 'var(--c-primary)' : 'color-mix(in srgb, var(--c-primary) 20%, transparent)',
+                      color: active ? '#1F2937' : 'var(--c-text)',
+                      borderColor: active ? 'var(--c-primary)' : 'color-mix(in srgb, var(--c-primary) 22%, transparent)',
                     }}
                   >
                     <span className="text-base leading-none">{st.emoji}</span>

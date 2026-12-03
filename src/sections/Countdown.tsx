@@ -44,9 +44,10 @@ export default function Countdown({ props }: { props: PropsOf<'countdown'> }) {
         {boxes.map((b) => (
           <div
             key={b.label}
-            className="bg-white/45 py-4"
+            className="py-4"
             style={{
-              border: '1px solid color-mix(in srgb, var(--c-primary) 35%, transparent)',
+              backgroundColor: 'color-mix(in srgb, var(--c-primary) 8%, var(--c-background))',
+              border: '1px solid color-mix(in srgb, var(--c-primary) 30%, transparent)',
               borderRadius: 'var(--radius)',
             }}
           >

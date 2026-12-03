@@ -35,7 +35,7 @@
 
 .inv-btn {
   background: var(--c-primary, #b8975a);
-  color: #ffffff;
+  color: var(--c-on-primary, #ffffff);
   border-radius: var(--radius, 0.75rem);
   transition: opacity 0.2s ease, transform 0.15s ease, background-color 0.25s ease;
 }
@@ -57,7 +57,7 @@
 
 .inv-btn-outline:hover {
   background: var(--c-primary, #b8975a);
-  color: #ffffff;
+  color: var(--c-on-primary, #ffffff);
 }
 
 /* Variasi halus per template */

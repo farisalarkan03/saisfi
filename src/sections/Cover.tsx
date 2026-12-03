@@ -50,6 +50,7 @@ export default function Cover({ props }: { props: PropsOf<'cover'> }) {
   const { guestName, open, opened, preview, templateId } = useInvitation()
   const variant = props.variant ?? styleOf(templateId).variants.cover ?? 'center'
   const hasPhoto = Boolean(props.photoUrl)
+  const isFullbleedPhoto = hasPhoto && variant === 'fullbleed'
   const [curtainGone, setCurtainGone] = useState(opened)
 
   useEffect(() => {
@@ -61,48 +62,102 @@ export default function Cover({ props }: { props: PropsOf<'cover'> }) {
   const names = splitCoupleNames(props.title)
   const dateParts = getDateParts(props.date)
 
+  // Gerbang Cover Pembuka: foto tampil rapi dalam bingkai Arch (atau layar penuh bawah pada fullbleed)
+  // sehingga wajah pasangan tidak pernah ketutup teks & kontras teks 100% tajam
   const coverGateContent = (
-    <div className="relative z-[3] flex w-full max-w-[360px] flex-col items-center px-4 text-center">
-      <MonogramCrest title={props.title} className="mb-3 w-20" />
+    <div
+      className={`relative z-[3] flex w-full max-w-[330px] flex-col items-center px-3 text-center ${
+        isFullbleedPhoto ? 'text-white drop-shadow-[0_2px_10px_rgba(0,0,0,0.45)]' : ''
+      }`}
+    >
+      {hasPhoto && !isFullbleedPhoto ? (
+        <div
+          className="mb-4 h-40 w-32 overflow-hidden rounded-t-full p-1 shadow-sm"
+          style={{
+            backgroundColor: 'var(--c-surface)',
+            border: '1px solid color-mix(in srgb, var(--c-primary) 28%, transparent)',
+          }}
+        >
+          <img
+            src={props.photoUrl}
+            alt={props.title}
+            className="h-full w-full rounded-t-full object-cover object-top"
+          />
+        </div>
+      ) : (
+        <MonogramCrest
+          title={props.title}
+          color={isFullbleedPhoto ? '#F8EFE2' : 'var(--c-primary)'}
+          accent={isFullbleedPhoto ? 'rgba(255,255,255,0.65)' : 'var(--c-secondary)'}
+          className="mb-3 w-16"
+        />
+      )}
+
       {props.subtitle && (
-        <p className="inv-sc opacity-85" style={{ color: 'var(--c-text)' }}>
+        <p
+          className="inv-sc text-[10px] tracking-[0.24em]"
+          style={{ color: isFullbleedPhoto ? 'rgba(255,255,255,0.9)' : 'var(--c-text)' }}
+        >
           {props.subtitle}
         </p>
       )}
-      <p className="mt-1 text-xs italic opacity-75">Kepada keluarga dan sahabat tercinta</p>
 
       {names ? (
-        <div className="my-3 w-full">
-          <h1 className="inv-heading text-5xl leading-tight" style={{ color: 'var(--c-primary)' }}>
+        <div className="my-3 w-full space-y-1">
+          <h1
+            className="inv-heading py-0.5 text-4xl leading-[1.2] sm:text-[42px]"
+            style={{ color: isFullbleedPhoto ? '#FFFFFF' : 'var(--c-primary)' }}
+          >
             {names[0]}
           </h1>
-          <div className="my-1 flex items-center justify-center gap-3 text-sm italic opacity-75">
-            <span className="h-px w-14 opacity-40" style={{ backgroundColor: 'var(--c-primary)' }} />
+          <div className="flex items-center justify-center gap-3 text-xs italic opacity-80">
+            <span
+              className="h-px w-12 opacity-45"
+              style={{ backgroundColor: isFullbleedPhoto ? '#FFFFFF' : 'var(--c-primary)' }}
+            />
             <span>dan</span>
-            <span className="h-px w-14 opacity-40" style={{ backgroundColor: 'var(--c-primary)' }} />
+            <span
+              className="h-px w-12 opacity-45"
+              style={{ backgroundColor: isFullbleedPhoto ? '#FFFFFF' : 'var(--c-primary)' }}
+            />
           </div>
-          <h1 className="inv-heading text-5xl leading-tight" style={{ color: 'var(--c-primary)' }}>
+          <h1
+            className="inv-heading py-0.5 text-4xl leading-[1.2] sm:text-[42px]"
+            style={{ color: isFullbleedPhoto ? '#FFFFFF' : 'var(--c-primary)' }}
+          >
             {names[1]}
           </h1>
         </div>
       ) : (
-        <h1 className="inv-heading my-4 text-5xl leading-tight" style={{ color: 'var(--c-primary)' }}>
+        <h1
+          className="inv-heading my-3 py-0.5 text-4xl leading-[1.2] sm:text-[42px]"
+          style={{ color: isFullbleedPhoto ? '#FFFFFF' : 'var(--c-primary)' }}
+        >
           {props.title}
         </h1>
       )}
 
-      <p className="inv-sc text-[11px] opacity-80">{formatFullDate(props.date)}</p>
+      <p className="inv-sc text-[10px] opacity-85">{formatFullDate(props.date)}</p>
 
       {guestName && (
         <div
-          className="mt-5 w-full rounded-xl px-4 py-3 shadow-xs"
-          style={{
-            backgroundColor: hasPhoto ? 'rgba(0,0,0,0.35)' : 'var(--c-surface)',
-            border: '1px solid color-mix(in srgb, var(--c-primary) 25%, transparent)',
-          }}
+          className="mt-4 w-full rounded-xl px-4 py-2.5 backdrop-blur-sm"
+          style={
+            isFullbleedPhoto
+              ? {
+                  backgroundColor: 'rgba(15, 12, 14, 0.58)',
+                  border: '1px solid rgba(255, 255, 255, 0.28)',
+                  color: '#FFFFFF',
+                }
+              : {
+                  backgroundColor: 'var(--c-surface)',
+                  color: 'var(--c-text)',
+                  border: '1px solid color-mix(in srgb, var(--c-primary) 24%, transparent)',
+                }
+          }
         >
-          <p className="inv-sc text-[10px] opacity-75">Kepada Yth.</p>
-          <p className="mt-0.5 text-lg font-semibold italic">{guestName}</p>
+          <p className="inv-sc text-[9px] opacity-75">Kepada Yth.</p>
+          <p className="mt-0.5 truncate text-base font-semibold">{guestName}</p>
         </div>
       )}
 
@@ -110,9 +165,9 @@ export default function Cover({ props }: { props: PropsOf<'cover'> }) {
         <button
           type="button"
           onClick={open}
-          className="inv-btn mt-6 inline-flex items-center gap-2 px-7 py-3 text-xs font-semibold tracking-[0.2em] uppercase shadow-md"
+          className="inv-btn mt-5 inline-flex items-center gap-2 px-6 py-3 text-[11px] font-semibold tracking-[0.18em] uppercase shadow-md"
         >
-          <MailOpen size={15} />
+          <MailOpen size={14} />
           Buka Undangan
         </button>
       )}
@@ -124,25 +179,25 @@ export default function Cover({ props }: { props: PropsOf<'cover'> }) {
       {/* 1. GERBANG COVER SLIDE-UP (hanya tampil di halaman publik sebelum & saat dibuka) */}
       {!preview && !curtainGone && (
         <div
-          className={`inv-cover-curtain fixed inset-0 z-50 mx-auto flex max-w-[480px] flex-col items-center justify-center overflow-hidden p-6 ${
-            opened ? 'is-open' : ''
-          } ${hasPhoto ? 'text-white' : ''}`}
+          className={`inv-cover-curtain fixed inset-0 z-50 mx-auto flex max-w-[480px] flex-col items-center overflow-y-auto px-6 pt-24 pb-24 ${
+            isFullbleedPhoto ? 'justify-end' : 'justify-center'
+          } ${opened ? 'is-open' : ''}`}
           style={
-            hasPhoto
+            isFullbleedPhoto
               ? {
-                  backgroundImage: `linear-gradient(rgba(0,0,0,0.48), rgba(0,0,0,0.62)), url(${props.photoUrl})`,
+                  backgroundImage: `linear-gradient(to top, rgba(12,10,12,0.92) 0%, rgba(12,10,12,0.68) 45%, rgba(12,10,12,0.12) 78%, rgba(12,10,12,0.25) 100%), url(${props.photoUrl})`,
                   backgroundSize: 'cover',
-                  backgroundPosition: 'center',
+                  backgroundPosition: 'center 20%',
                 }
               : {
-                  background:
-                    'radial-gradient(ellipse at 50% 40%, #FAF6EC 0%, var(--c-background, #F4EFE4) 75%)',
+                  backgroundColor: 'var(--c-background, #F4EFE4)',
+                  color: 'var(--c-text)',
                   boxShadow: '0 12px 40px rgba(0,0,0,0.18)',
                 }
           }
           data-variant={variant}
         >
-          {!hasPhoto && (
+          {!isFullbleedPhoto && (
             <>
               <CornerIllustration position="tl" />
               <CornerIllustration position="br" />
@@ -157,19 +212,16 @@ export default function Cover({ props }: { props: PropsOf<'cover'> }) {
 
       {/* 2. HERO SECTION (terlihat di preview builder & setelah tirai cover terbuka) */}
       <section
-        className={`relative flex min-h-dvh flex-col items-center justify-center overflow-hidden px-6 py-16 text-center ${
-          hasPhoto && variant === 'fullbleed' ? 'justify-end pb-14 text-white' : ''
+        className={`relative flex min-h-[680px] flex-col items-center overflow-hidden px-7 text-center ${
+          isFullbleedPhoto ? 'justify-end pt-48 pb-14 text-white' : 'justify-center pt-28 pb-28'
         }`}
         style={
-          hasPhoto && variant !== 'split'
+          isFullbleedPhoto
             ? {
-                backgroundImage:
-                  variant === 'fullbleed'
-                    ? `linear-gradient(to top, rgba(0,0,0,0.78) 12%, rgba(0,0,0,0.25) 65%, rgba(0,0,0,0.35)), url(${props.photoUrl})`
-                    : `linear-gradient(rgba(0,0,0,0.45), rgba(0,0,0,0.58)), url(${props.photoUrl})`,
+                backgroundImage: `linear-gradient(to top, rgba(12,10,12,0.92) 0%, rgba(12,10,12,0.72) 44%, rgba(12,10,12,0.10) 76%, rgba(12,10,12,0.22) 100%), url(${props.photoUrl})`,
                 backgroundSize: 'cover',
-                backgroundPosition: 'center',
-                color: '#ffffff',
+                backgroundPosition: 'center 20%',
+                color: '#FFFFFF',
               }
             : undefined
         }
@@ -179,73 +231,119 @@ export default function Cover({ props }: { props: PropsOf<'cover'> }) {
         <i
           aria-hidden="true"
           className="pointer-events-none absolute inset-3.5 z-[2] border"
-          style={{ borderColor: 'color-mix(in srgb, var(--c-primary) 35%, transparent)' }}
+          style={{
+            borderColor: isFullbleedPhoto
+              ? 'rgba(248, 239, 226, 0.35)'
+              : 'color-mix(in srgb, var(--c-primary) 28%, transparent)',
+          }}
         />
 
-        {(!hasPhoto || variant === 'split') && (
+        {!isFullbleedPhoto && (
           <>
             <CornerIllustration position="tl" />
             <CornerIllustration position="br" />
           </>
         )}
 
-        <div className="inv-fade-up relative z-[3] flex w-full max-w-[360px] flex-col items-center">
-          <MonogramCrest title={props.title} className="mb-3 w-20" />
+        <div
+          className={`inv-fade-up relative z-[3] flex w-full max-w-[330px] flex-col items-center ${
+            isFullbleedPhoto ? 'drop-shadow-[0_2px_10px_rgba(0,0,0,0.45)]' : ''
+          }`}
+        >
+          {/* Jika tanpa foto atau mode fullbleed, tampilkan Monogram; jika ada foto di center/split, tampilkan bingkai foto bersih */}
+          {(!hasPhoto || isFullbleedPhoto) && (
+            <MonogramCrest
+              title={props.title}
+              color={isFullbleedPhoto ? '#F8EFE2' : 'var(--c-primary)'}
+              accent={isFullbleedPhoto ? 'rgba(255,255,255,0.65)' : 'var(--c-secondary)'}
+              className="mb-3 w-16"
+            />
+          )}
 
-          <p className="inv-arabic mb-2 text-2xl" style={{ color: hasPhoto && variant !== 'split' ? '#fff' : 'var(--c-primary)' }}>
+          <p
+            className="inv-arabic mb-1.5 text-xl leading-relaxed"
+            style={{ color: isFullbleedPhoto ? '#F8EFE2' : 'var(--c-primary)' }}
+          >
             بِسْمِ اللهِ الرَّحْمٰنِ الرَّحِيْمِ
           </p>
 
-          <p className="inv-sc text-[11px] opacity-80">Bersama keluarga, kami mengundang Anda</p>
-          <p className="text-sm italic opacity-75">ke acara pernikahan</p>
+          <p className="inv-sc text-[10px] opacity-85">
+            {props.subtitle || 'The Wedding of'}
+          </p>
 
-          {variant === 'split' && hasPhoto && (
-            <div className="my-4 w-56 overflow-hidden border border-black/10 shadow-sm" style={{ borderRadius: 'var(--radius)' }}>
-              <img src={props.photoUrl} alt={props.title} className="aspect-[4/5] w-full object-cover" />
+          {/* Foto terbingkai elegan: Arch Cameo untuk 'center', Portrait Frame untuk 'split' */}
+          {hasPhoto && !isFullbleedPhoto && (
+            <div
+              className={`my-4 overflow-hidden p-1.5 shadow-sm ${
+                variant === 'split' ? 'w-52' : 'w-44 rounded-t-full'
+              }`}
+              style={{
+                backgroundColor: 'var(--c-surface)',
+                border: '1px solid color-mix(in srgb, var(--c-primary) 26%, transparent)',
+                borderRadius: variant === 'split' ? 'var(--radius)' : undefined,
+              }}
+            >
+              <img
+                src={props.photoUrl}
+                alt={props.title}
+                className={`aspect-[4/5] w-full object-cover object-top ${
+                  variant === 'split' ? '' : 'rounded-t-full'
+                }`}
+                style={{ borderRadius: variant === 'split' ? 'calc(var(--radius) - 2px)' : undefined }}
+              />
             </div>
           )}
 
           {names ? (
-            <div className="my-4">
+            <div className="my-3 w-full space-y-1">
               <h2
-                className="inv-heading text-5xl leading-tight"
-                style={{ color: hasPhoto && variant !== 'split' ? '#fff' : 'var(--c-primary)' }}
+                className="inv-heading py-0.5 text-4xl leading-[1.2] sm:text-[44px]"
+                style={{ color: isFullbleedPhoto ? '#FFFFFF' : 'var(--c-primary)' }}
               >
                 {names[0]}
               </h2>
-              <div className="my-1 flex items-center justify-center gap-3 text-sm italic opacity-80">
-                <span className="h-px w-14 bg-current opacity-40" />
+              <div className="flex items-center justify-center gap-3 text-xs italic opacity-80">
+                <span className="h-px w-12 bg-current opacity-40" />
                 <span>dan</span>
-                <span className="h-px w-14 bg-current opacity-40" />
+                <span className="h-px w-12 bg-current opacity-40" />
               </div>
               <h2
-                className="inv-heading text-5xl leading-tight"
-                style={{ color: hasPhoto && variant !== 'split' ? '#fff' : 'var(--c-primary)' }}
+                className="inv-heading py-0.5 text-4xl leading-[1.2] sm:text-[44px]"
+                style={{ color: isFullbleedPhoto ? '#FFFFFF' : 'var(--c-primary)' }}
               >
                 {names[1]}
               </h2>
             </div>
           ) : (
             <h2
-              className="inv-heading my-4 text-5xl leading-tight"
-              style={{ color: hasPhoto && variant !== 'split' ? '#fff' : 'var(--c-primary)' }}
+              className="inv-heading my-3 py-0.5 text-4xl leading-[1.2] sm:text-[44px]"
+              style={{ color: isFullbleedPhoto ? '#FFFFFF' : 'var(--c-primary)' }}
             >
               {props.title}
             </h2>
           )}
 
-          {/* Grid Tanggal 3 Kolom (gaya Rizka & Aal) */}
-          <div className="my-4 grid w-full max-w-[340px] grid-cols-[1fr_1.15fr_1fr] items-center">
-            <div className="inv-sc px-1 text-[11px]">{dateParts.weekday}</div>
+          {/* Grid Tanggal 3 Kolom */}
+          <div className="my-3 grid w-full max-w-[310px] grid-cols-[1fr_1.15fr_1fr] items-center">
+            <div className="inv-sc px-1 text-[10px]">{dateParts.weekday}</div>
             <div
               className="border-x px-2 py-1"
-              style={{ borderColor: 'color-mix(in srgb, var(--c-primary) 38%, transparent)' }}
+              style={{
+                borderColor: isFullbleedPhoto
+                  ? 'rgba(248, 239, 226, 0.45)'
+                  : 'color-mix(in srgb, var(--c-primary) 35%, transparent)',
+              }}
             >
-              <span className="inv-sc block text-[10px]">{dateParts.month}</span>
-              <b className="block text-4xl leading-none font-medium">{dateParts.day}</b>
-              <span className="inv-sc block text-[10px]">{dateParts.year}</span>
+              <span className="inv-sc block text-[9px] opacity-85">{dateParts.month}</span>
+              <b
+                className="my-0.5 block text-3xl leading-none font-semibold"
+                style={{ color: isFullbleedPhoto ? '#F8EFE2' : 'var(--c-primary)' }}
+              >
+                {dateParts.day}
+              </b>
+              <span className="inv-sc block text-[9px] opacity-85">{dateParts.year}</span>
             </div>
-            <div className="inv-sc px-1 text-[11px]">
+            <div className="inv-sc px-1 text-[10px] leading-snug">
               Akad
               <br />
               {dateParts.time}
@@ -254,19 +352,27 @@ export default function Cover({ props }: { props: PropsOf<'cover'> }) {
 
           {guestName && preview && (
             <div
-              className="mt-3 rounded-xl px-4 py-2 text-xs"
-              style={{
-                backgroundColor: 'var(--c-surface)',
-                color: 'var(--c-text)',
-                border: '1px solid color-mix(in srgb, var(--c-primary) 22%, transparent)',
-              }}
+              className="mt-2.5 w-full max-w-[260px] rounded-xl px-4 py-2 text-xs backdrop-blur-sm"
+              style={
+                isFullbleedPhoto
+                  ? {
+                      backgroundColor: 'rgba(15, 12, 14, 0.58)',
+                      color: '#FFFFFF',
+                      border: '1px solid rgba(255, 255, 255, 0.25)',
+                    }
+                  : {
+                      backgroundColor: 'var(--c-surface)',
+                      color: 'var(--c-text)',
+                      border: '1px solid color-mix(in srgb, var(--c-primary) 22%, transparent)',
+                    }
+              }
             >
-              <span className="opacity-70">Kepada Yth. </span>
-              <strong>{guestName}</strong>
+              <span className="opacity-75">Kepada Yth. </span>
+              <strong className="font-semibold">{guestName}</strong>
             </div>
           )}
 
-          <span className="inv-bob mt-4 inline-block text-xl opacity-70" aria-hidden="true">
+          <span className="inv-bob mt-3 inline-block text-lg opacity-65" aria-hidden="true">
             ⌄
           </span>
         </div>
@@ -289,7 +395,7 @@ export function CoverEditor({
         label="Judul / Nama Pasangan"
         value={props.title}
         onChange={(title) => onChange({ title })}
-        hint="Gunakan '&' atau 'dan' agar tampil bertingkat (contoh: Rizka & Aal)"
+        hint="Gunakan '&' atau 'dan' agar tampil bertingkat (contoh: Angel & Anton)"
       />
       <DateField
         label="Tanggal Acara"
@@ -302,9 +408,9 @@ export function CoverEditor({
         value={props.variant}
         onChange={(variant) => onChange({ variant })}
         options={[
-          { value: 'center', label: 'Tengah (Klasik Botani)' },
-          { value: 'split', label: 'Bingkai Foto (Split)' },
-          { value: 'fullbleed', label: 'Layar Penuh (Bawah)' },
+          { value: 'center', label: 'Arch Cameo (Klasik Botani)' },
+          { value: 'split', label: 'Bingkai Potret (Editorial)' },
+          { value: 'fullbleed', label: 'Layar Penuh Foto (Bawah)' },
         ]}
       />
       <ImageField label="Foto Sampul (opsional)" value={props.photoUrl} onChange={(photoUrl) => onChange({ photoUrl })} />

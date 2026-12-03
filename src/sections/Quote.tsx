@@ -8,7 +8,7 @@ export default function Quote({ props }: { props: PropsOf<'quote'> }) {
       <OrnamentDivider />
 
       {props.greeting && (
-        <h3 className="inv-heading mt-2 text-3xl leading-snug" style={{ color: 'var(--c-primary)' }}>
+        <h3 className="mt-3 text-base font-semibold italic leading-relaxed" style={{ color: 'var(--c-primary)' }}>
           {props.greeting}
         </h3>
       )}

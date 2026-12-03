@@ -109,11 +109,11 @@ export const TEMPLATE_CATALOG: TemplateStyle[] = [
     floralPng: '/assets/templates/floral-blush.png',
     defaultCouplePhoto: '/images/couple-ivory.jpg',
     defaultTheme: {
-      primary: '#7D515E',
-      secondary: '#D9A7B5',
-      background: '#FAF0F3',
+      primary: '#6E3F4D',
+      secondary: '#C98E9E',
+      background: '#FAF2F4',
       surface: '#FFFFFF',
-      text: '#3D272E',
+      text: '#362027',
       fontHeading: 'Parisienne',
       fontBody: 'Lora',
       radius: 'lg',
@@ -247,11 +247,11 @@ export const TEMPLATE_CATALOG: TemplateStyle[] = [
     envelopePng: '/assets/templates/envelope-sage.png',
     defaultCouplePhoto: '/images/couple-ivory.jpg',
     defaultTheme: {
-      primary: '#717854',
-      secondary: '#B4BA9B',
+      primary: '#52593A',
+      secondary: '#9CA382',
       background: '#FAF9F5',
       surface: '#FFFFFF',
-      text: '#2D3022',
+      text: '#25281B',
       fontHeading: 'Playfair Display',
       fontBody: 'Lora',
       radius: 'sm',
@@ -270,11 +270,11 @@ export const TEMPLATE_CATALOG: TemplateStyle[] = [
     envelopePng: '/assets/templates/envelope-sage.png',
     defaultCouplePhoto: '/images/couple-ivory.jpg',
     defaultTheme: {
-      primary: '#728870',
-      secondary: '#E3A486',
+      primary: '#465B45',
+      secondary: '#D49172',
       background: '#FAF5F2',
       surface: '#FFFFFF',
-      text: '#2C352B',
+      text: '#232B22',
       fontHeading: 'Parisienne',
       fontBody: 'Poppins',
       radius: 'md',
@@ -293,11 +293,11 @@ export const TEMPLATE_CATALOG: TemplateStyle[] = [
     envelopePng: '/assets/templates/envelope-terracotta.png',
     defaultCouplePhoto: '/images/couple-ivory.jpg',
     defaultTheme: {
-      primary: '#B86E38',
-      secondary: '#E2A472',
+      primary: '#944E1F',
+      secondary: '#D48E5C',
       background: '#FFFDF9',
       surface: '#FAF4EC',
-      text: '#382214',
+      text: '#2E1B0F',
       fontHeading: 'Cormorant Garamond',
       fontBody: 'Lora',
       radius: 'md',
@@ -306,6 +306,13 @@ export const TEMPLATE_CATALOG: TemplateStyle[] = [
     variants: { cover: 'center', event: 'timeline', gallery: 'carousel' },
     rootClass: 'tpl-terracotta-amber',
   },
+]
+
+export const FEATURED_TEMPLATES: TemplateStyle[] = [
+  TEMPLATE_CATALOG[0], // Burgundy Editorial (Classic Luxury)
+  TEMPLATE_CATALOG[1], // Royal Velvet Maroon (Royal Dark)
+  TEMPLATE_CATALOG[7], // White Rose Sage (Clean Botanical)
+  TEMPLATE_CATALOG[11], // Terracotta Envelope (Warm Sunset)
 ]
 
 export const templateStyles: Record<string, TemplateStyle> = Object.fromEntries(

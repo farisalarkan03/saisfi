@@ -14,7 +14,7 @@ function buildDemoSections(templateId: string): Section[] {
       type: 'cover',
       visible: true,
       props: {
-        title: 'Rizka & Aal',
+        title: 'Angel & Anton',
         subtitle: 'The Wedding of',
         date: '2026-08-22T09:00:00+07:00',
         photoUrl: tpl.defaultCouplePhoto,
@@ -41,18 +41,18 @@ function buildDemoSections(templateId: string): Section[] {
       visible: true,
       props: {
         bride: {
-          nickname: 'Rizka',
-          fullName: 'Rizka Amalia Putri, S.Pd.',
+          nickname: 'Angel',
+          fullName: 'Angelina Putri Maharani, S.Pd.',
           parents: 'Putri dari Bapak H. Ahmad & Ibu Hj. Siti Aminah',
           photoUrl: '',
-          instagram: '@rizkaamalia',
+          instagram: '@angelmaharani',
         },
         groom: {
-          nickname: 'Aal',
-          fullName: 'Muhammad Alfarizi, S.T.',
+          nickname: 'Anton',
+          fullName: 'Muhammad Anton Wijaya, S.T.',
           parents: 'Putra dari Bapak H. Hendra & Ibu Hj. Nurhayati',
           photoUrl: '',
-          instagram: '@alfarizi',
+          instagram: '@antonwijaya',
         },
       },
     },
@@ -112,7 +112,7 @@ function buildDemoSections(templateId: string): Section[] {
       visible: true,
       props: {
         intro: 'Doa restu Anda merupakan karunia terindah bagi kami.',
-        accounts: [{ bank: 'BCA', number: '1234567890', holder: 'Rizka Amalia Putri' }],
+        accounts: [{ bank: 'BCA', number: '1234567890', holder: 'Angelina Putri Maharani' }],
         qrisUrl: '',
         address: 'Jl. Melati Indah No. 25, Jakarta Selatan',
       },
@@ -136,7 +136,7 @@ function buildDemoSections(templateId: string): Section[] {
         message: 'Atas kehadiran dan doa restu Bapak/Ibu/Saudara/i, kami ucapkan terima kasih.',
         arabicDoa: 'بَارَكَ اللهُ لَكَ وَبَارَكَ عَلَيْكَ وَجَمَعَ بَيْنَكُمَا فِي خَيْرٍ',
         closingGreeting: "Wassalamu'alaikum Warahmatullahi Wabarakatuh",
-        signature: 'Rizka & Aal',
+        signature: 'Angel & Anton',
         familyNote: 'Beserta keluarga besar',
       },
     },
@@ -204,15 +204,18 @@ export default function ExamplesPage() {
                   }`}
                 >
                   <div
-                    className="relative flex h-14 w-14 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-black/10"
-                    style={{ backgroundColor: tpl.defaultTheme.background, color: tpl.defaultTheme.primary }}
+                    className="relative flex h-14 w-14 shrink-0 flex-col items-center justify-end overflow-hidden rounded-xl border border-black/10 pb-1.5"
+                    style={{ backgroundColor: tpl.defaultTheme.background }}
                   >
                     <img
                       src={tpl.floralPng}
                       alt=""
-                      className="pointer-events-none absolute -top-1 left-0 w-full object-contain opacity-85"
+                      className="pointer-events-none absolute top-0 left-1/2 max-h-6 w-12 -translate-x-1/2 object-contain object-top opacity-90"
                     />
-                    <span className="relative z-10 text-sm font-bold">
+                    <span
+                      className="relative z-10 rounded-md px-1.5 py-0.5 text-[11px] font-extrabold shadow-2xs"
+                      style={{ backgroundColor: tpl.defaultTheme.surface, color: tpl.defaultTheme.primary }}
+                    >
                       {String(idx + 1).padStart(2, '0')}
                     </span>
                   </div>
@@ -236,7 +239,7 @@ export default function ExamplesPage() {
                 templateId={active.id}
                 theme={active.defaultTheme}
                 sections={previewSections}
-                coupleTitle="Rizka & Aal"
+                coupleTitle="Angel & Anton"
                 guestName="Bapak/Ibu Tamu Undangan"
                 planCode="platinum"
                 preview

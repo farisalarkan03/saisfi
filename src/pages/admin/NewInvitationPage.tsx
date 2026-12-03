@@ -325,14 +325,14 @@ export default function NewInvitationPage() {
                       </span>
                     )}
                     <div
-                      className="relative mb-3 flex h-28 w-full flex-col items-center justify-center overflow-hidden rounded-xl border border-black/5 p-3"
+                      className="relative mb-3 flex h-32 w-full flex-col items-center justify-end overflow-hidden rounded-xl border border-black/5 px-3 pt-10 pb-3"
                       style={{ backgroundColor: tpl.default_theme.background, color: tpl.default_theme.text }}
                     >
                       <img
                         src={styleOf(tpl.id).floralPng}
                         alt=""
                         aria-hidden="true"
-                        className="pointer-events-none absolute -top-2 left-1/2 w-28 -translate-x-1/2 object-contain opacity-90"
+                        className="pointer-events-none absolute top-0 left-1/2 max-h-9 w-24 -translate-x-1/2 object-contain object-top opacity-90"
                       />
                       <span
                         className="relative z-10 text-lg font-semibold"

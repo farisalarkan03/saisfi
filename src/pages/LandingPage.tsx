@@ -24,7 +24,7 @@ import {
 import { getRoleRedirectPath } from '@/hooks/useProfile'
 import { useSession } from '@/hooks/useSession'
 import { PAID_PLAN_LIST } from '@/lib/plans'
-import { TEMPLATE_CATALOG } from '@/templates'
+import { FEATURED_TEMPLATES, TEMPLATE_CATALOG } from '@/templates'
 
 const ADMIN_WA = '6281234567890'
 
@@ -766,57 +766,89 @@ export default function LandingPage() {
           </div>
 
           <div className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
-            {TEMPLATE_CATALOG.map((tpl) => (
+            {FEATURED_TEMPLATES.map((tpl) => (
               <div
                 key={tpl.id}
                 className="flex flex-col justify-between overflow-hidden rounded-[24px] border border-neutral-200/80 bg-white p-4 shadow-xs transition hover:-translate-y-1 hover:shadow-md"
               >
                 <div>
                   <div
-                    className="relative flex h-44 flex-col items-center justify-center overflow-hidden rounded-2xl p-4 text-center"
+                    className="relative flex h-56 flex-col items-center justify-between overflow-hidden rounded-2xl px-4 pt-14 pb-4 text-center"
                     style={{
                       backgroundColor: tpl.defaultTheme.background,
                       color: tpl.defaultTheme.primary,
                     }}
                   >
+                    {/* Bingkai hairline dalam */}
+                    <span
+                      aria-hidden="true"
+                      className="pointer-events-none absolute inset-2.5 rounded-xl border"
+                      style={{ borderColor: `color-mix(in srgb, ${tpl.defaultTheme.primary} 26%, transparent)` }}
+                    />
+
+                    {/* Ornamen bunga terkendali di zona paling atas (tidak menabrak judul) */}
                     <img
                       src={tpl.floralPng}
                       alt=""
                       aria-hidden="true"
-                      className="pointer-events-none absolute -top-3 left-1/2 w-36 -translate-x-1/2 object-contain opacity-90"
+                      className="pointer-events-none absolute top-0 left-1/2 max-h-12 w-32 -translate-x-1/2 object-contain object-top opacity-90"
                     />
-                    {tpl.envelopePng && (
-                      <img
-                        src={tpl.envelopePng}
-                        alt=""
-                        aria-hidden="true"
-                        className="pointer-events-none absolute right-2 bottom-2 w-14 -rotate-6 object-contain opacity-90 drop-shadow-xs"
-                      />
-                    )}
-                    <span className="relative z-10 rounded-full bg-white/85 px-2.5 py-0.5 text-[10px] font-semibold text-neutral-800">
+
+                    <span className="relative z-10 rounded-full bg-white/95 px-2.5 py-0.5 text-[10px] font-bold tracking-wide text-[#111315] shadow-2xs">
                       {tpl.tag}
                     </span>
-                    <p
-                      className="relative z-10 mt-2 text-2xl font-semibold"
-                      style={{ fontFamily: `'${tpl.defaultTheme.fontHeading}', serif` }}
-                    >
-                      Angel &amp; Anton
-                    </p>
-                    <p className="relative z-10 mt-0.5 text-[10px] opacity-80" style={{ color: tpl.defaultTheme.text }}>
-                      22 Agustus 2026
-                    </p>
+
+                    <div className="relative z-10 my-1">
+                      <p
+                        className="text-[26px] leading-tight font-semibold"
+                        style={{ fontFamily: `'${tpl.defaultTheme.fontHeading}', serif` }}
+                      >
+                        Angel &amp; Anton
+                      </p>
+                      <p
+                        className="mt-1 text-[10px] font-medium tracking-[0.18em] uppercase opacity-85"
+                        style={{ color: tpl.defaultTheme.text }}
+                      >
+                        22 Agustus 2026
+                      </p>
+                    </div>
+
+                    {/* Swatch palet warna tema */}
+                    <div className="relative z-10 flex items-center gap-1.5">
+                      {[tpl.defaultTheme.primary, tpl.defaultTheme.secondary, tpl.defaultTheme.surface].map(
+                        (sw, idx) => (
+                          <span
+                            key={idx}
+                            className="h-3 w-3 rounded-full border border-black/15 shadow-2xs"
+                            style={{ backgroundColor: sw }}
+                          />
+                        ),
+                      )}
+                    </div>
                   </div>
                   <h3 className="mt-4 text-sm font-bold text-[#111315]">{tpl.name}</h3>
-                  <p className="mt-1 text-xs leading-relaxed text-neutral-500">{tpl.description}</p>
+                  <p className="mt-1 line-clamp-2 text-xs leading-relaxed text-neutral-500">{tpl.description}</p>
                 </div>
                 <Link
                   to={`/contoh?tema=${tpl.id}`}
-                  className="mt-4 inline-flex items-center gap-1 text-xs font-semibold text-[#111315] hover:text-sky-600"
+                  className="mt-4 inline-flex items-center gap-1 text-xs font-bold text-[#111315] hover:text-emerald-700"
                 >
                   Lihat Preview Live <ArrowUpRight size={13} />
                 </Link>
               </div>
             ))}
+          </div>
+
+          <div className="mt-9 flex flex-col items-center justify-center gap-2 text-center">
+            <Link
+              to="/contoh"
+              className="inline-flex items-center gap-2 rounded-full bg-[#D9F95F] px-6 py-3 text-xs font-bold text-[#111315] shadow-sm transition hover:brightness-95 sm:text-sm"
+            >
+              Lihat Semua {TEMPLATE_CATALOG.length} Koleksi Tema di Menu Contoh <ArrowUpRight size={15} />
+            </Link>
+            <p className="text-xs text-neutral-500">
+              Masih ada {TEMPLATE_CATALOG.length - FEATURED_TEMPLATES.length} pilihan desain eksklusif lainnya yang siap dicoba secara interaktif.
+            </p>
           </div>
         </div>
       </section>

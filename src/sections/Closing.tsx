@@ -8,7 +8,7 @@ export default function Closing({ props }: { props: PropsOf<'closing'> }) {
 
   return (
     <>
-      <section className="relative flex min-h-[75dvh] flex-col items-center justify-center overflow-hidden px-6 py-16 text-center">
+      <section className="relative flex min-h-[560px] flex-col items-center justify-center overflow-hidden px-7 pt-28 pb-28 text-center">
         <i
           aria-hidden="true"
           className="pointer-events-none absolute inset-3.5 z-[2] border"
@@ -41,8 +41,8 @@ export default function Closing({ props }: { props: PropsOf<'closing'> }) {
       </section>
 
       <footer
-        className="inv-sc py-4 text-center text-[11px] text-white"
-        style={{ backgroundColor: 'var(--c-primary)' }}
+        className="inv-sc py-4 text-center text-[11px]"
+        style={{ backgroundColor: 'var(--c-primary)', color: 'var(--c-on-primary, #ffffff)' }}
       >
         {coupleTitle}
       </footer>
