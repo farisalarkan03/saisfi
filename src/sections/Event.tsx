@@ -2,6 +2,7 @@ import { CalendarPlus, MapPin } from 'lucide-react'
 import { nanoid } from 'nanoid'
 import { OrnamentDivider, useInvitation } from '@/components/InvitationContext'
 import { downloadEventIcs } from '@/lib/ics'
+import { safeExternalUrl } from '@/lib/safeUrl'
 import { styleOf } from '@/templates'
 import type { EventItem, PropsOf } from '@/types/sections'
 import { DateField, SelectField, TextAreaField, TextField, TimeField } from './fields/Fields'
@@ -20,6 +21,7 @@ function formatEventDate(dateStr: string): string {
 }
 
 function EventCard({ ev, coupleTitle }: { ev: EventItem; coupleTitle: string }) {
+  const safeMapsUrl = safeExternalUrl(ev.mapsUrl)
   return (
     <div
       className="inv-surface p-6 text-center shadow-xs"
@@ -47,9 +49,9 @@ function EventCard({ ev, coupleTitle }: { ev: EventItem; coupleTitle: string }) 
           <CalendarPlus size={13} />
           Simpan Kalender
         </button>
-        {ev.mapsUrl && (
+        {safeMapsUrl && (
           <a
-            href={ev.mapsUrl}
+            href={safeMapsUrl}
             target="_blank"
             rel="noopener noreferrer"
             className="inv-btn inline-flex items-center gap-1.5 px-4 py-2 text-[11px] font-semibold tracking-widest uppercase"

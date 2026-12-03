@@ -33,6 +33,7 @@ import {
 } from 'lucide-react'
 import { useDashboardTheme } from '@/hooks/useDashboardTheme'
 import { useProfile } from '@/hooks/useProfile'
+import { neutralizeSpreadsheetCell } from '@/lib/safeUrl'
 import { PAID_PLAN_LIST, formatRupiah, type PlanCode } from '@/lib/plans'
 import { supabase } from '@/lib/supabase'
 import { MonthlyStackedChart, type MonthlyMetric } from './SuperAdminCharts'
@@ -359,14 +360,16 @@ export default function SuperAdminPage() {
   }, [invitations, search])
 
   function exportCsvReport() {
+    const csvCell = (val: string | null | undefined) =>
+      `"${neutralizeSpreadsheetCell(val || '').replace(/"/g, '""')}"`
     const header = 'Order ID,Customer,Email,Undangan,Paket,Layanan,Nominal,Status,Tanggal\n'
     const rows = orders
       .map((o) =>
         [
           o.id,
-          `"${(o.customer_name || '').replace(/"/g, '""')}"`,
-          o.customer_email || '',
-          `"${(o.invitation_title || '').replace(/"/g, '""')}"`,
+          csvCell(o.customer_name),
+          csvCell(o.customer_email),
+          csvCell(o.invitation_title),
           o.plan_code,
           o.service_mode,
           o.amount_idr,

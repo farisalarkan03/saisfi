@@ -2,6 +2,7 @@ import { MapPin, ExternalLink } from 'lucide-react'
 import { OrnamentDivider } from '@/components/InvitationContext'
 import { PlanLockBanner } from '@/components/PlanGateNotice'
 import { getPlan } from '@/lib/plans'
+import { safeExternalUrl } from '@/lib/safeUrl'
 import { useBuilder } from '@/stores/builderStore'
 import type { PropsOf } from '@/types/sections'
 import { TextAreaField, TextField } from './fields/Fields'
@@ -10,6 +11,7 @@ const GOOGLE_MAPS_EMBED_PREFIX = 'https://www.google.com/maps/embed'
 
 export default function MapSection({ props }: { props: PropsOf<'map'> }) {
   const safeEmbed = props.embedUrl.startsWith(GOOGLE_MAPS_EMBED_PREFIX) ? props.embedUrl : ''
+  const safeMapsUrl = safeExternalUrl(props.mapsUrl)
 
   return (
     <section className="px-6 py-12 text-center">
@@ -37,9 +39,9 @@ export default function MapSection({ props }: { props: PropsOf<'map'> }) {
           </div>
         )}
 
-        {props.mapsUrl && (
+        {safeMapsUrl && (
           <a
-            href={props.mapsUrl}
+            href={safeMapsUrl}
             target="_blank"
             rel="noopener noreferrer"
             className="inv-btn mt-5 inline-flex items-center gap-2 px-5 py-2.5 text-xs font-medium"

@@ -1,6 +1,11 @@
 import { z } from 'zod'
+import { isSafeHttpOrRelativeUrl } from '@/lib/safeUrl'
 
-const url = z.string().url().or(z.string().startsWith('/')).or(z.literal(''))
+const url = z
+  .string()
+  .refine((v) => isSafeHttpOrRelativeUrl(v), {
+    message: 'URL harus menggunakan http://, https://, atau path lokal /',
+  })
 
 export const ThemeSchema = z.object({
   primary: z.string(),

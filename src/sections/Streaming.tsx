@@ -2,35 +2,14 @@ import { ExternalLink, Radio, Video } from 'lucide-react'
 import { OrnamentDivider } from '@/components/InvitationContext'
 import { PlanLockBanner } from '@/components/PlanGateNotice'
 import { getPlan } from '@/lib/plans'
+import { safeExternalUrl, safeYouTubeEmbedUrl } from '@/lib/safeUrl'
 import { useBuilder } from '@/stores/builderStore'
 import type { PropsOf } from '@/types/sections'
 import { TextField } from './fields/Fields'
 
-function toYouTubeEmbed(raw: string): string | null {
-  if (!raw) return null
-  try {
-    const u = new URL(raw)
-    if (u.hostname.includes('youtube.com')) {
-      if (u.pathname.startsWith('/embed/')) return raw
-      const v = u.searchParams.get('v')
-      if (v) return `https://www.youtube.com/embed/${v}`
-      if (u.pathname.startsWith('/live/')) {
-        const id = u.pathname.replace('/live/', '').split('/')[0]
-        if (id) return `https://www.youtube.com/embed/${id}`
-      }
-    }
-    if (u.hostname === 'youtu.be') {
-      const id = u.pathname.replace('/', '')
-      if (id) return `https://www.youtube.com/embed/${id}`
-    }
-  } catch {
-    return null
-  }
-  return null
-}
-
 export default function Streaming({ props }: { props: PropsOf<'streaming'> }) {
-  const embedSrc = toYouTubeEmbed(props.embedVideoUrl)
+  const embedSrc = safeYouTubeEmbedUrl(props.embedVideoUrl)
+  const safeStreamUrl = safeExternalUrl(props.streamUrl)
 
   return (
     <section className="px-6 py-12 text-center">
@@ -66,9 +45,9 @@ export default function Streaming({ props }: { props: PropsOf<'streaming'> }) {
           </div>
         )}
 
-        {props.streamUrl && (
+        {safeStreamUrl && (
           <a
-            href={props.streamUrl}
+            href={safeStreamUrl}
             target="_blank"
             rel="noopener noreferrer"
             className="inv-btn inline-flex items-center gap-2 px-5 py-2.5 text-xs font-medium"
@@ -78,7 +57,7 @@ export default function Streaming({ props }: { props: PropsOf<'streaming'> }) {
           </a>
         )}
 
-        {!embedSrc && !props.streamUrl && (
+        {!embedSrc && !safeStreamUrl && (
           <p className="text-xs opacity-60">Link streaming atau video belum diisi.</p>
         )}
       </div>

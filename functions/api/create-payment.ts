@@ -48,6 +48,14 @@ const PLAN_NAMES: Record<OrderRecord['plan_code'], string> = {
   platinum: 'Platinum',
 }
 
+const PLAN_PRICES: Record<OrderRecord['plan_code'], number> = {
+  silver: 50000,
+  gold: 100000,
+  platinum: 150000,
+}
+
+const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
+
 function cleanEnv(val?: string): string {
   return (val ?? '').replace(/[\r\n]/g, '').trim().replace(/^["']|["']$/g, '').trim()
 }
@@ -80,10 +88,11 @@ export const onRequestPost: PagesFunction<Env> = async ({ request, env }) => {
     if (!supabaseServiceKey) missing.push('SUPABASE_SERVICE_ROLE_KEY')
 
     if (missing.length > 0) {
+      console.error('[create-payment] Missing env vars:', missing.join(', '))
       return Response.json(
         {
           configured: false,
-          message: `Variabel berikut belum terbaca di Cloudflare Production: ${missing.join(', ')}.`,
+          message: 'Pembayaran otomatis QRIS belum aktif. Silakan konfirmasi via WhatsApp Admin.',
         },
         { status: 501 },
       )
@@ -95,10 +104,9 @@ export const onRequestPost: PagesFunction<Env> = async ({ request, env }) => {
       FINTAR_API_KEY: fintarApiKey,
     })
     if (badVar) {
+      console.error('[create-payment] Invalid non-ASCII header character in env var:', badVar)
       return Response.json(
-        {
-          error: `Nilai variabel ${badVar} di Cloudflare mengandung karakter tidak valid (misalnya simbol sensor ••• / … atau karakter non-ASCII). Klik tombol Copy/Reveal resmi lalu simpan ulang di Cloudflare Production.`,
-        },
+        { error: 'Konfigurasi server pembayaran tidak valid. Hubungi admin.' },
         { status: 500 },
       )
     }
@@ -117,7 +125,7 @@ export const onRequestPost: PagesFunction<Env> = async ({ request, env }) => {
     })
     if (!userRes.ok) {
       return Response.json(
-        { error: `Sesi login tidak valid (Supabase Auth ${userRes.status}), silakan login ulang.` },
+        { error: 'Sesi login tidak valid, silakan login ulang.' },
         { status: 401 },
       )
     }
@@ -131,8 +139,8 @@ export const onRequestPost: PagesFunction<Env> = async ({ request, env }) => {
       .json<{ orderId?: string; paymentMethod?: 'qris' | 'all' }>()
       .catch(() => ({ orderId: undefined, paymentMethod: undefined }))
 
-    if (!body.orderId) {
-      return Response.json({ error: 'orderId wajib diisi' }, { status: 400 })
+    if (!body.orderId || !UUID_RE.test(body.orderId)) {
+      return Response.json({ error: 'Format orderId tidak valid' }, { status: 400 })
     }
 
     const serviceHeaders: Record<string, string> = {
@@ -150,10 +158,9 @@ export const onRequestPost: PagesFunction<Env> = async ({ request, env }) => {
     )
     if (!ordRes.ok) {
       const ordErr = await ordRes.text().catch(() => '')
+      console.error('[create-payment] Supabase order fetch failed:', ordRes.status, ordErr.slice(0, 200))
       return Response.json(
-        {
-          error: `Gagal membaca pesanan dari Supabase (${ordRes.status}). Pastikan SUPABASE_SERVICE_ROLE_KEY benar. ${ordErr.slice(0, 120)}`,
-        },
+        { error: 'Gagal memuat data pesanan. Silakan coba lagi.' },
         { status: 500 },
       )
     }
@@ -165,6 +172,16 @@ export const onRequestPost: PagesFunction<Env> = async ({ request, env }) => {
     }
     if (order.user_id !== authUser.id) {
       return Response.json({ error: 'Akses ditolak untuk pesanan ini' }, { status: 403 })
+    }
+    const expectedAmount = PLAN_PRICES[order.plan_code]
+    if (!expectedAmount || order.amount_idr !== expectedAmount) {
+      console.error('[create-payment] Order amount mismatch:', {
+        orderId: order.id,
+        plan: order.plan_code,
+        amount: order.amount_idr,
+        expectedAmount,
+      })
+      return Response.json({ error: 'Nominal pesanan tidak sesuai tarif paket resmi.' }, { status: 400 })
     }
     if (order.payment_status === 'paid') {
       return Response.json({ ok: true, alreadyPaid: true })
@@ -206,7 +223,7 @@ export const onRequestPost: PagesFunction<Env> = async ({ request, env }) => {
       order_items: [
         {
           name: `Paket ${PLAN_NAMES[order.plan_code]} SAISFI — ${invTitle}`,
-          price: order.amount_idr,
+          price: expectedAmount,
           quantity: 1,
         },
       ],
@@ -223,7 +240,7 @@ export const onRequestPost: PagesFunction<Env> = async ({ request, env }) => {
       method: 'POST',
       headers: {
         Authorization: `Bearer ${fintarApiKey}`,
-        'Idempotency-Key': `saisfi-order-${order.id}-${order.plan_code}-${order.amount_idr}`,
+        'Idempotency-Key': `saisfi-order-${order.id}-${order.plan_code}-${expectedAmount}`,
         'Content-Type': 'application/json',
       },
       body: JSON.stringify(fintarPayload),
@@ -244,18 +261,9 @@ export const onRequestPost: PagesFunction<Env> = async ({ request, env }) => {
     const gatewayId = inner.id || fintarData.id || null
 
     if (!fintarRes.ok || (!checkoutUrl && !qrString)) {
-      const errMsg =
-        typeof fintarData.error === 'string'
-          ? fintarData.error
-          : fintarData.error?.message ||
-            fintarData.message ||
-            rawText.slice(0, 200) ||
-            'Respons tidak valid dari Fintar'
+      console.error('[create-payment] Fintar error:', fintarRes.status, rawText.slice(0, 300))
       return Response.json(
-        {
-          error: `Fintar (${fintarRes.status}): ${errMsg}`,
-          details: fintarData,
-        },
+        { error: 'Gagal membuat sesi pembayaran QRIS. Silakan coba lagi atau hubungi admin.' },
         { status: 502 },
       )
     }
@@ -279,7 +287,10 @@ export const onRequestPost: PagesFunction<Env> = async ({ request, env }) => {
       livemode: Boolean(inner.livemode ?? fintarData.livemode),
     })
   } catch (err) {
-    const msg = err instanceof Error ? err.message : String(err)
-    return Response.json({ error: `Kesalahan server create-payment: ${msg}` }, { status: 500 })
+    console.error('[create-payment] Unexpected error:', err)
+    return Response.json(
+      { error: 'Terjadi kesalahan saat memproses pembayaran. Silakan coba lagi.' },
+      { status: 500 },
+    )
   }
 }

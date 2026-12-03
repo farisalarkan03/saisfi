@@ -8,8 +8,17 @@ interface OrderRecord {
   id: string
   invitation_id: string | null
   plan_code: 'silver' | 'gold' | 'platinum'
+  amount_idr: number
   payment_status: string
 }
+
+const PLAN_PRICES: Record<OrderRecord['plan_code'], number> = {
+  silver: 50000,
+  gold: 100000,
+  platinum: 150000,
+}
+
+const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
 
 interface FintarWebhookPayload {
   id?: string
@@ -17,6 +26,7 @@ interface FintarWebhookPayload {
   event?: string
   status?: string
   external_id?: string
+  amount?: number
   payment_method?: string
   data?: {
     id?: string
@@ -59,7 +69,7 @@ async function hmacSha256Hex(secret: string, message: string): Promise<string> {
 
 /**
  * Verifikasi header Fintar-Signature-V1 ("t=<unix>,v1=<hex>[,v1=<hex2>]")
- * dengan fallback ke header legacy Fintar-Signature ("<hex>").
+ * dengan proteksi replay maksimal 5 menit.
  */
 async function verifyFintarSignature(
   request: Request,
@@ -67,33 +77,25 @@ async function verifyFintarSignature(
   secret: string,
 ): Promise<boolean> {
   const sigV1 = request.headers.get('Fintar-Signature-V1')
-  if (sigV1) {
-    let timestamp = ''
-    const signatures: string[] = []
-    for (const part of sigV1.split(',')) {
-      const [k, v] = part.trim().split('=')
-      if (k === 't' && v) timestamp = v
-      if (k === 'v1' && v) signatures.push(v.toLowerCase())
-    }
-    if (!timestamp || signatures.length === 0) return false
+  if (!sigV1) return false
 
-    const tsNum = Number(timestamp)
-    const nowSec = Math.floor(Date.now() / 1000)
-    if (!Number.isFinite(tsNum) || Math.abs(nowSec - tsNum) > MAX_TOLERANCE_SECONDS) {
-      return false
-    }
+  let timestamp = ''
+  const signatures: string[] = []
+  for (const part of sigV1.split(',')) {
+    const [k, v] = part.trim().split('=')
+    if (k === 't' && v) timestamp = v
+    if (k === 'v1' && v) signatures.push(v.toLowerCase())
+  }
+  if (!timestamp || signatures.length === 0) return false
 
-    const expected = await hmacSha256Hex(secret, `${timestamp}.${rawBody}`)
-    return signatures.some((sig) => timingSafeEqual(sig, expected))
+  const tsNum = Number(timestamp)
+  const nowSec = Math.floor(Date.now() / 1000)
+  if (!Number.isFinite(tsNum) || Math.abs(nowSec - tsNum) > MAX_TOLERANCE_SECONDS) {
+    return false
   }
 
-  const legacySig = request.headers.get('Fintar-Signature')
-  if (legacySig) {
-    const expected = await hmacSha256Hex(secret, rawBody)
-    return timingSafeEqual(legacySig.trim().toLowerCase(), expected)
-  }
-
-  return false
+  const expected = await hmacSha256Hex(secret, `${timestamp}.${rawBody}`)
+  return signatures.some((sig) => timingSafeEqual(sig, expected))
 }
 
 /**
@@ -148,13 +150,18 @@ export const onRequestPost: PagesFunction<Env> = async ({ request, env }) => {
   }
 
   // Cari order berdasarkan external_id (UUID order) atau gateway_ref
+  if (externalId && !UUID_RE.test(externalId)) {
+    return Response.json({ received: true, ignored: 'invalid_external_id' })
+  }
+
   const query = externalId
     ? `id=eq.${encodeURIComponent(externalId)}`
     : `gateway_ref=eq.${encodeURIComponent(gatewayId!)}`
 
-  const ordRes = await fetch(`${supabaseUrl}/rest/v1/orders?${query}&select=id,invitation_id,plan_code,payment_status`, {
-    headers: serviceHeaders,
-  })
+  const ordRes = await fetch(
+    `${supabaseUrl}/rest/v1/orders?${query}&select=id,invitation_id,plan_code,amount_idr,payment_status`,
+    { headers: serviceHeaders },
+  )
   if (!ordRes.ok) {
     return Response.json({ error: 'Gagal membaca order dari Supabase' }, { status: 500 })
   }
@@ -179,6 +186,29 @@ export const onRequestPost: PagesFunction<Env> = async ({ request, env }) => {
   const isFailed = eventType === 'payment.failed' || txStatus === 'failed'
 
   if (isPaid) {
+    // Verifikasi nominal pembayaran dari Fintar sesuai harga resmi paket & order di database
+    const expectedAmount = PLAN_PRICES[order.plan_code]
+    const rawAmount = tx.amount ?? payload.amount
+    const paidAmount = typeof rawAmount === 'number' ? rawAmount : Number(rawAmount)
+    if (
+      !expectedAmount ||
+      !Number.isFinite(paidAmount) ||
+      paidAmount < expectedAmount ||
+      paidAmount < order.amount_idr
+    ) {
+      console.error('[payment-webhook] Amount mismatch detected, refusing activation:', {
+        orderId: order.id,
+        plan: order.plan_code,
+        orderAmount: order.amount_idr,
+        expectedAmount,
+        paidAmount: rawAmount,
+      })
+      return Response.json(
+        { error: 'Nominal pembayaran tidak sesuai dengan harga paket pesanan' },
+        { status: 422 },
+      )
+    }
+
     // 1. Tandai order lunas
     await fetch(`${supabaseUrl}/rest/v1/orders?id=eq.${encodeURIComponent(order.id)}`, {
       method: 'PATCH',

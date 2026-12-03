@@ -1,5 +1,6 @@
 import * as XLSX from 'xlsx'
 import { normalizePhone } from './phone'
+import { neutralizeSpreadsheetCell } from './safeUrl'
 import type { GuestRow } from '@/types/db'
 
 export interface ParsedGuest {
@@ -79,9 +80,9 @@ export function downloadGuestTemplate() {
 export function exportGuestsToExcel(guests: GuestRow[], invSlug: string) {
   const header = ['Nama', 'No WA', 'Grup', 'Link Undangan', 'Status Kirim', 'Status Dibuka', 'Jumlah Buka']
   const rows = guests.map((g) => [
-    g.name,
-    g.phone ?? '',
-    g.group_name ?? '',
+    neutralizeSpreadsheetCell(g.name),
+    neutralizeSpreadsheetCell(g.phone ?? ''),
+    neutralizeSpreadsheetCell(g.group_name ?? ''),
     `${window.location.origin}/${invSlug}/${g.slug}`,
     g.wa_sent_at ? new Date(g.wa_sent_at).toLocaleString('id-ID') : 'Belum',
     g.opened_at ? new Date(g.opened_at).toLocaleString('id-ID') : 'Belum',
