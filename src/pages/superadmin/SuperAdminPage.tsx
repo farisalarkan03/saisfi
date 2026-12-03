@@ -1699,13 +1699,11 @@ export default function SuperAdminPage() {
         </div>
       </div>
 
-      {/* FIXED BOTTOM NAVIGATION BAR KHUSUS MOBILE (< lg) */}
+      {/* FLOATING PILL BOTTOM NAVIGATION KHUSUS MOBILE (< lg) */}
       <nav
-        className={`fixed right-0 bottom-0 left-0 z-40 border-t px-1.5 pt-1.5 pb-[max(0.5rem,env(safe-area-inset-bottom))] backdrop-blur-md lg:hidden ${
-          dark ? 'border-white/10 bg-[#181A20]/95' : 'border-neutral-200/80 bg-white/95'
-        }`}
+        className={`fixed bottom-[max(1rem,env(safe-area-inset-bottom))] left-1/2 z-40 -translate-x-1/2 rounded-full p-1.5 shadow-[0_8px_30px_rgba(0,0,0,0.12)] backdrop-blur-md lg:hidden ${pillBg}`}
       >
-        <div className="mx-auto grid max-w-lg grid-cols-5 gap-1">
+        <div className="flex items-center gap-1.5">
           {NAV_TABS.map((item) => {
             const Icon = item.icon
             const active = tab === item.key
@@ -1713,23 +1711,20 @@ export default function SuperAdminPage() {
               <button
                 key={item.key}
                 type="button"
+                title={item.label}
+                aria-label={item.label}
                 onClick={() => setTab(item.key)}
-                className={`relative flex flex-col items-center justify-center gap-0.5 rounded-xl py-1.5 text-[10px] font-semibold transition ${
+                className={`relative flex h-11 w-11 items-center justify-center rounded-full transition ${
                   active
-                    ? 'bg-[#FF5A2C] text-white shadow-xs'
+                    ? dark
+                      ? 'bg-white text-neutral-900 shadow-sm'
+                      : 'bg-[#18181B] text-white shadow-sm'
                     : `${mutedText} hover:bg-black/5`
                 }`}
               >
-                <Icon size={16} />
-                <span className="max-w-full truncate px-0.5">{item.label}</span>
-                {item.key === 'orders' && metrics.pendingCount > 0 && (
-                  <span
-                    className={`absolute top-1 right-2 inline-flex h-3.5 min-w-3.5 items-center justify-center rounded-full px-1 text-[9px] font-bold ${
-                      active ? 'bg-white text-[#FF5A2C]' : 'bg-[#FF5A2C] text-white'
-                    }`}
-                  >
-                    {metrics.pendingCount}
-                  </span>
+                <Icon size={18} />
+                {item.key === 'orders' && metrics.pendingCount > 0 && !active && (
+                  <span className="absolute top-2.5 right-2.5 h-2 w-2 rounded-full bg-[#FF5A2C]" />
                 )}
               </button>
             )
