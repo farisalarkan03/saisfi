@@ -193,7 +193,7 @@ export function MusicEditor({
                 className="inline-flex items-center gap-1.5 rounded-lg border border-neutral-300 bg-white px-3 py-1.5 text-xs font-medium text-neutral-700 hover:bg-neutral-50 disabled:opacity-45"
               >
                 {uploading ? <Loader2 size={14} className="animate-spin" /> : <Upload size={14} />}
-                {uploading ? 'Mengunggah ke R2…' : 'Upload Musik'}
+                {uploading ? 'Mengunggah…' : 'Upload Musik'}
               </button>
               {props.url && (
                 <button

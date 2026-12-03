@@ -3,7 +3,7 @@ import { ChevronLeft, ChevronRight, FolderOpen, Loader2, Plus, Upload, X } from 
 import { OrnamentDivider, useInvitation } from '@/components/InvitationContext'
 import { PlanLockBanner } from '@/components/PlanGateNotice'
 import { useSession } from '@/hooks/useSession'
-import { formatBytes, uploadImageWithMeta } from '@/lib/image'
+import { uploadImageWithMeta } from '@/lib/image'
 import { getPlan } from '@/lib/plans'
 import MediaLibraryModal from '@/pageBuilder/MediaLibraryModal'
 import { useBuilder } from '@/stores/builderStore'
@@ -183,7 +183,6 @@ export function GalleryEditor({
   const fileRef = useRef<HTMLInputElement>(null)
   const [uploading, setUploading] = useState(false)
   const [libraryOpen, setLibraryOpen] = useState(false)
-  const [compressNote, setCompressNote] = useState<string | null>(null)
   const [urlInput, setUrlInput] = useState('')
   const [error, setError] = useState<string | null>(null)
 
@@ -200,24 +199,13 @@ export function GalleryEditor({
     }
     setUploading(true)
     setError(null)
-    setCompressNote(null)
     try {
       const uploaded: { url: string; caption: string }[] = []
-      let totalOrig = 0
-      let totalComp = 0
       for (const file of Array.from(files).slice(0, remaining)) {
         const res = await uploadImageWithMeta(file, entitlement.galleryHd)
-        totalOrig += res.originalSize
-        totalComp += res.compressedSize
         uploaded.push({ url: res.url, caption: '' })
       }
       onChange({ images: [...props.images, ...uploaded] })
-      if (totalOrig > totalComp) {
-        const pct = Math.round(((totalOrig - totalComp) / totalOrig) * 100)
-        setCompressNote(
-          `${uploaded.length} foto dikompres otomatis: ${formatBytes(totalOrig)} → ${formatBytes(totalComp)} (-${pct}%)`,
-        )
-      }
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Gagal mengunggah foto')
     } finally {
@@ -278,7 +266,7 @@ export function GalleryEditor({
             className="flex items-center justify-center gap-1.5 rounded-lg bg-neutral-900 px-3 py-2 text-xs font-medium text-white hover:bg-neutral-800 disabled:opacity-50"
           >
             {uploading ? <Loader2 size={14} className="animate-spin" /> : <Upload size={14} />}
-            {uploading ? 'Mengompres…' : 'Upload Foto'}
+            {uploading ? 'Mengunggah…' : 'Upload Foto'}
           </button>
           <button
             type="button"
@@ -305,7 +293,6 @@ export function GalleryEditor({
             <Plus size={13} /> Tambah
           </button>
         </div>
-        {compressNote && <p className="text-[11px] font-medium text-emerald-700">{compressNote}</p>}
         {error && <p className="text-xs text-red-600">{error}</p>}
       </div>
 

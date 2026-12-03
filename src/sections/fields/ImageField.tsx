@@ -1,7 +1,7 @@
 import { useRef, useState } from 'react'
 import { FolderOpen, Loader2, Upload, X } from 'lucide-react'
 import { useSession } from '@/hooks/useSession'
-import { formatBytes, uploadImageWithMeta } from '@/lib/image'
+import { uploadImageWithMeta } from '@/lib/image'
 import MediaLibraryModal from '@/pageBuilder/MediaLibraryModal'
 import { FieldWrap } from './Fields'
 
@@ -17,7 +17,6 @@ export function ImageField({ label, value, onChange, hint }: ImageFieldProps) {
   const inputRef = useRef<HTMLInputElement>(null)
   const [uploading, setUploading] = useState(false)
   const [libraryOpen, setLibraryOpen] = useState(false)
-  const [savedNote, setSavedNote] = useState<string | null>(null)
   const [error, setError] = useState<string | null>(null)
 
   async function handleFile(file: File | undefined) {
@@ -28,19 +27,9 @@ export function ImageField({ label, value, onChange, hint }: ImageFieldProps) {
     }
     setUploading(true)
     setError(null)
-    setSavedNote(null)
     try {
       const res = await uploadImageWithMeta(file, false)
       onChange(res.url)
-      const savedPct =
-        res.originalSize > res.compressedSize
-          ? Math.round(((res.originalSize - res.compressedSize) / res.originalSize) * 100)
-          : 0
-      setSavedNote(
-        savedPct > 0
-          ? `Dikompres otomatis: ${formatBytes(res.originalSize)} → ${formatBytes(res.compressedSize)} (-${savedPct}%)`
-          : `Tersimpan (${formatBytes(res.compressedSize)})`,
-      )
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Gagal mengunggah gambar')
     } finally {
@@ -81,7 +70,7 @@ export function ImageField({ label, value, onChange, hint }: ImageFieldProps) {
             className="inline-flex items-center gap-1.5 rounded-lg border border-neutral-300 bg-white px-3 py-1.5 text-xs font-medium text-neutral-700 hover:bg-neutral-50 disabled:opacity-50"
           >
             {uploading ? <Loader2 size={14} className="animate-spin" /> : <Upload size={14} />}
-            {uploading ? 'Mengompres…' : value ? 'Ganti Foto' : 'Upload Foto'}
+            {uploading ? 'Mengunggah…' : value ? 'Ganti Foto' : 'Upload Foto'}
           </button>
 
           <button
@@ -102,7 +91,6 @@ export function ImageField({ label, value, onChange, hint }: ImageFieldProps) {
           />
         </div>
 
-        {savedNote && <p className="text-[11px] font-medium text-emerald-700">{savedNote}</p>}
         {error && <p className="text-xs text-red-600">{error}</p>}
 
         {libraryOpen && (

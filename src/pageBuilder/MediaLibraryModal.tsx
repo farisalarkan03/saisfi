@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { CheckCircle2, Image as ImageIcon, Loader2, Search, ShieldCheck, Trash2, Upload, X } from 'lucide-react'
+import { Image as ImageIcon, Loader2, Search, Trash2, Upload, X } from 'lucide-react'
 import { useSession } from '@/hooks/useSession'
 import { deleteMyMedia, formatBytes, listMyMedia, uploadImageWithMeta, type R2MediaItem } from '@/lib/image'
 
@@ -12,7 +12,6 @@ export default function MediaLibraryModal({
 }) {
   const { session } = useSession()
   const currentUserId = session?.user?.id ?? null
-  const currentEmail = session?.user?.email ?? ''
 
   const fileRef = useRef<HTMLInputElement>(null)
   const [items, setItems] = useState<R2MediaItem[]>([])
@@ -20,7 +19,6 @@ export default function MediaLibraryModal({
   const [uploading, setUploading] = useState(false)
   const [search, setSearch] = useState('')
   const [error, setError] = useState<string | null>(null)
-  const [compressNotice, setCompressNotice] = useState<string | null>(null)
 
   const loadFiles = useCallback(async () => {
     if (!currentUserId) {
@@ -52,33 +50,14 @@ export default function MediaLibraryModal({
 
     setUploading(true)
     setError(null)
-    setCompressNotice(null)
     try {
-      let totalBefore = 0
-      let totalAfter = 0
-      let lastUrl = ''
-
       for (const file of Array.from(files)) {
         if (!file.type.startsWith('image/')) {
           throw new Error(`File "${file.name}" bukan gambar (gunakan JPG, PNG, atau WebP).`)
         }
-        const res = await uploadImageWithMeta(file, false)
-        totalBefore += res.originalSize
-        totalAfter += res.compressedSize
-        lastUrl = res.url
+        await uploadImageWithMeta(file, false)
       }
-
-      const savedPct =
-        totalBefore > totalAfter ? Math.round(((totalBefore - totalAfter) / totalBefore) * 100) : 0
-      setCompressNotice(
-        savedPct > 0
-          ? `Dikompres otomatis: ${formatBytes(totalBefore)} → ${formatBytes(totalAfter)} (hemat ${savedPct}%) · Tersimpan di Cloudflare R2`
-          : `Berhasil diunggah (${formatBytes(totalAfter)}) · Tersimpan di Cloudflare R2`,
-      )
-
       await loadFiles()
-      // Jika hanya unggah 1 gambar, tetap tampilkan di galeri agar user bisa langsung klik atau kelola
-      void lastUrl
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Gagal mengunggah gambar')
     } finally {
@@ -110,13 +89,8 @@ export default function MediaLibraryModal({
               <ImageIcon size={17} />
             </span>
             <div>
-              <h2 className="text-sm font-bold">Galeri Foto Akun Saya</h2>
-              <p className="flex items-center gap-1 text-[11px] text-neutral-500">
-                <ShieldCheck size={12} className="text-emerald-600" />
-                <span>
-                  Pribadi untuk {currentEmail || 'akun Anda'} · Otomatis dikompres kecil ke Cloudflare R2
-                </span>
-              </p>
+              <h2 className="text-sm font-bold">Pustaka Media</h2>
+              <p className="text-[11px] text-neutral-500">Unggah atau pilih foto dari koleksi Anda</p>
             </div>
           </div>
           <button
@@ -156,17 +130,10 @@ export default function MediaLibraryModal({
               className="inline-flex items-center gap-1.5 rounded-full bg-[#D9F95F] px-4 py-2 text-xs font-bold text-[#111315] shadow-2xs hover:brightness-95 disabled:opacity-50"
             >
               {uploading ? <Loader2 size={14} className="animate-spin" /> : <Upload size={14} />}
-              {uploading ? 'Mengompres & Mengunggah…' : 'Upload Foto Baru'}
+              {uploading ? 'Mengunggah…' : 'Upload Foto Baru'}
             </button>
           </div>
         </div>
-
-        {compressNotice && (
-          <p className="mx-6 mt-3 flex items-center gap-1.5 rounded-xl bg-emerald-50 px-3.5 py-2 text-xs font-medium text-emerald-800">
-            <CheckCircle2 size={14} className="shrink-0 text-emerald-600" />
-            <span>{compressNotice}</span>
-          </p>
-        )}
 
         {error && <p className="mx-6 mt-3 rounded-xl bg-rose-50 px-3.5 py-2 text-xs text-rose-700">{error}</p>}
 
@@ -175,20 +142,17 @@ export default function MediaLibraryModal({
             <p className="text-xs font-bold text-neutral-700">
               Foto Tersimpan Milik Saya ({filteredUploads.length})
             </p>
-            <span className="text-[11px] text-neutral-400">Hanya terlihat oleh akun Anda</span>
           </div>
 
           {loading ? (
             <div className="flex items-center justify-center gap-2 py-12 text-xs text-neutral-400">
               <Loader2 size={16} className="animate-spin text-[#1E7AD2]" />
-              <span>Memuat foto pribadi Anda…</span>
+              <span>Memuat pustaka media…</span>
             </div>
           ) : filteredUploads.length === 0 ? (
             <div className="rounded-2xl border border-dashed border-neutral-200 py-12 text-center text-xs text-neutral-400">
-              <p className="font-semibold text-neutral-600">Belum ada foto yang Anda unggah</p>
-              <p className="mt-1">
-                Klik tombol <strong>Upload Foto Baru</strong> di kanan atas. Foto otomatis dikompresi menjadi kecil dan hanya terlihat di akun Anda.
-              </p>
+              <p className="font-semibold text-neutral-600">Belum ada foto yang diunggah</p>
+              <p className="mt-1">Klik tombol Upload Foto Baru di kanan atas untuk menambahkan gambar.</p>
             </div>
           ) : (
             <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
