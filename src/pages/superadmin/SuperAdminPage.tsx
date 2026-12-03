@@ -90,7 +90,7 @@ interface AdminInvitationRow {
   updated_at: string
 }
 
-type TabKey = 'overview' | 'orders' | 'invitations' | 'packages' | 'customers' | 'reports'
+type TabKey = 'overview' | 'orders' | 'invitations' | 'customers' | 'reports'
 type OrderFilter = 'all' | 'pending' | 'paid'
 type ProviderFilter = 'all' | 'google' | 'email'
 
@@ -98,7 +98,6 @@ const NAV_TABS: { key: TabKey; label: string; icon: typeof LayoutGrid }[] = [
   { key: 'overview', label: 'Overview', icon: LayoutGrid },
   { key: 'orders', label: 'Pesanan', icon: ShoppingBag },
   { key: 'invitations', label: 'Undangan', icon: Mail },
-  { key: 'packages', label: 'Paket', icon: Crown },
   { key: 'customers', label: 'Customer', icon: Users },
   { key: 'reports', label: 'Laporan', icon: BarChart3 },
 ]
@@ -626,25 +625,14 @@ export default function SuperAdminPage() {
 
           {/* MAIN WORKSPACE */}
           <main className="min-w-0 flex-1 space-y-5">
-            {/* Greeting Row */}
-            <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+            {/* Greeting Row: hanya tampil di Overview tanpa subteks & tombol */}
+            {tab === 'overview' && (
               <div className="min-w-0">
                 <h1 className="truncate text-xl font-bold tracking-tight sm:text-3xl">
                   {getGreeting()}, {firstName}
                 </h1>
-                <p className={`mt-1 text-xs sm:text-sm ${mutedText}`}>
-                  Pantau pesanan paket, pertumbuhan customer, dan kelola undangan SAISFI di satu tempat.
-                </p>
               </div>
-              <div className="flex shrink-0 items-center gap-2">
-                <Link
-                  to="/admin/invitations/new"
-                  className="inline-flex w-full items-center justify-center gap-1.5 rounded-full bg-[#18181B] px-4 py-2.5 text-xs font-semibold text-white shadow-xs hover:bg-neutral-800 sm:w-auto sm:py-2"
-                >
-                  <Plus size={14} /> Buat Undangan (Terima Beres)
-                </Link>
-              </div>
-            </div>
+            )}
 
             {error && (
               <div className="rounded-2xl border border-rose-200 bg-rose-50 px-4 py-3 text-xs text-rose-700">
@@ -726,7 +714,7 @@ export default function SuperAdminPage() {
                               <button
                                 key={p.code}
                                 type="button"
-                                onClick={() => setTab('packages')}
+                                onClick={() => setTab('orders')}
                                 className={`min-w-0 rounded-xl p-2 text-left transition hover:scale-[1.02] sm:p-2.5 ${
                                   dark ? 'bg-[#181A20]' : 'bg-white'
                                 }`}
@@ -898,13 +886,6 @@ export default function SuperAdminPage() {
                             <h3 className="flex items-center gap-2 text-sm font-bold">
                               <Wallet size={15} /> Paket Unggulan
                             </h3>
-                            <button
-                              type="button"
-                              onClick={() => setTab('packages')}
-                              className={`shrink-0 rounded-full px-3 py-1 text-[11px] font-semibold transition ${subSurface} hover:text-[#FF5A2C]`}
-                            >
-                              + Lihat Semua
-                            </button>
                           </div>
 
                           <div className="grid grid-cols-2 gap-2.5 sm:gap-3">
@@ -1337,15 +1318,23 @@ export default function SuperAdminPage() {
                           Ubah paket undangan secara langsung atau serahkan undangan Terima Beres ke email customer.
                         </p>
                       </div>
-                      <div className="relative w-full sm:w-56">
-                        <Search size={13} className={`absolute top-1/2 left-3 -translate-y-1/2 ${mutedText}`} />
-                        <input
-                          type="text"
-                          value={search}
-                          onChange={(e) => setSearch(e.target.value)}
-                          placeholder="Cari judul, slug, atau email…"
-                          className={`w-full rounded-full py-2 pr-3 pl-8 text-xs focus:outline-none ${subSurface}`}
-                        />
+                      <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
+                        <div className="relative w-full sm:w-56">
+                          <Search size={13} className={`absolute top-1/2 left-3 -translate-y-1/2 ${mutedText}`} />
+                          <input
+                            type="text"
+                            value={search}
+                            onChange={(e) => setSearch(e.target.value)}
+                            placeholder="Cari judul, slug, atau email…"
+                            className={`w-full rounded-full py-2 pr-3 pl-8 text-xs focus:outline-none ${subSurface}`}
+                          />
+                        </div>
+                        <Link
+                          to="/admin/invitations/new"
+                          className="inline-flex shrink-0 items-center justify-center gap-1.5 rounded-full bg-[#18181B] px-4 py-2 text-xs font-semibold text-white shadow-xs hover:bg-neutral-800"
+                        >
+                          <Plus size={14} /> Buat Undangan
+                        </Link>
                       </div>
                     </div>
 
@@ -1532,63 +1521,7 @@ export default function SuperAdminPage() {
                 )}
 
                 {/* ═══════════════════════════════════════════════════
-                    TAB 4: PAKET (SILVER / GOLD / PLATINUM)
-                ═══════════════════════════════════════════════════ */}
-                {tab === 'packages' && (
-                  <div className="grid gap-5 md:grid-cols-3">
-                    {PAID_PLAN_LIST.map((p) => {
-                      const count = metrics.planCounts[p.code]
-                      const estRev = orders
-                        .filter((o) => o.plan_code === p.code && o.payment_status === 'paid')
-                        .reduce((s, o) => s + o.amount_idr, 0)
-                      return (
-                        <div
-                          key={p.code}
-                          className={`rounded-[24px] p-6 ${
-                            p.popular
-                              ? 'bg-gradient-to-br from-[#FF6B3D] to-[#E9451E] text-white shadow-lg shadow-[#FF5A2C]/20'
-                              : cardBg
-                          }`}
-                        >
-                          <div className="flex items-center justify-between">
-                            <span className="text-lg font-bold">{p.name}</span>
-                            <span
-                              className={`rounded-full px-2.5 py-0.5 text-[11px] font-semibold ${
-                                p.popular ? 'bg-white/20 text-white' : subSurface
-                              }`}
-                            >
-                              {count} undangan
-                            </span>
-                          </div>
-                          <p className={`mt-1 text-xs ${p.popular ? 'text-white/85' : mutedText}`}>
-                            {p.tagline}
-                          </p>
-                          <p className="mt-4 text-3xl font-extrabold">{p.priceLabel}</p>
-                          <p className={`mt-1 text-xs ${p.popular ? 'text-white/80' : mutedText}`}>
-                            Total terbayar: <strong>{formatRupiah(estRev)}</strong>
-                          </p>
-                          <ul className="mt-5 space-y-2 text-xs">
-                            {p.features
-                              .filter((f) => f.included)
-                              .slice(0, 7)
-                              .map((f) => (
-                                <li key={f.label} className="flex items-start gap-2">
-                                  <CheckCircle2
-                                    size={14}
-                                    className={`mt-0.5 shrink-0 ${p.popular ? 'text-white' : 'text-emerald-600'}`}
-                                  />
-                                  <span>{f.label}</span>
-                                </li>
-                              ))}
-                          </ul>
-                        </div>
-                      )
-                    })}
-                  </div>
-                )}
-
-                {/* ═══════════════════════════════════════════════════
-                    TAB 5: CUSTOMER / MEMBER
+                    TAB 4: CUSTOMER / MEMBER
                 ═══════════════════════════════════════════════════ */}
                 {tab === 'customers' && (
                   <div className={`rounded-[24px] p-4 sm:p-6 ${cardBg}`}>
@@ -1772,7 +1705,7 @@ export default function SuperAdminPage() {
           dark ? 'border-white/10 bg-[#181A20]/95' : 'border-neutral-200/80 bg-white/95'
         }`}
       >
-        <div className="mx-auto grid max-w-lg grid-cols-6 gap-1">
+        <div className="mx-auto grid max-w-lg grid-cols-5 gap-1">
           {NAV_TABS.map((item) => {
             const Icon = item.icon
             const active = tab === item.key
