@@ -100,8 +100,16 @@ async function verifyFintarSignature(
  * Webhook Fintar.id: menerima notifikasi payment.paid / payment.expired / payment.failed
  * dan otomatis mengaktifkan paket undangan di Supabase secara idempoten.
  */
+function cleanEnv(val?: string): string {
+  return (val ?? '').trim().replace(/^["']|["']$/g, '').trim()
+}
+
 export const onRequestPost: PagesFunction<Env> = async ({ request, env }) => {
-  if (!env.SUPABASE_URL || !env.SUPABASE_SERVICE_ROLE_KEY || !env.FINTAR_WEBHOOK_SECRET) {
+  const supabaseUrl = cleanEnv(env.SUPABASE_URL).replace(/\/+$/, '')
+  const supabaseServiceKey = cleanEnv(env.SUPABASE_SERVICE_ROLE_KEY)
+  const webhookSecret = cleanEnv(env.FINTAR_WEBHOOK_SECRET)
+
+  if (!supabaseUrl || !supabaseServiceKey || !webhookSecret) {
     return Response.json(
       { error: 'FINTAR_WEBHOOK_SECRET atau SUPABASE_SERVICE_ROLE_KEY belum dikonfigurasi' },
       { status: 501 },
@@ -109,7 +117,7 @@ export const onRequestPost: PagesFunction<Env> = async ({ request, env }) => {
   }
 
   const rawBody = await request.text()
-  const valid = await verifyFintarSignature(request, rawBody, env.FINTAR_WEBHOOK_SECRET)
+  const valid = await verifyFintarSignature(request, rawBody, webhookSecret)
   if (!valid) {
     return Response.json({ error: 'Signature webhook Fintar tidak valid' }, { status: 401 })
   }
@@ -132,8 +140,8 @@ export const onRequestPost: PagesFunction<Env> = async ({ request, env }) => {
   }
 
   const serviceHeaders = {
-    apikey: env.SUPABASE_SERVICE_ROLE_KEY,
-    Authorization: `Bearer ${env.SUPABASE_SERVICE_ROLE_KEY}`,
+    apikey: supabaseServiceKey,
+    Authorization: `Bearer ${supabaseServiceKey}`,
     'Content-Type': 'application/json',
   }
 
@@ -142,7 +150,7 @@ export const onRequestPost: PagesFunction<Env> = async ({ request, env }) => {
     ? `id=eq.${encodeURIComponent(externalId)}`
     : `gateway_ref=eq.${encodeURIComponent(gatewayId!)}`
 
-  const ordRes = await fetch(`${env.SUPABASE_URL}/rest/v1/orders?${query}&select=id,invitation_id,plan_code,payment_status`, {
+  const ordRes = await fetch(`${supabaseUrl}/rest/v1/orders?${query}&select=id,invitation_id,plan_code,payment_status`, {
     headers: serviceHeaders,
   })
   if (!ordRes.ok) {
@@ -170,7 +178,7 @@ export const onRequestPost: PagesFunction<Env> = async ({ request, env }) => {
 
   if (isPaid) {
     // 1. Tandai order lunas
-    await fetch(`${env.SUPABASE_URL}/rest/v1/orders?id=eq.${encodeURIComponent(order.id)}`, {
+    await fetch(`${supabaseUrl}/rest/v1/orders?id=eq.${encodeURIComponent(order.id)}`, {
       method: 'PATCH',
       headers: serviceHeaders,
       body: JSON.stringify({
@@ -185,7 +193,7 @@ export const onRequestPost: PagesFunction<Env> = async ({ request, env }) => {
     if (order.invitation_id) {
       const revisionLimit = order.plan_code === 'silver' ? 3 : null
       await fetch(
-        `${env.SUPABASE_URL}/rest/v1/invitations?id=eq.${encodeURIComponent(order.invitation_id)}`,
+        `${supabaseUrl}/rest/v1/invitations?id=eq.${encodeURIComponent(order.invitation_id)}`,
         {
           method: 'PATCH',
           headers: serviceHeaders,
@@ -201,7 +209,7 @@ export const onRequestPost: PagesFunction<Env> = async ({ request, env }) => {
   }
 
   if (isExpired || isFailed) {
-    await fetch(`${env.SUPABASE_URL}/rest/v1/orders?id=eq.${encodeURIComponent(order.id)}`, {
+    await fetch(`${supabaseUrl}/rest/v1/orders?id=eq.${encodeURIComponent(order.id)}`, {
       method: 'PATCH',
       headers: serviceHeaders,
       body: JSON.stringify({
