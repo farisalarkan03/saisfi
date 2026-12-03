@@ -24,6 +24,7 @@ export const RESERVED_SLUGS = new Set([
   'kebijakan-privasi',
   'p',
   'pages',
+  'media',
 ])
 
 export const INVITATION_SLUG_RE = /^[a-z0-9]+(-[a-z0-9]+)*$/

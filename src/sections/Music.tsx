@@ -1,9 +1,9 @@
-import { useEffect, useRef, useState } from 'react'
-import { Check, Disc3, Loader2, Music2, Pause, Play, Upload, X } from 'lucide-react'
+import { useCallback, useEffect, useRef, useState } from 'react'
+import { Check, Disc3, Loader2, Music2, Pause, Play, Trash2, Upload, X } from 'lucide-react'
 import { useInvitation } from '@/components/InvitationContext'
 import { PlanLockBanner } from '@/components/PlanGateNotice'
 import { useSession } from '@/hooks/useSession'
-import { uploadAudio } from '@/lib/image'
+import { deleteMyMedia, formatBytes, listMyMedia, uploadAudio, type R2MediaItem } from '@/lib/image'
 import { MUSIC_PRESETS } from '@/lib/musicPresets'
 import { getPlan } from '@/lib/plans'
 import { useBuilder } from '@/stores/builderStore'
@@ -73,7 +73,27 @@ export function MusicEditor({
   const entitlement = getPlan(planCode)
   const inputRef = useRef<HTMLInputElement>(null)
   const [uploading, setUploading] = useState(false)
+  const [myAudios, setMyAudios] = useState<R2MediaItem[]>([])
   const [error, setError] = useState<string | null>(null)
+
+  const currentUserId = session?.user?.id ?? null
+
+  const loadMyAudios = useCallback(async () => {
+    if (!currentUserId || !entitlement.customMusic) {
+      setMyAudios([])
+      return
+    }
+    try {
+      const items = await listMyMedia('audio')
+      setMyAudios(items)
+    } catch {
+      setMyAudios([])
+    }
+  }, [currentUserId, entitlement.customMusic])
+
+  useEffect(() => {
+    loadMyAudios()
+  }, [loadMyAudios])
 
   async function handleFile(file: File | undefined) {
     if (!file) return
@@ -85,12 +105,24 @@ export function MusicEditor({
     setError(null)
     try {
       const url = await uploadAudio(session.user.id, invitationId, file)
-      onChange({ url, title: props.title || file.name.replace(/\.mp3$/i, '') })
+      onChange({ url, title: props.title || file.name.replace(/\.(mp3|m4a|ogg|wav)$/i, '') })
+      await loadMyAudios()
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Gagal mengunggah audio')
     } finally {
       setUploading(false)
       if (inputRef.current) inputRef.current.value = ''
+    }
+  }
+
+  async function handleDeleteAudio(item: R2MediaItem) {
+    if (!window.confirm(`Hapus musik "${item.name}" dari penyimpanan akun Anda?`)) return
+    try {
+      await deleteMyMedia(item.key)
+      setMyAudios((prev) => prev.filter((x) => x.key !== item.key))
+      if (props.url === item.url) onChange({ url: '' })
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Gagal menghapus musik')
     }
   }
 
@@ -149,7 +181,7 @@ export function MusicEditor({
             <input
               ref={inputRef}
               type="file"
-              accept="audio/mpeg,.mp3"
+              accept="audio/mpeg,audio/mp4,audio/x-m4a,audio/ogg,audio/wav,.mp3,.m4a,.ogg,.wav"
               onChange={(e) => handleFile(e.target.files?.[0])}
               className="hidden"
             />
@@ -161,7 +193,7 @@ export function MusicEditor({
                 className="inline-flex items-center gap-1.5 rounded-lg border border-neutral-300 bg-white px-3 py-1.5 text-xs font-medium text-neutral-700 hover:bg-neutral-50 disabled:opacity-45"
               >
                 {uploading ? <Loader2 size={14} className="animate-spin" /> : <Upload size={14} />}
-                {uploading ? 'Mengunggah…' : 'Upload MP3'}
+                {uploading ? 'Mengunggah ke R2…' : 'Upload Musik'}
               </button>
               {props.url && (
                 <button
@@ -169,10 +201,52 @@ export function MusicEditor({
                   onClick={() => onChange({ url: '' })}
                   className="inline-flex items-center gap-1 rounded-lg border border-red-200 px-2.5 py-1.5 text-xs text-red-600 hover:bg-red-50"
                 >
-                  <X size={13} /> Hapus
+                  <X size={13} /> Lepas
                 </button>
               )}
             </div>
+
+            {entitlement.customMusic && myAudios.length > 0 && (
+              <div className="space-y-1 rounded-lg bg-neutral-50 p-2">
+                <p className="text-[10px] font-semibold text-neutral-500">
+                  Musik Unggahan Akun Saya ({myAudios.length})
+                </p>
+                {myAudios.map((aud) => {
+                  const active = props.url === aud.url
+                  return (
+                    <div
+                      key={aud.key}
+                      className={`flex items-center justify-between gap-2 rounded-md px-2 py-1.5 text-xs ${
+                        active ? 'bg-neutral-900 text-white' : 'bg-white text-neutral-700'
+                      }`}
+                    >
+                      <button
+                        type="button"
+                        onClick={() =>
+                          onChange({
+                            url: aud.url,
+                            title: props.title || aud.name.replace(/\.(mp3|m4a|ogg|wav)$/i, ''),
+                          })
+                        }
+                        className="min-w-0 flex-1 truncate text-left"
+                      >
+                        {aud.name} <span className="opacity-60">({formatBytes(aud.size)})</span>
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => handleDeleteAudio(aud)}
+                        title="Hapus musik dari akun saya"
+                        className={`shrink-0 rounded p-1 ${
+                          active ? 'text-rose-300 hover:text-white' : 'text-rose-500 hover:bg-rose-50'
+                        }`}
+                      >
+                        <Trash2 size={12} />
+                      </button>
+                    </div>
+                  )
+                })}
+              </div>
+            )}
             <input
               type="url"
               disabled={!entitlement.customMusic}

@@ -1,3 +1,7 @@
 name = "saisfi"
 pages_build_output_dir = "dist"
 compatibility_date = "2025-11-01"
+
+[[r2_buckets]]
+binding = "MEDIA_BUCKET"
+bucket_name = "saisfi-media"

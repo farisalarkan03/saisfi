@@ -12,6 +12,7 @@ import {
   X,
 } from 'lucide-react'
 import { useProfile } from '@/hooks/useProfile'
+import { uploadImageWithMeta } from '@/lib/image'
 import { supabase } from '@/lib/supabase'
 import PageRenderer from './PageRenderer'
 import {
@@ -41,6 +42,7 @@ export function SaveTemplateModal({
   const [category, setCategory] = useState(kind === 'page' ? 'Produk' : 'Hero')
   const [tagsInput, setTagsInput] = useState('')
   const [thumbnailUrl, setThumbnailUrl] = useState('')
+  const [uploadingThumb, setUploadingThumb] = useState(false)
   const [isShared, setIsShared] = useState(false)
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState<string | null>(null)
@@ -132,15 +134,41 @@ export function SaveTemplateModal({
               className="w-full rounded-xl border border-neutral-300 px-3.5 py-2 focus:border-[#1E7AD2] focus:outline-none"
             />
           </label>
-          <label className="block space-y-1">
-            <span className="font-semibold">URL Gambar Thumbnail (opsional)</span>
-            <input
-              value={thumbnailUrl}
-              onChange={(e) => setThumbnailUrl(e.target.value)}
-              placeholder="/images/couple-phone.jpg"
-              className="w-full rounded-xl border border-neutral-300 px-3.5 py-2 focus:border-[#1E7AD2] focus:outline-none"
-            />
-          </label>
+          <div className="space-y-1">
+            <span className="block font-semibold">Gambar Thumbnail (opsional)</span>
+            <div className="flex gap-1.5">
+              <input
+                value={thumbnailUrl}
+                onChange={(e) => setThumbnailUrl(e.target.value)}
+                placeholder="Upload foto atau tempel URL…"
+                className="min-w-0 flex-1 rounded-xl border border-neutral-300 px-3.5 py-2 focus:border-[#1E7AD2] focus:outline-none"
+              />
+              <label className="inline-flex shrink-0 cursor-pointer items-center gap-1 rounded-xl bg-[#D9F95F] px-3 py-2 font-bold text-[#111315] hover:brightness-95">
+                {uploadingThumb ? <Loader2 size={13} className="animate-spin" /> : <Upload size={13} />}
+                <span>Upload</span>
+                <input
+                  type="file"
+                  accept="image/jpeg,image/png,image/webp"
+                  className="hidden"
+                  onChange={async (e) => {
+                    const f = e.target.files?.[0]
+                    if (!f) return
+                    setUploadingThumb(true)
+                    setError(null)
+                    try {
+                      const res = await uploadImageWithMeta(f, false)
+                      setThumbnailUrl(res.url)
+                    } catch (err) {
+                      setError(err instanceof Error ? err.message : 'Gagal mengunggah thumbnail')
+                    } finally {
+                      setUploadingThumb(false)
+                      e.target.value = ''
+                    }
+                  }}
+                />
+              </label>
+            </div>
+          </div>
 
           {isSuperAdmin && (
             <label className="flex items-center gap-2 rounded-xl bg-[#F6F8FB] p-3">

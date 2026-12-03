@@ -1,55 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { Check, Image as ImageIcon, Loader2, Search, Trash2, Upload, X } from 'lucide-react'
-import { supabase } from '@/lib/supabase'
-
-interface MediaItem {
-  name: string
-  path: string
-  url: string
-  createdAt: string
-}
-
-const PRESET_IMAGES: MediaItem[] = [
-  { name: 'Pasangan Formal', path: 'preset-1', url: '/images/couple-formal.jpg', createdAt: '' },
-  { name: 'Pasangan Ivory', path: 'preset-2', url: '/images/couple-ivory.jpg', createdAt: '' },
-  { name: 'Pasangan & Smartphone', path: 'preset-3', url: '/images/couple-phone.jpg', createdAt: '' },
-  { name: 'Langit Hero SAISFI', path: 'preset-4', url: '/images/hero-sky.jpg', createdAt: '' },
-]
-
-/** Kompres gambar otomatis ke WebP <= 1600px agar ringan dimuat di halaman landing */
-async function compressImageFile(file: File): Promise<Blob> {
-  if (!file.type.startsWith('image/') || file.size < 180 * 1024) return file
-  return new Promise((resolve) => {
-    const img = new Image()
-    const objUrl = URL.createObjectURL(file)
-    img.onload = () => {
-      URL.revokeObjectURL(objUrl)
-      const maxDim = 1600
-      let { width, height } = img
-      if (width > maxDim || height > maxDim) {
-        const ratio = Math.min(maxDim / width, maxDim / height)
-        width = Math.round(width * ratio)
-        height = Math.round(height * ratio)
-      }
-      const canvas = document.createElement('canvas')
-      canvas.width = width
-      canvas.height = height
-      const ctx = canvas.getContext('2d')
-      if (!ctx) return resolve(file)
-      ctx.drawImage(img, 0, 0, width, height)
-      canvas.toBlob(
-        (blob) => resolve(blob && blob.size < file.size ? blob : file),
-        'image/webp',
-        0.84,
-      )
-    }
-    img.onerror = () => {
-      URL.revokeObjectURL(objUrl)
-      resolve(file)
-    }
-    img.src = objUrl
-  })
-}
+import { CheckCircle2, Image as ImageIcon, Loader2, Search, ShieldCheck, Trash2, Upload, X } from 'lucide-react'
+import { useSession } from '@/hooks/useSession'
+import { deleteMyMedia, formatBytes, listMyMedia, uploadImageWithMeta, type R2MediaItem } from '@/lib/image'
 
 export default function MediaLibraryModal({
   onPick,
@@ -58,83 +10,75 @@ export default function MediaLibraryModal({
   onPick: (url: string) => void
   onClose: () => void
 }) {
+  const { session } = useSession()
+  const currentUserId = session?.user?.id ?? null
+  const currentEmail = session?.user?.email ?? ''
+
   const fileRef = useRef<HTMLInputElement>(null)
-  const [items, setItems] = useState<MediaItem[]>([])
+  const [items, setItems] = useState<R2MediaItem[]>([])
   const [loading, setLoading] = useState(true)
   const [uploading, setUploading] = useState(false)
   const [search, setSearch] = useState('')
   const [error, setError] = useState<string | null>(null)
-  const [userId, setUserId] = useState<string | null>(null)
+  const [compressNotice, setCompressNotice] = useState<string | null>(null)
 
   const loadFiles = useCallback(async () => {
+    if (!currentUserId) {
+      setItems([])
+      setLoading(false)
+      return
+    }
     setLoading(true)
-    const {
-      data: { user },
-    } = await supabase.auth.getUser()
-    if (!user) {
+    setError(null)
+    try {
+      const list = await listMyMedia('image')
+      setItems(list)
+    } catch (err) {
+      setItems([])
+      setError(err instanceof Error ? err.message : 'Gagal memuat foto akun Anda.')
+    } finally {
       setLoading(false)
-      return
     }
-    setUserId(user.id)
-    const folder = `${user.id}/builder-media`
-    const { data, error: err } = await supabase.storage
-      .from('invitation-assets')
-      .list(folder, { limit: 100, sortBy: { column: 'created_at', order: 'desc' } })
+  }, [currentUserId])
 
-    if (err) {
-      setError(err.message)
-      setLoading(false)
-      return
-    }
-
-    const mapped: MediaItem[] = (data ?? [])
-      .filter((f) => f.name && !f.name.startsWith('.'))
-      .map((f) => {
-        const fullPath = `${folder}/${f.name}`
-        const { data: pub } = supabase.storage.from('invitation-assets').getPublicUrl(fullPath)
-        return {
-          name: f.name,
-          path: fullPath,
-          url: pub.publicUrl,
-          createdAt: f.created_at ?? '',
-        }
-      })
-    setItems(mapped)
-    setLoading(false)
-  }, [])
-
+  // Muat ulang setiap kali akun berubah agar tidak pernah tercampur antar akun
   useEffect(() => {
+    setItems([])
     loadFiles()
-  }, [loadFiles])
+  }, [currentUserId, loadFiles])
 
-  async function handleUpload(file?: File | null) {
-    if (!file || !userId) return
-    const allowed = ['image/jpeg', 'image/png', 'image/webp']
-    if (!allowed.includes(file.type)) {
-      return setError('Format file harus JPG, PNG, atau WebP.')
-    }
-    if (file.size > 10 * 1024 * 1024) {
-      return setError('Ukuran file maksimal 10 MB.')
-    }
+  async function handleUploadFiles(files: FileList | null) {
+    if (!files || files.length === 0 || !currentUserId) return
 
     setUploading(true)
     setError(null)
+    setCompressNotice(null)
     try {
-      const compressed = await compressImageFile(file)
-      const ext = compressed.type === 'image/webp' ? 'webp' : file.name.split('.').pop() || 'jpg'
-      const cleanBase = file.name
-        .replace(/\.[^.]+$/, '')
-        .toLowerCase()
-        .replace(/[^a-z0-9]+/g, '-')
-        .slice(0, 32)
-      const path = `${userId}/builder-media/${Date.now()}-${cleanBase || 'img'}.${ext}`
+      let totalBefore = 0
+      let totalAfter = 0
+      let lastUrl = ''
 
-      const { error: upErr } = await supabase.storage
-        .from('invitation-assets')
-        .upload(path, compressed, { contentType: compressed.type || file.type, upsert: false })
+      for (const file of Array.from(files)) {
+        if (!file.type.startsWith('image/')) {
+          throw new Error(`File "${file.name}" bukan gambar (gunakan JPG, PNG, atau WebP).`)
+        }
+        const res = await uploadImageWithMeta(file, false)
+        totalBefore += res.originalSize
+        totalAfter += res.compressedSize
+        lastUrl = res.url
+      }
 
-      if (upErr) throw upErr
+      const savedPct =
+        totalBefore > totalAfter ? Math.round(((totalBefore - totalAfter) / totalBefore) * 100) : 0
+      setCompressNotice(
+        savedPct > 0
+          ? `Dikompres otomatis: ${formatBytes(totalBefore)} → ${formatBytes(totalAfter)} (hemat ${savedPct}%) · Tersimpan di Cloudflare R2`
+          : `Berhasil diunggah (${formatBytes(totalAfter)}) · Tersimpan di Cloudflare R2`,
+      )
+
       await loadFiles()
+      // Jika hanya unggah 1 gambar, tetap tampilkan di galeri agar user bisa langsung klik atau kelola
+      void lastUrl
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Gagal mengunggah gambar')
     } finally {
@@ -143,17 +87,19 @@ export default function MediaLibraryModal({
     }
   }
 
-  async function handleDelete(item: MediaItem) {
-    if (item.path.startsWith('preset-')) return
-    if (!window.confirm(`Hapus gambar "${item.name}" dari pustaka media?`)) return
-    const { error: err } = await supabase.storage.from('invitation-assets').remove([item.path])
-    if (err) return setError(err.message)
-    setItems((prev) => prev.filter((x) => x.path !== item.path))
+  async function handleDelete(item: R2MediaItem) {
+    if (!window.confirm(`Hapus gambar "${item.name}" dari penyimpanan akun Anda?`)) return
+    setError(null)
+    try {
+      await deleteMyMedia(item.key)
+      setItems((prev) => prev.filter((x) => x.key !== item.key))
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Gagal menghapus gambar')
+    }
   }
 
   const q = search.trim().toLowerCase()
   const filteredUploads = items.filter((i) => !q || i.name.toLowerCase().includes(q))
-  const filteredPresets = PRESET_IMAGES.filter((i) => !q || i.name.toLowerCase().includes(q))
 
   return (
     <div className="fixed inset-0 z-[70] flex items-center justify-center bg-black/55 p-4 backdrop-blur-xs">
@@ -164,8 +110,13 @@ export default function MediaLibraryModal({
               <ImageIcon size={17} />
             </span>
             <div>
-              <h2 className="text-sm font-bold">Pustaka Media</h2>
-              <p className="text-[11px] text-neutral-500">Unggah gambar (otomatis dikompres WebP) atau pilih aset yang ada</p>
+              <h2 className="text-sm font-bold">Galeri Foto Akun Saya</h2>
+              <p className="flex items-center gap-1 text-[11px] text-neutral-500">
+                <ShieldCheck size={12} className="text-emerald-600" />
+                <span>
+                  Pribadi untuk {currentEmail || 'akun Anda'} · Otomatis dikompres kecil ke Cloudflare R2
+                </span>
+              </p>
             </div>
           </div>
           <button
@@ -184,7 +135,7 @@ export default function MediaLibraryModal({
               type="text"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              placeholder="Cari nama gambar…"
+              placeholder="Cari foto unggahan saya…"
               className="w-full rounded-full border border-neutral-200 bg-white py-2 pr-3 pl-8 text-xs focus:border-[#1E7AD2] focus:outline-none"
             />
           </div>
@@ -193,89 +144,85 @@ export default function MediaLibraryModal({
             <input
               ref={fileRef}
               type="file"
+              multiple
               accept="image/jpeg,image/png,image/webp"
-              onChange={(e) => handleUpload(e.target.files?.[0])}
+              onChange={(e) => handleUploadFiles(e.target.files)}
               className="hidden"
             />
             <button
               type="button"
-              disabled={uploading}
+              disabled={uploading || !currentUserId}
               onClick={() => fileRef.current?.click()}
               className="inline-flex items-center gap-1.5 rounded-full bg-[#D9F95F] px-4 py-2 text-xs font-bold text-[#111315] shadow-2xs hover:brightness-95 disabled:opacity-50"
             >
               {uploading ? <Loader2 size={14} className="animate-spin" /> : <Upload size={14} />}
-              {uploading ? 'Mengunggah…' : 'Unggah Gambar'}
+              {uploading ? 'Mengompres & Mengunggah…' : 'Upload Foto Baru'}
             </button>
           </div>
         </div>
 
+        {compressNotice && (
+          <p className="mx-6 mt-3 flex items-center gap-1.5 rounded-xl bg-emerald-50 px-3.5 py-2 text-xs font-medium text-emerald-800">
+            <CheckCircle2 size={14} className="shrink-0 text-emerald-600" />
+            <span>{compressNotice}</span>
+          </p>
+        )}
+
         {error && <p className="mx-6 mt-3 rounded-xl bg-rose-50 px-3.5 py-2 text-xs text-rose-700">{error}</p>}
 
-        <div className="min-h-0 flex-1 space-y-5 overflow-y-auto p-6">
-          <div>
-            <p className="mb-2.5 text-xs font-bold text-neutral-700">Unggahan Saya ({filteredUploads.length})</p>
-            {loading ? (
-              <p className="py-8 text-center text-xs text-neutral-400">Memuat pustaka media…</p>
-            ) : filteredUploads.length === 0 ? (
-              <p className="rounded-2xl border border-dashed border-neutral-200 py-8 text-center text-xs text-neutral-400">
-                Belum ada gambar yang diunggah. Klik tombol Unggah Gambar di kanan atas.
-              </p>
-            ) : (
-              <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-                {filteredUploads.map((it) => (
-                  <div
-                    key={it.path}
-                    className="group relative overflow-hidden rounded-2xl border border-neutral-200 bg-[#F6F8FB]"
-                  >
-                    <button
-                      type="button"
-                      onClick={() => {
-                        onPick(it.url)
-                        onClose()
-                      }}
-                      className="block w-full text-left"
-                    >
-                      <img src={it.url} alt={it.name} className="aspect-square w-full object-cover" />
-                      <p className="truncate px-2.5 py-1.5 text-[11px] font-medium text-neutral-700">{it.name}</p>
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => handleDelete(it)}
-                      title="Hapus media"
-                      className="absolute top-2 right-2 flex h-7 w-7 items-center justify-center rounded-full bg-white/90 text-rose-600 opacity-0 shadow-xs transition group-hover:opacity-100 hover:bg-rose-600 hover:text-white"
-                    >
-                      <Trash2 size={13} />
-                    </button>
-                  </div>
-                ))}
-              </div>
-            )}
+        <div className="min-h-0 flex-1 overflow-y-auto p-6">
+          <div className="mb-2.5 flex items-center justify-between">
+            <p className="text-xs font-bold text-neutral-700">
+              Foto Tersimpan Milik Saya ({filteredUploads.length})
+            </p>
+            <span className="text-[11px] text-neutral-400">Hanya terlihat oleh akun Anda</span>
           </div>
 
-          <div>
-            <p className="mb-2.5 text-xs font-bold text-neutral-700">Aset Bawaan SAISFI</p>
+          {loading ? (
+            <div className="flex items-center justify-center gap-2 py-12 text-xs text-neutral-400">
+              <Loader2 size={16} className="animate-spin text-[#1E7AD2]" />
+              <span>Memuat foto pribadi Anda…</span>
+            </div>
+          ) : filteredUploads.length === 0 ? (
+            <div className="rounded-2xl border border-dashed border-neutral-200 py-12 text-center text-xs text-neutral-400">
+              <p className="font-semibold text-neutral-600">Belum ada foto yang Anda unggah</p>
+              <p className="mt-1">
+                Klik tombol <strong>Upload Foto Baru</strong> di kanan atas. Foto otomatis dikompresi menjadi kecil dan hanya terlihat di akun Anda.
+              </p>
+            </div>
+          ) : (
             <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-              {filteredPresets.map((it) => (
-                <button
-                  key={it.path}
-                  type="button"
-                  onClick={() => {
-                    onPick(it.url)
-                    onClose()
-                  }}
-                  className="group overflow-hidden rounded-2xl border border-neutral-200 bg-[#F6F8FB] text-left transition hover:border-[#1E7AD2]"
+              {filteredUploads.map((it) => (
+                <div
+                  key={it.key}
+                  className="group relative overflow-hidden rounded-2xl border border-neutral-200 bg-[#F6F8FB] transition hover:border-[#1E7AD2]"
                 >
-                  <div className="relative">
-                    <img src={it.url} alt={it.name} className="aspect-square w-full object-cover" />
-                    <span className="absolute right-2 bottom-2 flex h-6 w-6 items-center justify-center rounded-full bg-[#D9F95F] text-[#111315] opacity-0 shadow-xs transition group-hover:opacity-100">
-                      <Check size={12} strokeWidth={3} />
-                    </span>
-                  </div>
-                  <p className="truncate px-2.5 py-1.5 text-[11px] font-medium text-neutral-700">{it.name}</p>
-                </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      onPick(it.url)
+                      onClose()
+                    }}
+                    className="block w-full text-left"
+                  >
+                    <img src={it.url} alt={it.name} loading="lazy" className="aspect-square w-full object-cover" />
+                    <div className="flex items-center justify-between gap-1 px-2.5 py-1.5">
+                      <p className="truncate text-[11px] font-medium text-neutral-700">{it.name}</p>
+                      <span className="shrink-0 text-[10px] text-neutral-400">{formatBytes(it.size)}</span>
+                    </div>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => handleDelete(it)}
+                    title="Hapus foto dari akun saya"
+                    className="absolute top-2 right-2 flex h-7 w-7 items-center justify-center rounded-full bg-white/90 text-rose-600 opacity-0 shadow-xs transition group-hover:opacity-100 hover:bg-rose-600 hover:text-white"
+                  >
+                    <Trash2 size={13} />
+                  </button>
+                </div>
               ))}
             </div>
-          </div>
+          )}
         </div>
       </div>
     </div>

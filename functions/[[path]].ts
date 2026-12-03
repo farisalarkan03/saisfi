@@ -44,6 +44,7 @@ const RESERVED = new Set([
   'kebijakan-privasi',
   'p',
   'pages',
+  'media',
 ])
 const SLUG_RE = /^[a-z0-9-]+$/i
 
