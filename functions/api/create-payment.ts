@@ -17,13 +17,29 @@ interface OrderRecord {
   gateway_ref: string | null
 }
 
-interface FintarTransactionResponse {
+interface FintarTransactionPayload {
   id?: string
   livemode?: boolean
   status?: string
   checkout_url?: string
+  payment_url?: string
+  url?: string
+  qr_string?: string
+  qris_string?: string
+  qr_code?: string
   message?: string
-  error?: string
+  error?: string | { message?: string }
+  data?: {
+    id?: string
+    livemode?: boolean
+    status?: string
+    checkout_url?: string
+    payment_url?: string
+    url?: string
+    qr_string?: string
+    qris_string?: string
+    qr_code?: string
+  }
 }
 
 const PLAN_NAMES: Record<OrderRecord['plan_code'], string> = {
@@ -144,7 +160,7 @@ export const onRequestPost: PagesFunction<Env> = async ({ request, env }) => {
     authUser.email?.split('@')[0] ||
     'Customer SAISFI'
 
-  // 3. Buat transaksi ke Fintar API
+  // 3. Buat transaksi ke Fintar API (QRIS wajib disertakan agar diterima sandbox & live)
   const fintarPayload: Record<string, unknown> = {
     order_items: [
       {
@@ -154,15 +170,12 @@ export const onRequestPost: PagesFunction<Env> = async ({ request, env }) => {
       },
     ],
     external_id: order.id,
+    payment_methods: ['qris'],
     return_url: returnUrl,
     customer: {
       name: customerName,
       email: authUser.email || 'customer@saisfi.my.id',
     },
-  }
-
-  if (body.paymentMethod === 'qris') {
-    fintarPayload.payment_methods = ['qris']
   }
 
   const fintarRes = await fetch('https://api.fintar.id/v1/transactions', {
@@ -175,12 +188,28 @@ export const onRequestPost: PagesFunction<Env> = async ({ request, env }) => {
     body: JSON.stringify(fintarPayload),
   })
 
-  const fintarData = await fintarRes.json<FintarTransactionResponse>().catch(() => ({}) as FintarTransactionResponse)
+  const rawText = await fintarRes.text()
+  let fintarData: FintarTransactionPayload = {}
+  try {
+    fintarData = JSON.parse(rawText) as FintarTransactionPayload
+  } catch {
+    fintarData = { message: rawText.slice(0, 200) }
+  }
 
-  if (!fintarRes.ok || !fintarData.checkout_url) {
+  const inner = fintarData.data ?? fintarData
+  const checkoutUrl =
+    inner.checkout_url || inner.payment_url || inner.url || fintarData.checkout_url || null
+  const qrString = inner.qr_string || inner.qris_string || inner.qr_code || null
+  const gatewayId = inner.id || fintarData.id || null
+
+  if (!fintarRes.ok || (!checkoutUrl && !qrString)) {
+    const errMsg =
+      typeof fintarData.error === 'string'
+        ? fintarData.error
+        : fintarData.error?.message || fintarData.message || rawText.slice(0, 200) || 'Respons tidak valid dari Fintar'
     return Response.json(
       {
-        error: fintarData.message || fintarData.error || 'Gagal membuat sesi pembayaran di Fintar',
+        error: `Fintar (${fintarRes.status}): ${errMsg}`,
         details: fintarData,
       },
       { status: 502 },
@@ -192,16 +221,17 @@ export const onRequestPost: PagesFunction<Env> = async ({ request, env }) => {
     method: 'PATCH',
     headers: serviceHeaders,
     body: JSON.stringify({
-      payment_method: 'fintar',
-      gateway_ref: fintarData.id ?? null,
-      checkout_url: fintarData.checkout_url,
+      payment_method: 'fintar_qris',
+      gateway_ref: gatewayId,
+      checkout_url: checkoutUrl,
     }),
   })
 
   return Response.json({
     ok: true,
-    checkoutUrl: fintarData.checkout_url,
-    gatewayRef: fintarData.id ?? null,
-    livemode: Boolean(fintarData.livemode),
+    checkoutUrl,
+    qrString,
+    gatewayRef: gatewayId,
+    livemode: Boolean(inner.livemode ?? fintarData.livemode),
   })
 }

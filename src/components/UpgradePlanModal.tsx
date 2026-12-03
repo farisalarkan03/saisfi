@@ -1,5 +1,6 @@
-import { useState } from 'react'
-import { Check, CreditCard, Crown, ExternalLink, Loader2, MessageCircle, Sparkles, X } from 'lucide-react'
+import { useEffect, useState } from 'react'
+import QRCode from 'qrcode'
+import { Check, CreditCard, Crown, ExternalLink, Loader2, MessageCircle, QrCode, Sparkles, X } from 'lucide-react'
 import { PAID_PLAN_LIST, formatRupiah, type PaidPlanCode, type PlanCode } from '@/lib/plans'
 import { supabase } from '@/lib/supabase'
 
@@ -28,9 +29,21 @@ export default function UpgradePlanModal({
   const [error, setError] = useState<string | null>(null)
   const [createdOrderId, setCreatedOrderId] = useState<string | null>(null)
   const [checkoutUrl, setCheckoutUrl] = useState<string | null>(null)
+  const [qrString, setQrString] = useState<string | null>(null)
+  const [qrDataUrl, setQrDataUrl] = useState<string | null>(null)
   const [fallbackNotice, setFallbackNotice] = useState<string | null>(null)
 
   const planObj = PAID_PLAN_LIST.find((p) => p.code === selected)!
+
+  useEffect(() => {
+    if (!qrString) {
+      setQrDataUrl(null)
+      return
+    }
+    QRCode.toDataURL(qrString, { width: 260, margin: 2 })
+      .then(setQrDataUrl)
+      .catch(() => setQrDataUrl(null))
+  }, [qrString])
 
   async function createOrderRow(): Promise<string> {
     if (createdOrderId) return createdOrderId
@@ -65,13 +78,14 @@ export default function UpgradePlanModal({
           'Content-Type': 'application/json',
           Authorization: `Bearer ${session.access_token}`,
         },
-        body: JSON.stringify({ orderId, paymentMethod: 'all' }),
+        body: JSON.stringify({ orderId, paymentMethod: 'qris' }),
       })
 
       const json = (await res.json().catch(() => ({}))) as {
         ok?: boolean
         configured?: boolean
-        checkoutUrl?: string
+        checkoutUrl?: string | null
+        qrString?: string | null
         message?: string
         error?: string
       }
@@ -79,20 +93,24 @@ export default function UpgradePlanModal({
       if (res.status === 501 || json.configured === false) {
         setFallbackNotice(
           json.message ||
-            'Pembayaran otomatis Fintar belum diaktifkan di server. Silakan lanjutkan konfirmasi via WhatsApp Admin di bawah.',
+            'Pembayaran otomatis Fintar belum aktif di Cloudflare. Silakan konfirmasi via WhatsApp Admin di bawah.',
         )
         setSubmittingMode(null)
         return
       }
 
-      if (!res.ok || !json.checkoutUrl) {
-        throw new Error(json.error || json.message || 'Gagal membuka halaman pembayaran Fintar')
+      if (!res.ok || (!json.checkoutUrl && !json.qrString)) {
+        throw new Error(json.error || json.message || `Gagal membuka halaman pembayaran Fintar (HTTP ${res.status})`)
       }
 
-      setCheckoutUrl(json.checkoutUrl)
-      window.location.href = json.checkoutUrl
+      if (json.qrString) setQrString(json.qrString)
+      if (json.checkoutUrl) {
+        setCheckoutUrl(json.checkoutUrl)
+        window.location.assign(json.checkoutUrl)
+      }
+      setSubmittingMode(null)
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Gagal memproses pembayaran')
+      setError(err instanceof Error ? err.message : 'Gagal memproses pembayaran Fintar')
       setSubmittingMode(null)
     }
   }
@@ -123,7 +141,7 @@ export default function UpgradePlanModal({
               Pilih Paket Undangan — {invitationTitle}
             </h2>
             <p className="mt-0.5 text-xs text-neutral-500">
-              Sekali bayar via QRIS / Virtual Account (Fintar), paket langsung aktif otomatis.
+              Sekali bayar via QRIS (Fintar), paket langsung aktif otomatis.
             </p>
           </div>
           <button
@@ -146,6 +164,26 @@ export default function UpgradePlanModal({
               Paket: <strong>{planObj.name}</strong> ({formatRupiah(planObj.priceIdr)})
             </p>
 
+            {/* Tampilkan QRIS langsung di modal bila Fintar mengembalikan qr_string */}
+            {qrDataUrl && (
+              <div className="flex flex-col items-center rounded-2xl border border-emerald-200 bg-white p-4 text-center">
+                <p className="flex items-center gap-1.5 text-xs font-bold text-neutral-900">
+                  <QrCode size={14} className="text-[#FF5A2C]" /> Scan QRIS untuk Membayar
+                </p>
+                <img src={qrDataUrl} alt="QRIS Pembayaran Fintar" className="mt-3 h-52 w-52 rounded-lg" />
+                <p className="mt-2 text-[11px] text-neutral-500">
+                  Mendukung semua e-wallet &amp; m-banking (GoPay, OVO, DANA, ShopeePay, BCA, BRI, Mandiri, BNI).
+                </p>
+              </div>
+            )}
+
+            {error && (
+              <div className="rounded-xl border border-rose-200 bg-rose-50 p-3 text-xs text-rose-700">
+                <p className="font-semibold">Pembayaran Fintar belum bisa dibuka:</p>
+                <p className="mt-0.5 break-words">{error}</p>
+              </div>
+            )}
+
             {fallbackNotice && (
               <p className="rounded-xl border border-amber-200 bg-amber-50 p-3 text-[11px] text-amber-900">
                 {fallbackNotice}
@@ -153,14 +191,29 @@ export default function UpgradePlanModal({
             )}
 
             <div className="flex flex-wrap gap-2">
-              {checkoutUrl && (
+              {checkoutUrl ? (
                 <a
                   href={checkoutUrl}
                   className="inline-flex items-center gap-2 rounded-full bg-[#18181B] px-4 py-2.5 text-xs font-semibold text-white hover:bg-[#FF5A2C]"
                 >
-                  <ExternalLink size={14} /> Lanjutkan Bayar di Fintar (QRIS / VA)
+                  <ExternalLink size={14} /> Buka Halaman QRIS Fintar
                 </a>
+              ) : (
+                <button
+                  type="button"
+                  disabled={submittingMode === 'fintar'}
+                  onClick={handleFintarPayment}
+                  className="inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-[#FF6B3D] to-[#E9451E] px-4 py-2.5 text-xs font-semibold text-white hover:brightness-105 disabled:opacity-50"
+                >
+                  {submittingMode === 'fintar' ? (
+                    <Loader2 size={14} className="animate-spin" />
+                  ) : (
+                    <CreditCard size={14} />
+                  )}
+                  Buka Pembayaran QRIS Fintar
+                </button>
               )}
+
               <a
                 href={`https://wa.me/${ADMIN_WA_NUMBER}?text=${waText}`}
                 target="_blank"
@@ -232,7 +285,7 @@ export default function UpgradePlanModal({
                 />
                 <div>
                   <p className="font-semibold text-neutral-900">Edit Sendiri di Builder</p>
-                  <p className="text-[11px] text-neutral-500">Bayar QRIS/VA &amp; paket langsung aktif otomatis.</p>
+                  <p className="text-[11px] text-neutral-500">Bayar QRIS &amp; paket langsung aktif otomatis.</p>
                 </div>
               </label>
               <label className="flex cursor-pointer items-start gap-2.5 rounded-2xl border border-neutral-200 p-3 text-xs">
@@ -288,7 +341,7 @@ export default function UpgradePlanModal({
                 ) : (
                   <CreditCard size={14} />
                 )}
-                Bayar QRIS / VA ({planObj.priceLabel})
+                Bayar QRIS ({planObj.priceLabel})
               </button>
             </div>
           </div>
