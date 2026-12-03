@@ -26,6 +26,7 @@ import {
   ShoppingBag,
   Sparkles,
   Sun,
+  Ticket,
   Trash2,
   Users,
   Wallet,
@@ -37,6 +38,7 @@ import { neutralizeSpreadsheetCell } from '@/lib/safeUrl'
 import { PAID_PLAN_LIST, formatRupiah, type PlanCode } from '@/lib/plans'
 import { supabase } from '@/lib/supabase'
 import { MonthlyStackedChart, type MonthlyMetric } from './SuperAdminCharts'
+import ReferralManager from './ReferralManager'
 
 interface SuperAdminStats {
   total_customers: number
@@ -90,7 +92,7 @@ interface AdminInvitationRow {
   updated_at: string
 }
 
-type TabKey = 'overview' | 'orders' | 'invitations' | 'customers' | 'reports'
+type TabKey = 'overview' | 'orders' | 'invitations' | 'customers' | 'referrals' | 'reports'
 type OrderFilter = 'all' | 'pending' | 'paid'
 type ProviderFilter = 'all' | 'google' | 'email'
 
@@ -99,6 +101,7 @@ const NAV_TABS: { key: TabKey; label: string; icon: typeof LayoutGrid }[] = [
   { key: 'orders', label: 'Pesanan', icon: ShoppingBag },
   { key: 'invitations', label: 'Undangan', icon: Mail },
   { key: 'customers', label: 'Customer', icon: Users },
+  { key: 'referrals', label: 'Referral', icon: Ticket },
   { key: 'reports', label: 'Laporan', icon: BarChart3 },
 ]
 
@@ -1655,6 +1658,10 @@ export default function SuperAdminPage() {
                 {/* ═══════════════════════════════════════════════════
                     TAB 6: LAPORAN & EXPORT
                 ═══════════════════════════════════════════════════ */}
+                {tab === 'referrals' && (
+                  <ReferralManager dark={dark} cardBg={cardBg} subSurface={subSurface} mutedText={mutedText} />
+                )}
+
                 {tab === 'reports' && (
                   <div className={`space-y-5 rounded-[24px] p-6 ${cardBg}`}>
                     <div className="flex flex-wrap items-center justify-between gap-3">

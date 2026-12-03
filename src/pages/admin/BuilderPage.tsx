@@ -37,6 +37,7 @@ import InvitationRenderer from '@/components/InvitationRenderer'
 import PhoneFrame from '@/components/PhoneFrame'
 import { PlanBadge, PlanLockBanner } from '@/components/PlanGateNotice'
 import UpgradePlanModal from '@/components/UpgradePlanModal'
+import PaymentSuccessModal, { type PaymentReceipt } from '@/components/PaymentSuccess'
 import { useDashboardTheme } from '@/hooks/useDashboardTheme'
 import { useProfile } from '@/hooks/useProfile'
 import { getPlan, type PlanCode } from '@/lib/plans'
@@ -89,6 +90,7 @@ export default function BuilderPage() {
   const [showUpgradeModal, setShowUpgradeModal] = useState(false)
   const [publishing, setPublishing] = useState(false)
   const [paymentBanner, setPaymentBanner] = useState<{ kind: 'pending' | 'paid'; text: string } | null>(null)
+  const [paymentReceipt, setPaymentReceipt] = useState<PaymentReceipt | null>(null)
 
   // Cek status pembayaran otomatis saat kembali dari Fintar Checkout (?payment=return&order=...)
   useEffect(() => {
@@ -104,7 +106,7 @@ export default function BuilderPage() {
       attempts += 1
       const { data: ord } = await supabase
         .from('orders')
-        .select('payment_status, plan_code')
+        .select('payment_status, plan_code, amount_idr, discount_idr, referral_code')
         .eq('id', orderId)
         .maybeSingle()
 
@@ -116,9 +118,15 @@ export default function BuilderPage() {
           revision_limit: plan === 'silver' ? 3 : null,
         })
         markSaved()
-        setPaymentBanner({
-          kind: 'paid',
-          text: `Pembayaran Fintar berhasil! Paket ${getPlan(plan).name} sudah aktif pada undangan ini.`,
+        setPaymentBanner(null)
+        setPaymentReceipt({
+          orderId,
+          planName: getPlan(plan).name,
+          amount: ord.amount_idr,
+          discount: ord.discount_idr ?? 0,
+          referralCode: ord.referral_code ?? null,
+          invitationId: id,
+          invitationTitle: draft?.title,
         })
         searchParams.delete('payment')
         searchParams.delete('order')
@@ -1106,7 +1114,15 @@ export default function BuilderPage() {
           invitationSlug={draft.slug}
           currentPlan={draft.plan_code}
           onClose={() => setShowUpgradeModal(false)}
+          onPaid={(plan) => {
+            patchDraft({ plan_code: plan, revision_limit: plan === 'silver' ? 3 : null })
+            markSaved()
+          }}
         />
+      )}
+
+      {paymentReceipt && (
+        <PaymentSuccessModal receipt={paymentReceipt} onClose={() => setPaymentReceipt(null)} />
       )}
     </div>
   )

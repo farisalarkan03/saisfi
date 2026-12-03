@@ -12,6 +12,9 @@ interface OrderRecord {
   plan_code: 'silver' | 'gold' | 'platinum'
   service_mode: 'self_service' | 'done_for_you'
   amount_idr: number
+  base_amount_idr: number
+  discount_idr: number
+  referral_code: string | null
   payment_status: string
   checkout_url: string | null
   gateway_ref: string | null
@@ -55,6 +58,7 @@ const PLAN_PRICES: Record<OrderRecord['plan_code'], number> = {
 }
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
+const MIN_CHARGE_IDR = 1000
 
 function cleanEnv(val?: string): string {
   return (val ?? '').replace(/[\r\n]/g, '').trim().replace(/^["']|["']$/g, '').trim()
@@ -173,12 +177,22 @@ export const onRequestPost: PagesFunction<Env> = async ({ request, env }) => {
     if (order.user_id !== authUser.id) {
       return Response.json({ error: 'Akses ditolak untuk pesanan ini' }, { status: 403 })
     }
-    const expectedAmount = PLAN_PRICES[order.plan_code]
-    if (!expectedAmount || order.amount_idr !== expectedAmount) {
+    const basePrice = PLAN_PRICES[order.plan_code]
+    const discount = Number(order.discount_idr ?? 0)
+    const expectedAmount = basePrice ? Math.max(basePrice - discount, MIN_CHARGE_IDR) : 0
+    if (
+      !basePrice ||
+      order.base_amount_idr !== basePrice ||
+      !Number.isInteger(discount) ||
+      discount < 0 ||
+      order.amount_idr !== expectedAmount
+    ) {
       console.error('[create-payment] Order amount mismatch:', {
         orderId: order.id,
         plan: order.plan_code,
         amount: order.amount_idr,
+        base: order.base_amount_idr,
+        discount,
         expectedAmount,
       })
       return Response.json({ error: 'Nominal pesanan tidak sesuai tarif paket resmi.' }, { status: 400 })
@@ -222,7 +236,7 @@ export const onRequestPost: PagesFunction<Env> = async ({ request, env }) => {
     const fintarPayload: Record<string, unknown> = {
       order_items: [
         {
-          name: `Paket ${PLAN_NAMES[order.plan_code]} SAISFI — ${invTitle}`,
+          name: `Paket ${PLAN_NAMES[order.plan_code]} SAISFI — ${invTitle}${order.referral_code ? ` (Referral ${order.referral_code})` : ''}`,
           price: expectedAmount,
           quantity: 1,
         },

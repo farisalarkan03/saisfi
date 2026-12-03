@@ -9,6 +9,8 @@ interface OrderRecord {
   invitation_id: string | null
   plan_code: 'silver' | 'gold' | 'platinum'
   amount_idr: number
+  base_amount_idr: number
+  discount_idr: number
   payment_status: string
 }
 
@@ -19,6 +21,7 @@ const PLAN_PRICES: Record<OrderRecord['plan_code'], number> = {
 }
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
+const MIN_CHARGE_IDR = 1000
 
 interface FintarWebhookPayload {
   id?: string
@@ -159,7 +162,7 @@ export const onRequestPost: PagesFunction<Env> = async ({ request, env }) => {
     : `gateway_ref=eq.${encodeURIComponent(gatewayId!)}`
 
   const ordRes = await fetch(
-    `${supabaseUrl}/rest/v1/orders?${query}&select=id,invitation_id,plan_code,amount_idr,payment_status`,
+    `${supabaseUrl}/rest/v1/orders?${query}&select=id,invitation_id,plan_code,amount_idr,base_amount_idr,discount_idr,payment_status`,
     { headers: serviceHeaders },
   )
   if (!ordRes.ok) {
@@ -186,20 +189,26 @@ export const onRequestPost: PagesFunction<Env> = async ({ request, env }) => {
   const isFailed = eventType === 'payment.failed' || txStatus === 'failed'
 
   if (isPaid) {
-    // Verifikasi nominal pembayaran dari Fintar sesuai harga resmi paket & order di database
-    const expectedAmount = PLAN_PRICES[order.plan_code]
+    // Verifikasi nominal pembayaran dari Fintar sesuai harga resmi paket (setelah potongan referral) di database
+    const basePrice = PLAN_PRICES[order.plan_code]
+    const discount = Number(order.discount_idr ?? 0)
+    const expectedAmount = basePrice ? Math.max(basePrice - discount, MIN_CHARGE_IDR) : 0
     const rawAmount = tx.amount ?? payload.amount
     const paidAmount = typeof rawAmount === 'number' ? rawAmount : Number(rawAmount)
     if (
-      !expectedAmount ||
+      !basePrice ||
+      order.base_amount_idr !== basePrice ||
+      discount < 0 ||
+      order.amount_idr !== expectedAmount ||
       !Number.isFinite(paidAmount) ||
-      paidAmount < expectedAmount ||
-      paidAmount < order.amount_idr
+      paidAmount < expectedAmount
     ) {
       console.error('[payment-webhook] Amount mismatch detected, refusing activation:', {
         orderId: order.id,
         plan: order.plan_code,
         orderAmount: order.amount_idr,
+        base: order.base_amount_idr,
+        discount,
         expectedAmount,
         paidAmount: rawAmount,
       })
