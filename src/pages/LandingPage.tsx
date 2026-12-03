@@ -1,806 +1,121 @@
-import { useState, useEffect } from 'react'
+import { useEffect, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import {
-  Heart, FileSpreadsheet, MessageCircle, Timer, Images, Layers,
-  ChevronRight, ChevronDown, ChevronUp, Menu, X, Sparkles,
-  CalendarDays, ArrowRight, Check, XCircle
+  ArrowUpRight,
+  CalendarDays,
+  Check,
+  CheckCircle2,
+  ChevronDown,
+  ChevronUp,
+  Heart,
+  Layers,
+  Menu,
+  MessageCircle,
+  Minus,
+  Plus,
+  QrCode,
+  Send,
+  Share2,
+  Sparkles,
+  Users,
+  X,
+  XCircle,
 } from 'lucide-react'
 import { getRoleRedirectPath } from '@/hooks/useProfile'
 import { useSession } from '@/hooks/useSession'
 import { PAID_PLAN_LIST } from '@/lib/plans'
 
-// ─── Navbar ──────────────────────────────────────────────────────────────────
-function Navbar() {
-  const [scrolled, setScrolled] = useState(false)
-  const [mobileOpen, setMobileOpen] = useState(false)
+const ADMIN_WA = '6281234567890'
 
-  useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 20)
-    window.addEventListener('scroll', onScroll, { passive: true })
-    return () => window.removeEventListener('scroll', onScroll)
-  }, [])
+const EDITORIAL_SERIF = { fontFamily: "'Playfair Display', serif" }
 
-  return (
-    <header
-      className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${
-        scrolled ? 'bg-white/95 shadow-sm backdrop-blur-md' : 'bg-transparent'
-      }`}
-    >
-      <div className="mx-auto flex max-w-7xl items-center justify-between px-5 py-4">
-        {/* Logo */}
-        <Link to="/" className="flex items-center gap-2.5">
-          <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-amber-700">
-            <Heart size={16} className="fill-white text-white" />
-          </div>
-          <span
-            className="text-2xl font-bold tracking-tight text-neutral-900"
-            style={{ fontFamily: "'Playfair Display', serif" }}
-          >
-            SAISFI
-          </span>
-        </Link>
+const FAQ_ITEMS = [
+  {
+    q: 'Apakah saya bisa mencoba buat undangan gratis terlebih dahulu?',
+    a: 'Bisa! Kamu cukup daftar memakai akun Google, lalu bebas menyusun undangan, memilih tema, dan melihat preview langsung di Page Builder tanpa biaya. Pembayaran hanya dilakukan saat undangan siap dipublikasikan dan disebar ke tamu.',
+  },
+  {
+    q: 'Berapa lama masa aktif undangan digital di SAISFI?',
+    a: 'Semua paket berbayar (Silver, Gold, dan Platinum) berlaku sekali bayar tanpa masa aktif, sehingga undangan dan kenangan ucapan tamu tetap bisa dibuka kapan saja.',
+  },
+  {
+    q: 'Apa bedanya mode Edit Sendiri dan Terima Beres Dibuatin Admin?',
+    a: 'Pada mode Edit Sendiri, kamu menyusun sendiri melalui Builder yang sangat mudah. Pada layanan Terima Beres, cukup kirim data acara & foto via WhatsApp — tim Super Admin SAISFI akan menyusun hingga selesai lalu menyerahkan aksesnya ke akunmu.',
+  },
+  {
+    q: 'Bisakah keluarga atau panitia membantu menyebarkan undangan ke WhatsApp tamu?',
+    a: 'Bisa banget! Di halaman Daftar Tamu ada fitur "Bagikan ke Pengirim Lain" yang menghasilkan 1 link khusus (/share) sehingga keluarga atau panitia bisa langsung klik Kirim WA per tamu tanpa perlu login admin.',
+  },
+  {
+    q: 'Apakah paket bisa di-upgrade di kemudian hari?',
+    a: 'Tentu bisa. Jika kamu mulai dari Silver lalu ingin menambah kuota galeri, Auto Scroll, Love Story, atau QR Code Check-in Tamu di paket Gold/Platinum, kamu bisa langsung upgrade tanpa kehilangan data yang sudah diisi.',
+  },
+]
 
-        {/* Desktop Nav */}
-        <nav className="hidden items-center gap-7 md:flex">
-          {[
-            { label: 'Fitur', href: '#fitur' },
-            { label: 'Harga', href: '#harga' },
-            { label: 'Template', href: '#template' },
-          ].map((item) => (
-            <a
-              key={item.href}
-              href={item.href}
-              className="text-sm font-medium text-neutral-600 transition hover:text-neutral-900"
-            >
-              {item.label}
-            </a>
-          ))}
-          <Link to="/contoh" className="text-sm font-medium text-neutral-600 transition hover:text-neutral-900">
-            Contoh
-          </Link>
-        </nav>
+const CORE_FEATURES = [
+  {
+    title: 'Page Builder Drag & Drop Interaktif',
+    desc: 'Atur urutan section, musik preset/MP3, Auto Scroll, Streaming Video, hingga warna & font langsung dengan live preview HP.',
+    icon: Layers,
+  },
+  {
+    title: 'Impor Excel & Bagikan Tugas Kirim WA',
+    desc: 'Impor ratusan nama tamu dari Excel sekaligus, lalu bagikan link pengirim ke panitia atau keluarga agar sebar WA lebih cepat.',
+    icon: Share2,
+  },
+  {
+    title: 'RSVP Stiker Ucapan & QR Code Check-in',
+    desc: 'Tamu mengirim doa dengan stiker lucu, mempelai bisa membalas ucapan, dan panitia cukup scan QR E-Pass tamu di meja resepsi.',
+    icon: QrCode,
+  },
+]
 
-        {/* Desktop CTA */}
-        <div className="hidden items-center gap-3 md:flex">
-          <Link
-            to="/admin/login"
-            className="text-sm font-medium text-neutral-700 hover:text-neutral-900"
-          >
-            Masuk
-          </Link>
-          <Link
-            to="/admin/login"
-            className="rounded-lg bg-neutral-900 px-4 py-2 text-sm font-semibold text-white transition hover:bg-neutral-800"
-          >
-            Mulai Gratis
-          </Link>
-        </div>
+const TEMPLATES_PREVIEW = [
+  {
+    id: 'dusty-blue',
+    name: 'Dusty Blue Floral',
+    tag: 'Terpopuler',
+    bg: '#EEF4FA',
+    primary: '#4A7094',
+    desc: 'Nuansa biru lembut romantis dengan ilustrasi bunga & tipografi kaligrafi.',
+  },
+  {
+    id: 'elegant-gold',
+    name: 'Elegant Gold',
+    tag: 'Klasik Mewah',
+    bg: '#FAF6EE',
+    primary: '#9C7A3C',
+    desc: 'Palet emas hangat berkelas dengan ornamen mewah untuk resepsi formal.',
+  },
+  {
+    id: 'rustic-green',
+    name: 'Rustic Botanical',
+    tag: 'Natural',
+    bg: '#F2F6F1',
+    primary: '#4E6E52',
+    desc: 'Sentuhan hijau sage & dedaunan eukaliptus yang segar dan menenangkan.',
+  },
+  {
+    id: 'minimal-white',
+    name: 'Minimal White',
+    tag: 'Modern Clean',
+    bg: '#F8F8FA',
+    primary: '#1E293B',
+    desc: 'Garis geometris bersih dan tipografi modern untuk gaya pernikahan kontemporer.',
+  },
+]
 
-        {/* Mobile hamburger */}
-        <button
-          type="button"
-          className="rounded-lg p-2 md:hidden"
-          onClick={() => setMobileOpen(!mobileOpen)}
-          aria-label="Menu"
-        >
-          {mobileOpen ? <X size={22} /> : <Menu size={22} />}
-        </button>
-      </div>
-
-      {/* Mobile menu */}
-      {mobileOpen && (
-        <div className="border-t border-neutral-100 bg-white px-5 pb-5 md:hidden">
-          {[
-            { label: 'Fitur', href: '#fitur' },
-            { label: 'Harga', href: '#harga' },
-            { label: 'Template', href: '#template' },
-          ].map((item) => (
-            <a
-              key={item.href}
-              href={item.href}
-              onClick={() => setMobileOpen(false)}
-              className="block py-3 text-sm font-medium text-neutral-700"
-            >
-              {item.label}
-            </a>
-          ))}
-          <Link
-            to="/contoh"
-            onClick={() => setMobileOpen(false)}
-            className="block py-3 text-sm font-medium text-neutral-700"
-          >
-            Contoh Undangan
-          </Link>
-          <div className="mt-3 flex flex-col gap-2">
-            <Link
-              to="/admin/login"
-              className="rounded-lg border border-neutral-300 py-2.5 text-center text-sm font-medium text-neutral-700"
-            >
-              Masuk
-            </Link>
-            <Link
-              to="/admin/login"
-              className="rounded-lg bg-neutral-900 py-2.5 text-center text-sm font-semibold text-white"
-            >
-              Mulai Gratis
-            </Link>
-          </div>
-        </div>
-      )}
-    </header>
-  )
-}
-
-// ─── Hero ─────────────────────────────────────────────────────────────────────
-function HeroSection() {
-  return (
-    <section className="relative overflow-hidden bg-gradient-to-b from-amber-50/60 via-white to-white pt-24 pb-20">
-      {/* Background decoration */}
-      <div
-        className="pointer-events-none absolute inset-0 opacity-30"
-        style={{
-          backgroundImage:
-            'radial-gradient(circle at 20% 20%, #f59e0b22 0%, transparent 50%), radial-gradient(circle at 80% 80%, #b8975a22 0%, transparent 50%)',
-        }}
-      />
-
-      <div className="relative mx-auto max-w-7xl px-5">
-        <div className="grid items-center gap-12 lg:grid-cols-2">
-          {/* Left: Copy */}
-          <div className="text-center lg:text-left">
-            <div className="mb-5 inline-flex items-center gap-2 rounded-full border border-amber-200 bg-amber-50 px-4 py-1.5 text-xs font-semibold text-amber-800">
-              <Sparkles size={13} />
-              Platform Undangan Digital #1 Indonesia
-            </div>
-
-            <h1
-              className="text-4xl font-bold leading-tight text-neutral-900 sm:text-5xl lg:text-6xl"
-              style={{ fontFamily: "'Playfair Display', serif" }}
-            >
-              Undangan Pernikahan{' '}
-              <span style={{ color: '#B8975A' }}>Digital</span> yang Memesona
-            </h1>
-
-            <p className="mt-5 max-w-lg text-base leading-relaxed text-neutral-600 lg:text-lg mx-auto lg:mx-0">
-              Buat undangan cantik, import ratusan tamu dari Excel, dan kirim link
-              personal via WhatsApp — semua dalam satu platform, dalam hitungan menit.
-            </p>
-
-            <div className="mt-4 flex flex-wrap items-center justify-center gap-x-5 gap-y-2 text-xs text-neutral-500 lg:justify-start">
-              {['✓ Gratis untuk memulai', '✓ Tanpa keahlian coding', '✓ Template siap pakai'].map((t) => (
-                <span key={t}>{t}</span>
-              ))}
-            </div>
-
-            <div className="mt-8 flex flex-col items-center gap-3 sm:flex-row lg:justify-start">
-              <Link
-                to="/admin/login"
-                className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-neutral-900 px-7 py-3.5 text-sm font-semibold text-white shadow-md transition hover:bg-neutral-800 sm:w-auto"
-              >
-                Mulai Buat Undangan <ArrowRight size={16} />
-              </Link>
-              <a
-                href="#cara-kerja"
-                className="inline-flex w-full items-center justify-center gap-2 rounded-xl border border-neutral-300 bg-white px-6 py-3.5 text-sm font-semibold text-neutral-700 transition hover:bg-neutral-50 sm:w-auto"
-              >
-                Lihat Cara Kerja
-              </a>
-            </div>
-          </div>
-
-          {/* Right: Phone mockup */}
-          <div className="flex justify-center lg:justify-end">
-            <InvitationPhoneMockup />
-          </div>
-        </div>
-      </div>
-    </section>
-  )
-}
-
-function InvitationPhoneMockup() {
-  return (
-    <div className="relative">
-      {/* Glow effect */}
-      <div
-        className="absolute inset-0 scale-110 rounded-[3rem] opacity-30 blur-2xl"
-        style={{ background: 'radial-gradient(circle, #B8975A, transparent)' }}
-      />
-
-      {/* Phone frame */}
-      <div className="relative mx-auto h-[580px] w-[280px] rounded-[2.8rem] border-8 border-neutral-900 bg-neutral-900 shadow-2xl">
-        {/* Notch */}
-        <div className="mx-auto mt-1 h-5 w-20 rounded-full bg-neutral-800" />
-
-        {/* Screen */}
-        <div
-          className="relative h-full overflow-hidden rounded-[2.2rem]"
-          style={{ background: '#FBF7F0' }}
-        >
-          {/* Cover section */}
-          <div
-            className="relative flex h-full flex-col items-center justify-center gap-3 px-6 py-10 text-center"
-            style={{ color: '#3B3226', fontFamily: "'Lora', serif" }}
-          >
-            {/* Floral decoration top */}
-            <div className="absolute top-6 left-0 right-0 flex justify-center opacity-25">
-              <svg width="200" height="40" viewBox="0 0 200 40">
-                <path
-                  d="M20 20 Q50 5 80 20 Q110 35 140 20 Q170 5 200 20"
-                  fill="none"
-                  stroke="#B8975A"
-                  strokeWidth="1.5"
-                />
-              </svg>
-            </div>
-
-            <p className="text-[9px] tracking-[0.35em] uppercase" style={{ color: '#B8975A' }}>
-              The Wedding of
-            </p>
-            <h2
-              className="text-3xl font-bold leading-tight"
-              style={{ fontFamily: "'Playfair Display', serif", color: '#3B3226' }}
-            >
-              Rani &amp;
-              <br />
-              Budi
-            </h2>
-            <div className="mx-auto h-px w-20" style={{ backgroundColor: '#B8975A', opacity: 0.5 }} />
-            <div className="flex items-center gap-1.5 text-[10px]" style={{ color: '#8A6D3B' }}>
-              <CalendarDays size={11} />
-              Sabtu, 1 Januari 2027
-            </div>
-
-            {/* Guest name */}
-            <div
-              className="mt-2 w-full rounded-xl px-4 py-3"
-              style={{ backgroundColor: '#FFFFFF', border: '1px solid #e9d9c0' }}
-            >
-              <p className="text-[8px] tracking-widest uppercase" style={{ color: '#B8975A' }}>
-                Kepada Yth.
-              </p>
-              <p
-                className="mt-0.5 text-sm font-semibold"
-                style={{ fontFamily: "'Playfair Display', serif", color: '#3B3226' }}
-              >
-                Budi Santoso
-              </p>
-            </div>
-
-            {/* CTA button */}
-            <button
-              type="button"
-              className="mt-1 w-full rounded-xl py-2.5 text-[11px] font-semibold text-white shadow"
-              style={{ backgroundColor: '#B8975A' }}
-            >
-              💌 Buka Undangan
-            </button>
-
-            {/* Floral decoration bottom */}
-            <div className="absolute bottom-6 left-0 right-0 flex justify-center opacity-25">
-              <svg width="200" height="40" viewBox="0 0 200 40">
-                <path
-                  d="M0 20 Q30 5 60 20 Q90 35 120 20 Q150 5 180 20"
-                  fill="none"
-                  stroke="#B8975A"
-                  strokeWidth="1.5"
-                />
-              </svg>
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
-  )
-}
-
-// ─── Stats ────────────────────────────────────────────────────────────────────
-function StatsSection() {
-  const stats = [
-    { label: 'Undangan Dibuat', value: '500+' },
-    { label: 'Tamu Terkelola', value: '50.000+' },
-    { label: 'Template Tersedia', value: '3' },
-    { label: 'Siap Digunakan', value: '100%' },
-  ]
-  return (
-    <section className="border-y border-neutral-100 bg-white py-10">
-      <div className="mx-auto max-w-5xl px-5">
-        <div className="grid grid-cols-2 gap-6 md:grid-cols-4">
-          {stats.map((s) => (
-            <div key={s.label} className="text-center">
-              <p
-                className="text-3xl font-bold text-neutral-900"
-                style={{ fontFamily: "'Playfair Display', serif" }}
-              >
-                {s.value}
-              </p>
-              <p className="mt-1 text-xs text-neutral-500">{s.label}</p>
-            </div>
-          ))}
-        </div>
-      </div>
-    </section>
-  )
-}
-
-// ─── Features ─────────────────────────────────────────────────────────────────
-function FeaturesSection() {
-  const features = [
-    {
-      icon: <Layers size={22} />,
-      title: 'Template Elegan',
-      desc: 'Pilih dari koleksi template wedding yang cantik — Elegant Gold, Rustic Green, Minimal White. Langsung pakai, tinggal isi data.',
-    },
-    {
-      icon: <Sparkles size={22} />,
-      title: 'Page Builder Visual',
-      desc: 'Edit semua section dengan drag & drop. Preview tampilan di layar HP secara realtime. Autosave — tidak perlu klik tombol simpan.',
-    },
-    {
-      icon: <FileSpreadsheet size={22} />,
-      title: 'Import Tamu dari Excel',
-      desc: 'Upload file Excel berisi ratusan nama tamu sekaligus. Validasi otomatis, koreksi nomor WA, preview sebelum simpan.',
-    },
-    {
-      icon: <MessageCircle size={22} />,
-      title: 'Kirim via WhatsApp',
-      desc: 'Setiap tamu mendapat link undangan personal. Tombol "Kirim Berikutnya" untuk mengirim satu per satu tanpa ribet.',
-    },
-    {
-      icon: <Timer size={22} />,
-      title: 'Hitung Mundur & Lokasi',
-      desc: 'Countdown live ke hari H, tombol simpan ke kalender (.ics), dan embed Google Maps langsung di undangan.',
-    },
-    {
-      icon: <Images size={22} />,
-      title: 'Galeri, Musik & Lebih',
-      desc: 'Tampilkan foto dalam grid/masonry/carousel dengan lightbox. Putar musik latar otomatis. Section amplop digital & kisah cinta.',
-    },
-  ]
-
-  return (
-    <section id="fitur" className="bg-white py-20">
-      <div className="mx-auto max-w-6xl px-5">
-        <div className="text-center">
-          <span
-            className="text-xs font-semibold tracking-[0.3em] uppercase"
-            style={{ color: '#B8975A' }}
-          >
-            Fitur Lengkap
-          </span>
-          <h2
-            className="mt-3 text-3xl font-bold text-neutral-900 sm:text-4xl"
-            style={{ fontFamily: "'Playfair Display', serif" }}
-          >
-            Semua yang Anda Butuhkan
-          </h2>
-          <p className="mt-3 text-sm text-neutral-500">
-            Dari template hingga pengiriman WhatsApp — satu platform, semua tersedia.
-          </p>
-        </div>
-
-        <div className="mt-14 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-          {features.map((f) => (
-            <div
-              key={f.title}
-              className="rounded-2xl border border-neutral-100 bg-neutral-50 p-6 transition hover:border-amber-200 hover:bg-amber-50/30 hover:shadow-sm"
-            >
-              <div
-                className="mb-4 flex h-11 w-11 items-center justify-center rounded-xl"
-                style={{ backgroundColor: '#B8975A1A', color: '#8A6D3B' }}
-              >
-                {f.icon}
-              </div>
-              <h3 className="text-base font-semibold text-neutral-900">{f.title}</h3>
-              <p className="mt-2 text-sm leading-relaxed text-neutral-600">{f.desc}</p>
-            </div>
-          ))}
-        </div>
-      </div>
-    </section>
-  )
-}
-
-// ─── How It Works ─────────────────────────────────────────────────────────────
-function HowItWorksSection() {
-  const steps = [
-    {
-      num: '01',
-      icon: <Layers size={28} />,
-      title: 'Daftar & Pilih Template',
-      desc: 'Buat akun gratis dengan Google atau email. Pilih template yang sesuai karakter pernikahan Anda, lalu mulai edit konten.',
-    },
-    {
-      num: '02',
-      icon: <FileSpreadsheet size={28} />,
-      title: 'Isi Data & Import Tamu',
-      desc: 'Gunakan page builder untuk mengisi nama, foto, lokasi, dan detail acara. Import daftar tamu dari Excel sekaligus.',
-    },
-    {
-      num: '03',
-      icon: <MessageCircle size={28} />,
-      title: 'Publikasikan & Kirim WA',
-      desc: 'Klik Publikasikan, lalu kirim link personal ke setiap tamu via WhatsApp. Pantau siapa yang sudah membuka undangan.',
-    },
-  ]
-
-  return (
-    <section id="cara-kerja" className="bg-gradient-to-b from-neutral-50 to-white py-20">
-      <div className="mx-auto max-w-5xl px-5">
-        <div className="text-center">
-          <span
-            className="text-xs font-semibold tracking-[0.3em] uppercase"
-            style={{ color: '#B8975A' }}
-          >
-            Cara Kerja
-          </span>
-          <h2
-            className="mt-3 text-3xl font-bold text-neutral-900 sm:text-4xl"
-            style={{ fontFamily: "'Playfair Display', serif" }}
-          >
-            Mudah dalam 3 Langkah
-          </h2>
-        </div>
-
-        <div className="mt-14 grid gap-8 md:grid-cols-3">
-          {steps.map((step, idx) => (
-            <div key={step.num} className="relative text-center">
-              {/* Connector line */}
-              {idx < steps.length - 1 && (
-                <div className="absolute top-8 left-1/2 hidden h-0.5 w-full md:block"
-                  style={{ background: 'linear-gradient(to right, #B8975A40, #B8975A40)' }}
-                />
-              )}
-
-              <div className="relative mx-auto mb-5 flex h-16 w-16 items-center justify-center rounded-2xl shadow-sm"
-                style={{ background: '#FBF7F0', border: '2px solid #B8975A33', color: '#8A6D3B' }}
-              >
-                {step.icon}
-                <span
-                  className="absolute -top-2 -right-2 flex h-6 w-6 items-center justify-center rounded-full text-xs font-bold text-white"
-                  style={{ backgroundColor: '#B8975A' }}
-                >
-                  {idx + 1}
-                </span>
-              </div>
-
-              <h3 className="text-base font-semibold text-neutral-900">{step.title}</h3>
-              <p className="mt-2 text-sm leading-relaxed text-neutral-600">{step.desc}</p>
-            </div>
-          ))}
-        </div>
-      </div>
-    </section>
-  )
-}
-
-// ─── Templates Preview ────────────────────────────────────────────────────────
-function TemplatesSection() {
-  const templates = [
-    {
-      id: 'dusty-blue',
-      name: 'Dusty Blue Floral',
-      desc: 'Klasik botani biru lembut & krem dengan ilustrasi peony',
-      bg: '#F4EFE4',
-      primary: '#4A6580',
-      text: '#34506B',
-      font: "'Parisienne', cursive",
-    },
-    {
-      id: 'elegant-gold',
-      name: 'Elegant Gold',
-      desc: 'Klasik dan hangat dengan aksen emas',
-      bg: '#FBF7F0',
-      primary: '#B8975A',
-      text: '#3B3226',
-      font: "'Parisienne', cursive",
-    },
-    {
-      id: 'rustic-green',
-      name: 'Rustic Green',
-      desc: 'Natural dan tenang dengan nuansa hijau sage',
-      bg: '#F4F1EA',
-      primary: '#6B7F5E',
-      text: '#2F3A2A',
-      font: "'Cormorant Garamond', serif",
-    },
-    {
-      id: 'minimal-white',
-      name: 'Minimal White',
-      desc: 'Modern dan bersih dengan bingkai arsitektural',
-      bg: '#FFFFFF',
-      primary: '#222222',
-      text: '#1A1A1A',
-      font: "'Cormorant Garamond', serif",
-    },
-  ]
-
-  return (
-    <section id="template" className="bg-white py-20">
-      <div className="mx-auto max-w-6xl px-5">
-        <div className="text-center">
-          <span
-            className="text-xs font-semibold tracking-[0.3em] uppercase"
-            style={{ color: '#B8975A' }}
-          >
-            Pilihan Template
-          </span>
-          <h2
-            className="mt-3 text-3xl font-bold text-neutral-900 sm:text-4xl"
-            style={{ fontFamily: "'Playfair Display', serif" }}
-          >
-            Template yang Anda Impikan
-          </h2>
-          <p className="mt-3 text-sm text-neutral-500">
-            Semua template dilengkapi ilustrasi unik &amp; dapat dikustomisasi penuh warna, font, dan layout-nya.
-          </p>
-        </div>
-
-        <div className="mt-14 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
-          {templates.map((tpl) => (
-            <div key={tpl.id} className="group overflow-hidden rounded-2xl border border-neutral-200 bg-white shadow-xs transition hover:shadow-md">
-              {/* Mini preview */}
-              <div
-                className="flex h-52 flex-col items-center justify-center gap-3 p-6 text-center"
-                style={{ backgroundColor: tpl.bg, color: tpl.text }}
-              >
-                <p className="text-[10px] tracking-[0.3em] uppercase" style={{ color: tpl.primary }}>
-                  The Wedding of
-                </p>
-                <p className="text-3xl font-semibold leading-tight" style={{ fontFamily: tpl.font }}>
-                  Rani &amp; Budi
-                </p>
-                <div className="h-px w-16" style={{ backgroundColor: tpl.primary, opacity: 0.5 }} />
-                <div className="flex gap-2">
-                  {[tpl.primary, tpl.bg === '#FFFFFF' ? '#F6F6F6' : '#FFFFFF', tpl.text].map((c, i) => (
-                    <span key={i} className="h-4 w-4 rounded-full border border-black/10" style={{ backgroundColor: c }} />
-                  ))}
-                </div>
-              </div>
-
-              <div className="p-5">
-                <h3 className="text-sm font-semibold text-neutral-900">{tpl.name}</h3>
-                <p className="mt-1 text-xs text-neutral-500">{tpl.desc}</p>
-                <Link
-                  to="/admin/login"
-                  className="mt-4 inline-flex items-center gap-1.5 text-xs font-medium hover:underline"
-                  style={{ color: tpl.primary }}
-                >
-                  Gunakan Template Ini <ChevronRight size={13} />
-                </Link>
-              </div>
-            </div>
-          ))}
-        </div>
-      </div>
-    </section>
-  )
-}
-
-// ─── Pricing Section (Silver, Gold, Platinum) ────────────────────────────────
-function PricingSection() {
-  const [expanded, setExpanded] = useState(false)
-  const waAdminUrl = `https://wa.me/6281234567890?text=${encodeURIComponent(
-    'Halo Admin SAISFI, saya ingin pesan undangan Terima Beres Dibuatin Admin.',
-  )}`
-
-  return (
-    <section id="harga" className="bg-neutral-50/70 py-20">
-      <div className="mx-auto max-w-6xl px-5">
-        <div className="text-center">
-          <span className="inline-flex items-center gap-1.5 rounded-full bg-amber-50 px-3.5 py-1 text-xs font-medium text-amber-800">
-            <Sparkles size={13} /> Harga Terjangkau
-          </span>
-          <h2
-            className="mt-3 text-3xl font-bold text-neutral-900 sm:text-4xl"
-            style={{ fontFamily: "'Playfair Display', serif" }}
-          >
-            Pilih Paket Sesuai Kebutuhan
-          </h2>
-          <p className="mx-auto mt-3 max-w-xl text-sm text-neutral-600">
-            Coba susun undangan gratis di Builder terlebih dahulu. Bayar sekali saja saat siap disebar ke tamu, aktif selamanya.
-          </p>
-        </div>
-
-        <div className="mt-12 grid gap-6 md:grid-cols-3">
-          {PAID_PLAN_LIST.map((plan) => {
-            const visibleFeatures = expanded ? plan.features : plan.features.slice(0, 8)
-            return (
-              <div
-                key={plan.code}
-                className={`relative flex flex-col overflow-hidden rounded-2xl border bg-white shadow-xs transition hover:shadow-md ${
-                  plan.popular ? 'border-amber-600 ring-2 ring-amber-600/15' : 'border-neutral-200'
-                }`}
-              >
-                {plan.popular && (
-                  <div className="bg-amber-600 py-1 text-center text-[11px] font-semibold uppercase tracking-wider text-white">
-                    Paling Laris
-                  </div>
-                )}
-
-                <div className="p-6 pb-4 text-center">
-                  <h3 className="text-xl font-bold text-neutral-900">{plan.name}</h3>
-                  <p className="mt-1 min-h-[32px] text-xs text-neutral-500">{plan.tagline}</p>
-                  <div className="mt-4 rounded-xl bg-neutral-900 py-3 text-white">
-                    <span className="text-2xl font-extrabold">{plan.priceLabel}</span>
-                    <span className="ml-1 text-xs text-neutral-300">/ selamanya</span>
-                  </div>
-                </div>
-
-                <div className="flex-1 px-6 pb-4">
-                  <ul className="space-y-2 text-xs">
-                    {visibleFeatures.map((f) => (
-                      <li key={f.label} className="flex items-start gap-2">
-                        {f.included ? (
-                          <Check size={14} className="mt-0.5 shrink-0 text-emerald-600" />
-                        ) : (
-                          <XCircle size={14} className="mt-0.5 shrink-0 text-rose-400" />
-                        )}
-                        <span className={f.included ? 'text-neutral-800' : 'text-neutral-400 line-through'}>
-                          {f.label}
-                        </span>
-                      </li>
-                    ))}
-                  </ul>
-
-                  {plan.features.length > 8 && (
-                    <button
-                      type="button"
-                      onClick={() => setExpanded((v) => !v)}
-                      className="mt-4 flex w-full items-center justify-center gap-1 border-t border-neutral-100 pt-3 text-xs font-medium text-neutral-600 hover:text-neutral-900"
-                    >
-                      {expanded ? (
-                        <>
-                          Tampilkan Lebih Sedikit <ChevronUp size={14} />
-                        </>
-                      ) : (
-                        <>
-                          Tampilkan Lebih Banyak <ChevronDown size={14} />
-                        </>
-                      )}
-                    </button>
-                  )}
-                </div>
-
-                <div className="border-t border-neutral-100 p-6 pt-4">
-                  <Link
-                    to="/admin/login"
-                    className={`block w-full rounded-xl py-2.5 text-center text-xs font-semibold transition ${
-                      plan.popular
-                        ? 'bg-amber-700 text-white hover:bg-amber-800'
-                        : 'bg-neutral-900 text-white hover:bg-neutral-800'
-                    }`}
-                  >
-                    Pilih Paket {plan.name}
-                  </Link>
-                </div>
-              </div>
-            )
-          })}
-        </div>
-
-        <div className="mt-10 flex flex-col items-center justify-center gap-3 sm:flex-row">
-          <Link
-            to="/admin/login"
-            className="inline-flex items-center gap-2 rounded-xl bg-neutral-900 px-6 py-3 text-xs font-semibold text-white hover:bg-neutral-800"
-          >
-            Buat Undangan Gratis <ChevronRight size={14} />
-          </Link>
-          <a
-            href={waAdminUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="inline-flex items-center gap-2 rounded-xl border border-emerald-600 bg-white px-6 py-3 text-xs font-semibold text-emerald-700 hover:bg-emerald-50"
-          >
-            <MessageCircle size={15} /> Terima Beres Dibuatin Admin
-          </a>
-        </div>
-      </div>
-    </section>
-  )
-}
-
-// ─── CTA Section ──────────────────────────────────────────────────────────────
-function CTASection() {
-  return (
-    <section className="relative overflow-hidden py-24">
-      <div className="absolute inset-0 bg-gradient-to-br from-neutral-900 to-neutral-800" />
-      <div
-        className="pointer-events-none absolute inset-0 opacity-20"
-        style={{
-          backgroundImage:
-            'radial-gradient(circle at 30% 50%, #B8975A 0%, transparent 60%), radial-gradient(circle at 70% 50%, #8A6D3B 0%, transparent 60%)',
-        }}
-      />
-
-      <div className="relative mx-auto max-w-2xl px-5 text-center">
-        <div className="mb-5 inline-flex items-center justify-center gap-2">
-          <div className="h-px w-10 bg-amber-500/50" />
-          <Heart size={16} className="fill-amber-400 text-amber-400" />
-          <div className="h-px w-10 bg-amber-500/50" />
-        </div>
-
-        <h2
-          className="text-3xl font-bold text-white sm:text-4xl"
-          style={{ fontFamily: "'Playfair Display', serif" }}
-        >
-          Siap Membuat Undangan Impian?
-        </h2>
-        <p className="mt-4 text-sm leading-relaxed text-neutral-400">
-          Bergabung dengan ratusan pasangan yang sudah mempercayakan undangan digital
-          pernikahan mereka kepada SAISFI.
-        </p>
-
-        <div className="mt-8 flex flex-col items-center gap-4 sm:flex-row sm:justify-center">
-          <Link
-            to="/admin/login"
-            className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-white px-7 py-3.5 text-sm font-semibold text-neutral-900 shadow transition hover:bg-neutral-100 sm:w-auto"
-          >
-            Daftar & Mulai Gratis <ArrowRight size={16} />
-          </Link>
-        </div>
-
-        <p className="mt-5 text-xs text-neutral-500">
-          Daftar gratis · Tidak perlu kartu kredit · Langsung pakai
-        </p>
-      </div>
-    </section>
-  )
-}
-
-// ─── Footer ───────────────────────────────────────────────────────────────────
-function Footer() {
-  return (
-    <footer className="border-t border-neutral-100 bg-white">
-      <div className="mx-auto max-w-6xl px-5 py-10">
-        <div className="flex flex-col items-center justify-between gap-6 md:flex-row">
-          <div className="flex items-center gap-2.5">
-            <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-amber-700">
-              <Heart size={13} className="fill-white text-white" />
-            </div>
-            <span
-              className="text-xl font-bold text-neutral-900"
-              style={{ fontFamily: "'Playfair Display', serif" }}
-            >
-              SAISFI
-            </span>
-          </div>
-
-          <p className="text-xs text-neutral-500 text-center">
-            Platform undangan pernikahan digital yang elegan dan mudah digunakan.
-          </p>
-
-          <div className="flex flex-wrap items-center justify-center gap-5 text-xs text-neutral-500">
-            <Link to="/contoh" className="hover:text-neutral-800">Contoh</Link>
-            <a href="#harga" className="hover:text-neutral-800">Harga</a>
-            <Link to="/syarat-ketentuan" className="hover:text-neutral-800">Syarat &amp; Ketentuan</Link>
-            <Link to="/kebijakan-privasi" className="hover:text-neutral-800">Kebijakan Privasi</Link>
-            <Link to="/admin/login" className="hover:text-neutral-800">Masuk</Link>
-          </div>
-        </div>
-
-        <div className="mt-6 flex flex-wrap items-center justify-center gap-2 text-[11px] text-neutral-500">
-          <span className="font-medium text-neutral-600">Support Pembayaran:</span>
-          {['QRIS', 'BCA', 'BRI', 'BNI', 'Mandiri', 'GoPay', 'OVO', 'DANA'].map((m) => (
-            <span key={m} className="rounded border border-neutral-200 bg-neutral-50 px-2 py-0.5 font-medium">
-              {m}
-            </span>
-          ))}
-        </div>
-
-        <div className="mt-6 border-t border-neutral-100 pt-6 text-center text-xs text-neutral-400">
-          © {new Date().getFullYear()} SAISFI · Undangan Pernikahan Digital
-        </div>
-      </div>
-    </footer>
-  )
-}
-
-// ─── Main Export ──────────────────────────────────────────────────────────────
 export default function LandingPage() {
   const { session, loading } = useSession()
   const navigate = useNavigate()
   const [redirecting, setRedirecting] = useState(false)
+
+  const [mobileMenu, setMobileMenu] = useState(false)
+  const [activeCoreIdx, setActiveCoreIdx] = useState(0)
+  const [sampleGuest, setSampleGuest] = useState('Bapak Budi Santoso')
+  const [serviceTab, setServiceTab] = useState<'self' | 'admin'>('self')
+  const [pricingExpanded, setPricingExpanded] = useState(false)
+  const [openFaq, setOpenFaq] = useState<number | null>(0)
 
   // Jika callback OAuth jatuh ke '/', langsung arahkan sesuai role (superadmin / admin)
   useEffect(() => {
@@ -828,19 +143,985 @@ export default function LandingPage() {
     )
   }
 
+  const sampleSlug = sampleGuest
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-|-$/g, '') || 'tamu-undangan'
+
+  const waOrderUrl = (planName?: string) =>
+    `https://wa.me/${ADMIN_WA}?text=${encodeURIComponent(
+      planName
+        ? `Halo Admin SAISFI, saya tertarik paket ${planName} (layanan ${serviceTab === 'admin' ? 'Terima Beres Dibuatin Admin' : 'Edit Sendiri'}).`
+        : 'Halo Admin SAISFI, saya ingin konsultasi layanan Terima Beres Dibuatin Admin.',
+    )}`
+
   return (
-    <div className="min-h-dvh bg-white text-neutral-900">
-      <Navbar />
-      <main>
-        <HeroSection />
-        <StatsSection />
-        <FeaturesSection />
-        <HowItWorksSection />
-        <TemplatesSection />
-        <PricingSection />
-        <CTASection />
-      </main>
-      <Footer />
+    <div className="min-h-dvh bg-white text-[#111315] antialiased">
+      {/* ═══════════════════════════════════════════════════════════════════════
+          1. HERO SECTION (Finexa Sky-Blue Full-Bleed Atmospheric Banner)
+      ═══════════════════════════════════════════════════════════════════════ */}
+      <div className="p-2 sm:p-4">
+        <section className="relative overflow-hidden rounded-[28px] bg-[#1D8CE0] shadow-lg sm:rounded-[36px]">
+          {/* Generated Sky & Wedding Garden Photo Background */}
+          <img
+            src="/images/hero-sky.jpg"
+            alt="Langit biru cerah dan taman bunga SAISFI"
+            className="pointer-events-none absolute inset-0 h-full w-full object-cover object-center"
+          />
+          {/* Subtle readability overlay */}
+          <div className="pointer-events-none absolute inset-0 bg-gradient-to-b from-sky-900/25 via-sky-700/15 to-sky-950/35" />
+
+          {/* Floating Glass Navbar inside Hero */}
+          <header className="relative z-20 mx-auto max-w-6xl px-4 pt-4 sm:px-6 sm:pt-5">
+            <div className="flex items-center justify-between rounded-2xl border border-white/50 bg-white/85 px-4 py-2.5 shadow-sm backdrop-blur-md">
+              {/* Brand */}
+              <Link to="/" className="flex items-center gap-2">
+                <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#D9F95F] text-[#111315] shadow-xs">
+                  <Heart size={16} className="fill-current" />
+                </span>
+                <span className="text-base font-extrabold tracking-tight text-[#111315]">SAISFI</span>
+              </Link>
+
+              {/* Desktop Links */}
+              <nav className="hidden items-center gap-7 text-xs font-medium text-neutral-600 md:flex">
+                <a href="#tentang" className="transition hover:text-[#111315]">Tentang</a>
+                <a href="#fitur" className="transition hover:text-[#111315]">Fitur</a>
+                <a href="#cara-kerja" className="transition hover:text-[#111315]">Cara Kerja</a>
+                <Link to="/contoh" className="transition hover:text-[#111315]">Contoh</Link>
+                <a href="#harga" className="transition hover:text-[#111315]">Harga</a>
+                <a href="#faq" className="transition hover:text-[#111315]">FAQ</a>
+              </nav>
+
+              {/* Desktop Actions */}
+              <div className="hidden items-center gap-2.5 md:flex">
+                <Link
+                  to={session ? '/admin' : '/admin/login'}
+                  className="rounded-xl px-3.5 py-2 text-xs font-semibold text-neutral-700 transition hover:bg-black/5"
+                >
+                  {session ? 'Dashboard' : 'Masuk'}
+                </Link>
+                <Link
+                  to={session ? '/admin' : '/admin/login'}
+                  className="rounded-xl bg-[#111315] px-4 py-2 text-xs font-semibold text-white transition hover:bg-neutral-800"
+                >
+                  Mulai Gratis
+                </Link>
+              </div>
+
+              {/* Mobile Menu Button */}
+              <button
+                type="button"
+                onClick={() => setMobileMenu((v) => !v)}
+                className="rounded-lg p-1.5 text-neutral-800 md:hidden"
+                aria-label="Menu"
+              >
+                {mobileMenu ? <X size={20} /> : <Menu size={20} />}
+              </button>
+            </div>
+
+            {mobileMenu && (
+              <div className="mt-2 rounded-2xl border border-white/60 bg-white/95 p-4 shadow-lg backdrop-blur-md md:hidden">
+                <div className="flex flex-col gap-2 text-xs font-medium text-neutral-700">
+                  <a href="#tentang" onClick={() => setMobileMenu(false)} className="py-1.5">Tentang</a>
+                  <a href="#fitur" onClick={() => setMobileMenu(false)} className="py-1.5">Fitur</a>
+                  <a href="#cara-kerja" onClick={() => setMobileMenu(false)} className="py-1.5">Cara Kerja</a>
+                  <Link to="/contoh" onClick={() => setMobileMenu(false)} className="py-1.5">Contoh Desain</Link>
+                  <a href="#harga" onClick={() => setMobileMenu(false)} className="py-1.5">Harga</a>
+                  <a href="#faq" onClick={() => setMobileMenu(false)} className="py-1.5">FAQ</a>
+                </div>
+                <div className="mt-3 grid grid-cols-2 gap-2 border-t border-neutral-100 pt-3">
+                  <Link
+                    to={session ? '/admin' : '/admin/login'}
+                    className="rounded-xl border border-neutral-300 py-2 text-center text-xs font-semibold"
+                  >
+                    Masuk
+                  </Link>
+                  <Link
+                    to={session ? '/admin' : '/admin/login'}
+                    className="rounded-xl bg-[#111315] py-2 text-center text-xs font-semibold text-white"
+                  >
+                    Mulai Gratis
+                  </Link>
+                </div>
+              </div>
+            )}
+          </header>
+
+          {/* Hero Copy & Mockups */}
+          <div className="relative z-10 mx-auto max-w-5xl px-4 pt-12 pb-0 text-center sm:px-6 sm:pt-16">
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-white/60 bg-white/90 px-3.5 py-1 text-[11px] font-semibold text-[#111315] shadow-xs">
+              <Sparkles size={12} className="text-sky-600" /> Platform Undangan Pernikahan Digital Modern
+            </span>
+
+            <h1 className="mx-auto mt-5 max-w-3xl text-3xl font-semibold leading-[1.12] tracking-tight text-white drop-shadow-xs sm:text-5xl lg:text-[56px]">
+              Buat Undangan{' '}
+              <span className="italic font-normal" style={EDITORIAL_SERIF}>
+                Digital Elegan,
+              </span>
+              <br />
+              Siap Sebar Tanpa Ribet
+            </h1>
+
+            <p className="mx-auto mt-4 max-w-xl text-xs leading-relaxed text-white/90 sm:text-sm">
+              Susun desain undangan dengan Page Builder, impor daftar tamu dari Excel, bagikan tugas kirim WA ke panitia, hingga QR Code Check-in dalam satu dashboard.
+            </p>
+
+            {/* Hero CTA Pills (Acid-Lime + White) */}
+            <div className="mt-7 flex flex-wrap items-center justify-center gap-3">
+              <Link
+                to={session ? '/admin' : '/admin/login'}
+                className="inline-flex items-center gap-1.5 rounded-xl bg-[#D9F95F] px-5 py-3 text-xs font-bold text-[#111315] shadow-md transition hover:brightness-95 sm:text-sm"
+              >
+                Buat Undangan Gratis <ArrowUpRight size={15} />
+              </Link>
+              <Link
+                to="/contoh"
+                className="inline-flex items-center gap-1.5 rounded-xl bg-white/95 px-5 py-3 text-xs font-semibold text-[#111315] shadow-sm transition hover:bg-white sm:text-sm"
+              >
+                Lihat Contoh <ArrowUpRight size={15} />
+              </Link>
+            </div>
+
+            {/* Bottom Hero Phone Mockup + 2 Floating Glass Cards */}
+            <div className="relative mx-auto mt-10 grid max-w-4xl items-end gap-4 pb-0 md:grid-cols-[1fr_270px_1fr]">
+              {/* Left Floating Card: Progress Tamu */}
+              <div className="mb-8 hidden rounded-2xl border border-white/60 bg-white/92 p-4 text-left shadow-xl backdrop-blur-md md:block">
+                <p className="text-[11px] font-bold text-neutral-800">Ringkasan Sebaran Tamu</p>
+                <div className="mt-3 space-y-2.5">
+                  <div className="rounded-xl bg-[#F6F8FB] p-2.5">
+                    <div className="flex items-center justify-between text-[11px]">
+                      <span className="font-semibold text-neutral-800">Konfirmasi Hadir</span>
+                      <span className="font-bold text-emerald-600">85%</span>
+                    </div>
+                    <div className="mt-1.5 h-1.5 w-full overflow-hidden rounded-full bg-neutral-200">
+                      <div className="h-full w-[85%] rounded-full bg-[#D9F95F]" />
+                    </div>
+                    <p className="mt-1 text-[10px] text-neutral-500">214 dari 250 tamu merespons</p>
+                  </div>
+                  <div className="rounded-xl bg-[#F6F8FB] p-2.5">
+                    <div className="flex items-center justify-between text-[11px]">
+                      <span className="font-semibold text-neutral-800">WA Terkirim</span>
+                      <span className="font-bold text-sky-600">94%</span>
+                    </div>
+                    <div className="mt-1.5 h-1.5 w-full overflow-hidden rounded-full bg-neutral-200">
+                      <div className="h-full w-[94%] rounded-full bg-sky-500" />
+                    </div>
+                    <p className="mt-1 text-[10px] text-neutral-500">Dibantu 3 panitia via /share</p>
+                  </div>
+                </div>
+              </div>
+
+              {/* Center iPhone Frame */}
+              <div className="mx-auto w-[260px] rounded-t-[36px] border-[6px] border-b-0 border-[#111315] bg-[#111315] p-1.5 shadow-2xl">
+                <div className="overflow-hidden rounded-t-[28px] bg-white">
+                  {/* Dynamic Island */}
+                  <div className="bg-gradient-to-b from-[#1E7AD2] to-[#3DA2EC] px-4 pt-3 pb-5 text-white">
+                    <div className="mx-auto mb-3 h-4 w-20 rounded-full bg-black/80" />
+                    <p className="text-[10px] tracking-[0.2em] uppercase text-white/80">The Wedding of</p>
+                    <p className="mt-1 text-2xl font-semibold italic" style={EDITORIAL_SERIF}>
+                      Rizka &amp; Aal
+                    </p>
+                    <p className="mt-0.5 text-[10px] text-white/85">Minggu, 24 Mei 2026 · Jakarta</p>
+                    <div className="mt-3 grid grid-cols-2 gap-2">
+                      <span className="rounded-full bg-white py-1.5 text-[10px] font-bold text-[#111315]">
+                        Buka Undangan
+                      </span>
+                      <span className="rounded-full bg-white/20 py-1.5 text-[10px] font-semibold text-white">
+                        QR E-Pass
+                      </span>
+                    </div>
+                  </div>
+                  <div className="p-3.5 text-left">
+                    <div className="flex items-center justify-between text-[10px] text-neutral-500">
+                      <span className="font-semibold text-neutral-800">Tamu Baru Membuka</span>
+                      <span>Lihat semua</span>
+                    </div>
+                    <div className="mt-2.5 flex items-center justify-between">
+                      {['Budi', 'Siti', 'Ahmad', 'Rina', 'Dani'].map((n, idx) => (
+                        <div key={n} className="flex flex-col items-center gap-1">
+                          <span
+                            className="flex h-8 w-8 items-center justify-center rounded-full text-[10px] font-bold text-white"
+                            style={{
+                              backgroundColor: ['#0284C7', '#111315', '#059669', '#D97706', '#7C3AED'][idx],
+                            }}
+                          >
+                            {n[0]}
+                          </span>
+                          <span className="text-[9px] text-neutral-500">{n}</span>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              {/* Right Floating Card: Aktivitas Tamu */}
+              <div className="mb-8 hidden rounded-2xl border border-white/60 bg-white/92 p-4 text-left shadow-xl backdrop-blur-md md:block">
+                <p className="text-[11px] font-bold text-neutral-800">Aktivitas Tamu Live</p>
+                <div className="mt-3 space-y-2.5 text-[11px]">
+                  {[
+                    { name: 'Budi Santoso', status: 'Konfirmasi Hadir (2 org)', badge: 'Hadir', color: 'text-emerald-600' },
+                    { name: 'Siti Rahmawati', status: 'Mengirim Stiker Barakallah', badge: 'Ucapan', color: 'text-sky-600' },
+                    { name: 'Ahmad Fauzi', status: 'Check-in via QR Code', badge: 'QR OK', color: 'text-violet-600' },
+                  ].map((item) => (
+                    <div key={item.name} className="flex items-center justify-between gap-2 rounded-xl bg-[#F6F8FB] px-2.5 py-2">
+                      <div className="min-w-0">
+                        <p className="truncate font-semibold text-neutral-800">{item.name}</p>
+                        <p className="truncate text-[10px] text-neutral-500">{item.status}</p>
+                      </div>
+                      <span className={`shrink-0 text-[10px] font-bold ${item.color}`}>{item.badge}</span>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      {/* ═══════════════════════════════════════════════════════════════════════
+          2. ABOUT SAISFI + 3 BENTO CARDS (Matches Finexa About Section)
+      ═══════════════════════════════════════════════════════════════════════ */}
+      <section id="tentang" className="mx-auto max-w-6xl px-5 py-20">
+        <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-neutral-400">
+          <span>/ Tentang SAISFI /</span>
+          <span>© {new Date().getFullYear()} SAISFI · Undangan Digital Indonesia</span>
+        </div>
+
+        <h2 className="mt-6 max-w-4xl text-2xl font-semibold leading-snug tracking-tight text-[#111315] sm:text-4xl">
+          <span className="inline-flex items-center gap-2">
+            SAISFI
+            <span className="inline-flex h-7 w-7 items-center justify-center rounded-lg bg-[#D9F95F] align-middle text-[#111315]">
+              <Heart size={14} className="fill-current" />
+            </span>
+          </span>{' '}
+          adalah platform undangan pernikahan digital yang mempermudah persiapan hari bahagiamu.{' '}
+          <span className="font-normal text-neutral-400">
+            Dari desain elegan, impor daftar tamu, hingga QR check-in di lokasi — semua rapi dan tanpa ribet.
+          </span>
+        </h2>
+
+        {/* 3 Editorial Bento Cards */}
+        <div className="mt-10 grid gap-5 md:grid-cols-3">
+          {/* Card 1: Generated Photo Card */}
+          <div className="relative min-h-[290px] overflow-hidden rounded-[26px] bg-sky-100">
+            <img
+              src="/images/couple-phone.jpg"
+              alt="Pasangan melihat undangan digital SAISFI di smartphone"
+              className="h-full w-full object-cover"
+            />
+            <div className="absolute right-3 bottom-3 left-3 rounded-2xl bg-white/95 p-4 shadow-md backdrop-blur-xs">
+              <p className="text-2xl font-extrabold text-[#111315]">4+ Tema</p>
+              <p className="mt-1 text-xs text-neutral-500">
+                Desain eksklusif lengkap dengan ilustrasi floral, kaligrafi Arab, &amp; kustomisasi penuh.
+              </p>
+            </div>
+          </div>
+
+          {/* Card 2: Satisfaction 100% + Avatars + Editorial Quote */}
+          <div className="flex flex-col justify-between rounded-[26px] border border-neutral-100 bg-[#F7F9FC] p-6">
+            <div>
+              <p className="text-xs font-medium text-neutral-500">Kepuasan Pasangan</p>
+              <p className="mt-1 text-4xl font-extrabold tracking-tight text-[#111315]">100%</p>
+              <div className="mt-4 flex -space-x-2">
+                {['/images/testi-1.jpg', '/images/testi-2.jpg', '/images/couple-phone.jpg'].map((src, i) => (
+                  <img
+                    key={i}
+                    src={src}
+                    alt="Pasangan SAISFI"
+                    className="h-9 w-9 rounded-full border-2 border-white object-cover"
+                  />
+                ))}
+                <span className="flex h-9 w-9 items-center justify-center rounded-full border-2 border-white bg-[#D9F95F] text-[10px] font-bold text-[#111315]">
+                  500+
+                </span>
+              </div>
+            </div>
+
+            <p className="mt-6 text-base leading-relaxed text-neutral-700">
+              &ldquo;Semua urusan undangan di{' '}
+              <span className="italic font-semibold text-[#111315]" style={EDITORIAL_SERIF}>
+                satu tempat
+              </span>{' '}
+              membuat sebar link ke ratusan tamu jauh lebih{' '}
+              <span className="italic font-semibold text-[#111315]" style={EDITORIAL_SERIF}>
+                simpel dan bebas stres.
+              </span>
+              &rdquo;
+            </p>
+          </div>
+
+          {/* Card 3: Stats + Dark Footer Pill */}
+          <div className="flex flex-col justify-between overflow-hidden rounded-[26px] border border-neutral-100 bg-[#F7F9FC] p-6">
+            <div>
+              <div className="flex items-center justify-between">
+                <span className="text-sm font-extrabold tracking-tight">SAISFI</span>
+                <Link
+                  to="/contoh"
+                  className="flex h-8 w-8 items-center justify-center rounded-full bg-white text-[#111315] shadow-xs hover:bg-[#D9F95F]"
+                >
+                  <ArrowUpRight size={14} />
+                </Link>
+              </div>
+
+              <div className="mt-8">
+                <p className="text-xs text-neutral-500">Undangan &amp; Tamu Tersebar</p>
+                <div className="mt-1 flex items-center gap-2">
+                  <p className="text-3xl font-extrabold tracking-tight text-[#111315]">10.000+</p>
+                  <span className="rounded-full bg-[#111315] px-2 py-0.5 text-[10px] font-bold text-[#D9F95F]">
+                    Aktif
+                  </span>
+                </div>
+              </div>
+            </div>
+
+            <div className="mt-8 flex items-center justify-between rounded-2xl bg-[#111315] p-3 text-white">
+              <div>
+                <p className="text-[10px] text-neutral-400">Mulai dari</p>
+                <p className="text-base font-bold">Rp 50.000</p>
+              </div>
+              <Link
+                to="/admin/login"
+                className="inline-flex items-center gap-1 rounded-xl bg-[#D9F95F] px-3.5 py-2 text-xs font-bold text-[#111315] hover:brightness-95"
+              >
+                Coba Gratis <ArrowUpRight size={13} />
+              </Link>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* ═══════════════════════════════════════════════════════════════════════
+          3. CORE FEATURES (Left Interactive List + Right Sky-Blue Framed Preview)
+      ═══════════════════════════════════════════════════════════════════════ */}
+      <section id="fitur" className="mx-auto max-w-6xl px-5 py-20">
+        <div className="grid items-center gap-12 lg:grid-cols-2">
+          <div>
+            <p className="text-xs text-neutral-400">/ Fitur Utama /</p>
+            <h2 className="mt-3 text-3xl font-semibold leading-tight tracking-tight sm:text-4xl">
+              Dirancang untuk Pasangan{' '}
+              <span className="italic font-normal" style={EDITORIAL_SERIF}>
+                dan
+              </span>{' '}
+              Panitia Acara
+            </h2>
+
+            <div className="mt-8 divide-y divide-neutral-100">
+              {CORE_FEATURES.map((feat, idx) => {
+                const active = activeCoreIdx === idx
+                const Icon = feat.icon
+                return (
+                  <button
+                    key={feat.title}
+                    type="button"
+                    onClick={() => setActiveCoreIdx(idx)}
+                    className="flex w-full items-start gap-3.5 py-4 text-left transition"
+                  >
+                    <span
+                      className={`mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-xl transition ${
+                        active ? 'bg-[#D9F95F] text-[#111315]' : 'bg-[#F5F7FA] text-neutral-500'
+                      }`}
+                    >
+                      <Icon size={17} />
+                    </span>
+                    <div>
+                      <p className={`text-sm font-bold ${active ? 'text-[#111315]' : 'text-neutral-600'}`}>
+                        {feat.title}
+                      </p>
+                      <p className="mt-1 text-xs leading-relaxed text-neutral-500">{feat.desc}</p>
+                    </div>
+                  </button>
+                )
+              })}
+            </div>
+
+            <Link
+              to="/admin/login"
+              className="mt-6 inline-flex items-center gap-1.5 rounded-xl bg-[#111315] px-5 py-2.5 text-xs font-semibold text-white hover:bg-neutral-800"
+            >
+              Coba Builder Sekarang <ArrowUpRight size={14} />
+            </Link>
+          </div>
+
+          {/* Right Sky-Blue Framed Showcase + Acid-Lime Floating Insight Card */}
+          <div className="relative pb-8 pl-4 sm:pl-10">
+            <div className="rounded-[28px] border-[6px] border-[#9AD2FC] bg-white p-5 shadow-xl shadow-sky-200/40">
+              <div className="mb-4 flex items-center justify-between">
+                <span className="text-xs font-bold text-neutral-800">Status Tamu &amp; Check-in</span>
+                <span className="rounded-full bg-emerald-50 px-2.5 py-0.5 text-[10px] font-semibold text-emerald-700">
+                  Real-time Sync
+                </span>
+              </div>
+
+              <div className="space-y-2.5">
+                {[
+                  { code: 'TAMU-01', name: 'Bapak Budi Santoso', group: 'VIP Keluarga', status: 'Check-in QR', tone: 'bg-emerald-50 text-emerald-700' },
+                  { code: 'TAMU-02', name: 'Ibu Siti Rahmawati', group: 'Rekan Kerja', status: 'Hadir (2 org)', tone: 'bg-sky-50 text-sky-700' },
+                  { code: 'TAMU-03', name: 'Mas Ahmad Fauzi', group: 'Sahabat', status: 'WA Terkirim', tone: 'bg-amber-50 text-amber-700' },
+                ].map((row) => (
+                  <div
+                    key={row.code}
+                    className="flex items-center justify-between gap-3 rounded-2xl border border-neutral-100 bg-[#F9FBFE] px-3.5 py-3 text-xs"
+                  >
+                    <div>
+                      <p className="font-mono text-[10px] text-neutral-400">{row.code}</p>
+                      <p className="font-bold text-neutral-900">{row.name}</p>
+                      <p className="text-[10px] text-neutral-500">{row.group}</p>
+                    </div>
+                    <span className={`rounded-full px-2.5 py-1 text-[10px] font-semibold ${row.tone}`}>
+                      {row.status}
+                    </span>
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            {/* Overlapping Acid-Lime Mini Metric Card */}
+            <div className="absolute bottom-0 left-0 w-44 rounded-2xl border-[4px] border-[#D9F95F] bg-white p-3.5 shadow-lg">
+              <p className="text-[10px] font-medium text-neutral-500">Tingkat Buka Undangan</p>
+              <p className="mt-0.5 text-2xl font-extrabold text-[#111315]">94%</p>
+              <svg viewBox="0 0 120 32" className="mt-1.5 h-7 w-full fill-none stroke-[#111315]" strokeWidth="2.5">
+                <path d="M2 26 C22 24, 30 12, 48 16 C66 20, 82 6, 118 4" strokeLinecap="round" />
+              </svg>
+              <p className="text-[10px] font-semibold text-emerald-600">Terpantau otomatis</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* ═══════════════════════════════════════════════════════════════════════
+          4. INTERACTIVE WA & EVENT SHOWCASE (Matches Finexa "Achieve Goals")
+      ═══════════════════════════════════════════════════════════════════════ */}
+      <section className="relative overflow-hidden bg-gradient-to-b from-[#F4F9FF] via-white to-white py-20">
+        <div className="mx-auto max-w-5xl px-5">
+          <div className="text-center">
+            <p className="text-xs text-neutral-400">/ Personalisasi &amp; Sebar /</p>
+            <h2 className="mt-2 text-3xl font-semibold tracking-tight sm:text-4xl">
+              Wujudkan Momen{' '}
+              <span className="italic font-normal" style={EDITORIAL_SERIF}>
+                Pernikahan
+              </span>{' '}
+              Penuh Kesan
+            </h2>
+            <p className="mx-auto mt-3 max-w-xl text-xs leading-relaxed text-neutral-500 sm:text-sm">
+              Setiap tamu mendapat nama &amp; link khusus secara otomatis. Coba ketik nama tamu di bawah untuk melihat hasilnya!
+            </p>
+          </div>
+
+          <div className="mt-10 grid gap-6 md:grid-cols-2">
+            {/* Left Interactive Personal Link Generator Card */}
+            <div className="rounded-[26px] border border-sky-100 bg-white p-6 shadow-lg shadow-sky-100/50">
+              <div className="flex items-center justify-between">
+                <span className="text-xs font-bold text-neutral-800">Simulasi Link Tamu Personal</span>
+                <span className="rounded-full bg-[#D9F95F] px-2.5 py-0.5 text-[10px] font-bold text-[#111315]">
+                  Live Demo
+                </span>
+              </div>
+
+              <div className="mt-4 space-y-3">
+                <label className="block">
+                  <span className="text-[11px] font-medium text-neutral-500">Ketik Nama Tamu</span>
+                  <input
+                    type="text"
+                    value={sampleGuest}
+                    onChange={(e) => setSampleGuest(e.target.value)}
+                    className="mt-1 w-full rounded-xl border border-neutral-200 bg-[#F8FAFC] px-3.5 py-2.5 text-xs font-semibold text-[#111315] focus:border-sky-400 focus:outline-none"
+                  />
+                </label>
+
+                <div className="rounded-xl border border-dashed border-sky-200 bg-[#F4F9FF] p-3.5 text-xs">
+                  <p className="text-[11px] text-neutral-500">Preview Pesan WhatsApp:</p>
+                  <p className="mt-1.5 leading-relaxed text-neutral-800">
+                    Kepada Yth. <strong>{sampleGuest || 'Tamu Undangan'}</strong>, kami mengundang Anda menghadiri acara pernikahan kami:
+                  </p>
+                  <p className="mt-1 font-mono text-[11px] font-semibold text-sky-700 break-all">
+                    https://saisfi.my.id/rizka-aal/{sampleSlug}
+                  </p>
+                </div>
+
+                <Link
+                  to="/admin/login"
+                  className="flex w-full items-center justify-center gap-1.5 rounded-xl bg-[#111315] py-2.5 text-xs font-semibold text-white hover:bg-neutral-800"
+                >
+                  <Send size={13} /> Buat Daftar Tamu Kamu
+                </Link>
+              </div>
+            </div>
+
+            {/* Right Schedule & Unlimited Guest Card */}
+            <div className="flex flex-col justify-between gap-4">
+              <div className="flex items-center justify-between rounded-[24px] border border-sky-100 bg-white p-5 shadow-md shadow-sky-100/40">
+                <div>
+                  <p className="text-xs text-neutral-500">Kuota Penerima Undangan</p>
+                  <p className="mt-1 text-3xl font-extrabold text-[#111315]">Unlimited</p>
+                </div>
+                <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-[#D9F95F] text-[#111315]">
+                  <Users size={22} />
+                </span>
+              </div>
+
+              <div className="rounded-[24px] border border-sky-100 bg-white p-5 shadow-md shadow-sky-100/40">
+                <div className="flex items-center justify-between">
+                  <span className="flex items-center gap-1.5 text-xs font-bold text-neutral-800">
+                    <CalendarDays size={14} className="text-sky-600" /> Rangkaian Acara &amp; Pengingat
+                  </span>
+                  <span className="text-[10px] font-semibold text-emerald-600">Save to Calendar</span>
+                </div>
+                <div className="mt-4 space-y-2.5 text-xs">
+                  <div className="flex items-center justify-between rounded-xl bg-[#F7F9FC] px-3.5 py-2.5">
+                    <div>
+                      <p className="font-bold text-neutral-900">Akad Nikah</p>
+                      <p className="text-[10px] text-neutral-500">Masjid Agung · 08.00 – 10.00 WIB</p>
+                    </div>
+                    <span className="rounded-lg bg-[#D9F95F] px-2 py-0.5 text-[10px] font-bold">WIB</span>
+                  </div>
+                  <div className="flex items-center justify-between rounded-xl bg-[#F7F9FC] px-3.5 py-2.5">
+                    <div>
+                      <p className="font-bold text-neutral-900">Resepsi &amp; Live Streaming</p>
+                      <p className="text-[10px] text-neutral-500">Grand Ballroom · 11.00 – 14.00 WIB</p>
+                    </div>
+                    <span className="rounded-lg bg-sky-100 px-2 py-0.5 text-[10px] font-bold text-sky-700">Live</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* ═══════════════════════════════════════════════════════════════════════
+          5. 3 SIMPLE STEPS (Matches Finexa "Simple Steps to Smarter Finance")
+      ═══════════════════════════════════════════════════════════════════════ */}
+      <section id="cara-kerja" className="mx-auto max-w-6xl px-5 py-20">
+        <div className="flex flex-wrap items-end justify-between gap-4">
+          <div>
+            <p className="text-xs text-neutral-400">/ Cara Kerja /</p>
+            <h2 className="mt-2 text-3xl font-semibold tracking-tight sm:text-4xl">
+              Langkah Mudah Menuju{' '}
+              <span className="italic font-normal" style={EDITORIAL_SERIF}>
+                Undangan Impian
+              </span>
+            </h2>
+          </div>
+          <p className="max-w-sm text-xs text-neutral-500">
+            Tanpa keahlian coding atau desain. Semua proses bisa selesai dalam 5 menit dari HP maupun laptop.
+          </p>
+        </div>
+
+        <div className="mt-10 grid gap-6 md:grid-cols-3">
+          {[
+            {
+              step: '01',
+              title: 'Pilih Tema & Isi Data',
+              desc: 'Daftar gratis dengan Google, pilih tema favorit, lalu isi data mempelai, jadwal acara, & galeri di Builder.',
+              preview: (
+                <div className="space-y-2">
+                  <div className="flex items-center justify-between rounded-lg bg-[#F5F8FC] px-3 py-2 text-[11px]">
+                    <span className="font-semibold">Dusty Blue Floral</span>
+                    <span className="h-2.5 w-2.5 rounded-full bg-[#4A7094]" />
+                  </div>
+                  <div className="grid grid-cols-2 gap-1.5 text-[10px]">
+                    <span className="rounded-lg bg-[#D9F95F] py-1.5 text-center font-bold">Auto Scroll</span>
+                    <span className="rounded-lg bg-[#111315] py-1.5 text-center font-semibold text-white">Musik Preset</span>
+                  </div>
+                </div>
+              ),
+            },
+            {
+              step: '02',
+              title: 'Impor Tamu & Sebar WA',
+              desc: 'Unggah daftar tamu dari Excel atau tambah manual, lalu kirim satu per satu atau bagikan ke panitia.',
+              preview: (
+                <div className="space-y-2">
+                  <div className="flex items-center justify-between text-[11px]">
+                    <span className="font-semibold">250 Tamu Diimpor</span>
+                    <span className="text-emerald-600 font-bold">Excel ✓</span>
+                  </div>
+                  <div className="h-2 w-full overflow-hidden rounded-full bg-neutral-100">
+                    <div className="h-full w-4/5 rounded-full bg-sky-500" />
+                  </div>
+                  <p className="text-[10px] text-neutral-500">1 klik kirim link personal via WhatsApp</p>
+                </div>
+              ),
+            },
+            {
+              step: '03',
+              title: 'Pantau RSVP & Check-in QR',
+              desc: 'Terima konfirmasi kehadiran & stiker doa, balas ucapan tamu, dan scan QR E-Pass saat hari-H.',
+              preview: (
+                <div className="flex items-center justify-between rounded-xl bg-[#D9F95F]/45 px-3 py-2.5">
+                  <div>
+                    <p className="text-[11px] font-bold text-[#111315]">QR E-Pass Aktif</p>
+                    <p className="text-[10px] text-neutral-700">Scan cepat di meja resepsi</p>
+                  </div>
+                  <QrCode size={24} className="text-[#111315]" />
+                </div>
+              ),
+            },
+          ].map((item) => (
+            <div key={item.step} className="flex flex-col">
+              <div className="rounded-[24px] border-[4px] border-[#9AD2FC] bg-white p-5 shadow-md shadow-sky-100/40">
+                <span className="mb-3 inline-block rounded-full bg-[#F4F6FA] px-2.5 py-0.5 font-mono text-[10px] font-bold text-neutral-500">
+                  STEP {item.step}
+                </span>
+                {item.preview}
+              </div>
+              <h3 className="mt-4 text-base font-bold text-[#111315]">{item.title}</h3>
+              <p className="mt-1 text-xs leading-relaxed text-neutral-500">{item.desc}</p>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      {/* ═══════════════════════════════════════════════════════════════════════
+          6. PILIHAN TEMPLATE
+      ═══════════════════════════════════════════════════════════════════════ */}
+      <section id="template" className="bg-[#F7FAFE] py-20">
+        <div className="mx-auto max-w-6xl px-5">
+          <div className="flex flex-wrap items-end justify-between gap-4">
+            <div>
+              <p className="text-xs text-neutral-400">/ Koleksi Tema /</p>
+              <h2 className="mt-2 text-3xl font-semibold tracking-tight sm:text-4xl">
+                Desain Elegan Siap{' '}
+                <span className="italic font-normal" style={EDITORIAL_SERIF}>
+                  Dikustomisasi
+                </span>
+              </h2>
+            </div>
+            <Link
+              to="/contoh"
+              className="inline-flex items-center gap-1.5 rounded-xl border border-neutral-300 bg-white px-4 py-2 text-xs font-semibold text-[#111315] hover:bg-neutral-50"
+            >
+              Buka Semua Demo Live <ArrowUpRight size={14} />
+            </Link>
+          </div>
+
+          <div className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+            {TEMPLATES_PREVIEW.map((tpl) => (
+              <div
+                key={tpl.id}
+                className="flex flex-col justify-between overflow-hidden rounded-[24px] border border-neutral-200/80 bg-white p-4 shadow-xs transition hover:-translate-y-1 hover:shadow-md"
+              >
+                <div>
+                  <div
+                    className="flex h-36 flex-col items-center justify-center rounded-2xl p-4 text-center"
+                    style={{ backgroundColor: tpl.bg, color: tpl.primary }}
+                  >
+                    <span className="rounded-full bg-white/80 px-2.5 py-0.5 text-[10px] font-semibold">
+                      {tpl.tag}
+                    </span>
+                    <p className="mt-2 text-2xl italic font-semibold" style={EDITORIAL_SERIF}>
+                      Rizka &amp; Aal
+                    </p>
+                    <p className="mt-0.5 text-[10px] opacity-75">24 Mei 2026</p>
+                  </div>
+                  <h3 className="mt-4 text-sm font-bold text-[#111315]">{tpl.name}</h3>
+                  <p className="mt-1 text-xs leading-relaxed text-neutral-500">{tpl.desc}</p>
+                </div>
+                <Link
+                  to="/contoh"
+                  className="mt-4 inline-flex items-center gap-1 text-xs font-semibold text-[#111315] hover:text-sky-600"
+                >
+                  Lihat Preview <ArrowUpRight size={13} />
+                </Link>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* ═══════════════════════════════════════════════════════════════════════
+          7. TESTIMONIALS WITH GENERATED COUPLE PORTRAITS (Finexa Style)
+      ═══════════════════════════════════════════════════════════════════════ */}
+      <section className="mx-auto max-w-6xl px-5 py-20">
+        <div className="flex flex-wrap items-end justify-between gap-4">
+          <div>
+            <p className="text-xs text-neutral-400">/ Testimoni /</p>
+            <h2 className="mt-2 text-3xl font-semibold tracking-tight sm:text-4xl">
+              Cerita Nyata{' '}
+              <span className="italic font-normal" style={EDITORIAL_SERIF}>
+                dari Pasangan Kami
+              </span>
+            </h2>
+          </div>
+          <p className="max-w-sm text-xs text-neutral-500">
+            Pengalaman langsung pasangan yang menggunakan SAISFI untuk hari bahagia mereka.
+          </p>
+        </div>
+
+        <div className="mt-10 grid gap-6 md:grid-cols-2">
+          {[
+            {
+              quote:
+                'Fitur bagikan daftar tamu ke panitia sangat membantu! Orang tua dan adik saya bisa ikut kirim undangan WA personal tanpa ribet minta login admin.',
+              name: 'Rizka & Aal',
+              role: 'Paket Platinum · Jakarta',
+              photo: '/images/testi-1.jpg',
+            },
+            {
+              quote:
+                'Desainnya super bersih, auto scroll dan musiknya lembut banget. Tamu-tamu juga senang kirim stiker doa dan bisa langsung check-in pakai QR Code.',
+              name: 'Nadia & Fajar',
+              role: 'Paket Gold · Bandung',
+              photo: '/images/testi-2.jpg',
+            },
+          ].map((t) => (
+            <div
+              key={t.name}
+              className="grid overflow-hidden rounded-[26px] border border-neutral-100 bg-[#F7F9FC] sm:grid-cols-[1.2fr_0.9fr]"
+            >
+              <div className="flex flex-col justify-between p-6">
+                <div>
+                  <span className="text-3xl font-serif leading-none text-neutral-300">&ldquo;</span>
+                  <p className="mt-2 text-sm leading-relaxed text-neutral-800">{t.quote}</p>
+                </div>
+                <div className="mt-6">
+                  <p className="text-sm font-bold text-[#111315]">{t.name}</p>
+                  <p className="text-xs text-neutral-500">{t.role}</p>
+                </div>
+              </div>
+              <div className="min-h-[220px]">
+                <img src={t.photo} alt={t.name} className="h-full w-full object-cover" />
+              </div>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      {/* ═══════════════════════════════════════════════════════════════════════
+          8. PRICING SECTION (Silver 50k, Gold 100k, Platinum 150k — Finexa Style)
+      ═══════════════════════════════════════════════════════════════════════ */}
+      <section id="harga" className="bg-[#F5F8FC] py-20">
+        <div className="mx-auto max-w-6xl px-5">
+          <div className="text-center">
+            <p className="text-xs text-neutral-400">/ Paket Harga /</p>
+            <h2 className="mt-2 text-3xl font-semibold tracking-tight sm:text-4xl">
+              Harga Simpel dan{' '}
+              <span className="italic font-normal" style={EDITORIAL_SERIF}>
+                Transparan
+              </span>
+            </h2>
+            <p className="mx-auto mt-2 max-w-lg text-xs text-neutral-500 sm:text-sm">
+              Bayar sekali, aktif selamanya. Susun gratis dulu di Builder sebelum memilih paket.
+            </p>
+
+            {/* Mode Toggle Pill (Edit Sendiri vs Terima Beres Admin) */}
+            <div className="mt-6 inline-flex rounded-full border border-neutral-200 bg-white p-1 shadow-xs">
+              <button
+                type="button"
+                onClick={() => setServiceTab('self')}
+                className={`rounded-full px-4 py-1.5 text-xs font-semibold transition ${
+                  serviceTab === 'self' ? 'bg-[#111315] text-white' : 'text-neutral-600'
+                }`}
+              >
+                Edit Sendiri
+              </button>
+              <button
+                type="button"
+                onClick={() => setServiceTab('admin')}
+                className={`rounded-full px-4 py-1.5 text-xs font-semibold transition ${
+                  serviceTab === 'admin' ? 'bg-[#111315] text-white' : 'text-neutral-600'
+                }`}
+              >
+                Terima Beres Admin
+              </button>
+            </div>
+          </div>
+
+          <div className="mt-10 grid gap-6 md:grid-cols-3">
+            {PAID_PLAN_LIST.map((plan) => {
+              const visibleFeatures = pricingExpanded ? plan.features : plan.features.slice(0, 8)
+              return (
+                <div
+                  key={plan.code}
+                  className={`flex flex-col justify-between rounded-[26px] border bg-white p-6 shadow-xs transition hover:shadow-lg ${
+                    plan.popular ? 'border-[#111315] ring-2 ring-[#D9F95F]' : 'border-neutral-200/80'
+                  }`}
+                >
+                  <div>
+                    <div className="flex items-center justify-between">
+                      <span className="text-sm font-bold text-[#111315]">{plan.name}</span>
+                      {plan.popular && (
+                        <span className="rounded-full bg-[#D9F95F] px-2.5 py-0.5 text-[10px] font-bold text-[#111315]">
+                          Paling Laris
+                        </span>
+                      )}
+                    </div>
+
+                    <div className="mt-4 flex items-baseline gap-1">
+                      <span className="text-3xl font-extrabold tracking-tight text-[#111315]">
+                        {plan.priceLabel}
+                      </span>
+                      <span className="text-xs text-neutral-400">/ selamanya</span>
+                    </div>
+                    <p className="mt-2 min-h-[34px] text-xs text-neutral-500">{plan.tagline}</p>
+
+                    <hr className="my-5 border-neutral-100" />
+                    <p className="mb-3 text-[11px] font-semibold text-neutral-700">Yang kamu dapatkan:</p>
+
+                    <ul className="space-y-2.5 text-xs">
+                      {visibleFeatures.map((f) => (
+                        <li key={f.label} className="flex items-start gap-2">
+                          {f.included ? (
+                            <Check size={14} className="mt-0.5 shrink-0 text-emerald-600" />
+                          ) : (
+                            <XCircle size={14} className="mt-0.5 shrink-0 text-neutral-300" />
+                          )}
+                          <span className={f.included ? 'text-neutral-700' : 'text-neutral-400 line-through'}>
+                            {f.label}
+                          </span>
+                        </li>
+                      ))}
+                    </ul>
+
+                    {plan.features.length > 8 && (
+                      <button
+                        type="button"
+                        onClick={() => setPricingExpanded((v) => !v)}
+                        className="mt-4 flex w-full items-center justify-center gap-1 pt-2 text-xs font-semibold text-neutral-500 hover:text-[#111315]"
+                      >
+                        {pricingExpanded ? (
+                          <>
+                            Tampilkan Lebih Sedikit <ChevronUp size={14} />
+                          </>
+                        ) : (
+                          <>
+                            Tampilkan Lebih Banyak <ChevronDown size={14} />
+                          </>
+                        )}
+                      </button>
+                    )}
+                  </div>
+
+                  <div className="mt-6">
+                    {serviceTab === 'admin' ? (
+                      <a
+                        href={waOrderUrl(plan.name)}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className={`flex w-full items-center justify-center gap-1.5 rounded-xl py-3 text-xs font-bold transition ${
+                          plan.popular
+                            ? 'bg-[#D9F95F] text-[#111315] hover:brightness-95'
+                            : 'bg-[#111315] text-white hover:bg-neutral-800'
+                        }`}
+                      >
+                        <MessageCircle size={14} /> Pesan Terima Beres ({plan.name})
+                      </a>
+                    ) : (
+                      <Link
+                        to="/admin/login"
+                        className={`block w-full rounded-xl py-3 text-center text-xs font-bold transition ${
+                          plan.popular
+                            ? 'bg-[#D9F95F] text-[#111315] hover:brightness-95'
+                            : 'bg-[#F3F5F8] text-[#111315] hover:bg-[#111315] hover:text-white'
+                        }`}
+                      >
+                        Pilih Paket {plan.name}
+                      </Link>
+                    )}
+                  </div>
+                </div>
+              )
+            })}
+          </div>
+        </div>
+      </section>
+
+      {/* ═══════════════════════════════════════════════════════════════════════
+          9. FAQ ACCORDION (Matches Finexa Bottom FAQ Section)
+      ═══════════════════════════════════════════════════════════════════════ */}
+      <section id="faq" className="mx-auto max-w-6xl px-5 py-20">
+        <div className="grid gap-10 lg:grid-cols-[0.9fr_1.4fr]">
+          <div>
+            <p className="text-xs text-neutral-400">/ FAQ /</p>
+            <h2 className="mt-2 text-3xl font-semibold leading-tight tracking-tight sm:text-4xl">
+              Pertanyaan yang{' '}
+              <span className="italic font-normal" style={EDITORIAL_SERIF}>
+                Sering Diajukan
+              </span>
+            </h2>
+            <p className="mt-3 text-xs leading-relaxed text-neutral-500">
+              Masih ada pertanyaan lain seputar paket atau layanan Terima Beres? Hubungi tim SAISFI langsung lewat WhatsApp.
+            </p>
+            <a
+              href={waOrderUrl()}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="mt-5 inline-flex items-center gap-2 rounded-xl bg-[#111315] px-4 py-2.5 text-xs font-semibold text-white hover:bg-neutral-800"
+            >
+              <MessageCircle size={14} /> Tanya Admin via WhatsApp
+            </a>
+          </div>
+
+          <div className="divide-y divide-neutral-200/80 rounded-[24px] border border-neutral-100 bg-[#F9FBFE] px-6 py-2">
+            {FAQ_ITEMS.map((item, idx) => {
+              const isOpen = openFaq === idx
+              return (
+                <div key={item.q} className="py-4">
+                  <button
+                    type="button"
+                    onClick={() => setOpenFaq(isOpen ? null : idx)}
+                    className="flex w-full items-center justify-between gap-4 text-left"
+                  >
+                    <span className="flex items-center gap-3 text-xs font-bold text-[#111315] sm:text-sm">
+                      <span className="font-mono text-[11px] font-semibold text-neutral-400">
+                        0{idx + 1}
+                      </span>
+                      {item.q}
+                    </span>
+                    <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-white text-neutral-700 shadow-xs">
+                      {isOpen ? <Minus size={14} /> : <Plus size={14} />}
+                    </span>
+                  </button>
+                  {isOpen && (
+                    <p className="mt-2.5 pl-8 text-xs leading-relaxed text-neutral-600">{item.a}</p>
+                  )}
+                </div>
+              )
+            })}
+          </div>
+        </div>
+      </section>
+
+      {/* ═══════════════════════════════════════════════════════════════════════
+          10. FOOTER
+      ═══════════════════════════════════════════════════════════════════════ */}
+      <footer className="border-t border-neutral-100 bg-white">
+        <div className="mx-auto max-w-6xl px-5 py-12">
+          <div className="flex flex-col items-center justify-between gap-6 md:flex-row">
+            <div className="flex items-center gap-2">
+              <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#D9F95F] text-[#111315]">
+                <Heart size={15} className="fill-current" />
+              </span>
+              <span className="text-lg font-extrabold tracking-tight">SAISFI</span>
+            </div>
+
+            <div className="flex flex-wrap items-center justify-center gap-6 text-xs font-medium text-neutral-500">
+              <Link to="/contoh" className="hover:text-[#111315]">Contoh</Link>
+              <a href="#harga" className="hover:text-[#111315]">Harga</a>
+              <a href="#faq" className="hover:text-[#111315]">FAQ</a>
+              <Link to="/syarat-ketentuan" className="hover:text-[#111315]">Syarat &amp; Ketentuan</Link>
+              <Link to="/kebijakan-privasi" className="hover:text-[#111315]">Kebijakan Privasi</Link>
+              <Link to="/admin/login" className="hover:text-[#111315]">Masuk</Link>
+            </div>
+          </div>
+
+          <div className="mt-7 flex flex-wrap items-center justify-center gap-2 text-[11px] text-neutral-500">
+            <span className="inline-flex items-center gap-1 font-medium text-neutral-700">
+              <CheckCircle2 size={13} className="text-emerald-600" /> Support Pembayaran:
+            </span>
+            {['QRIS', 'BCA', 'BRI', 'BNI', 'Mandiri', 'GoPay', 'OVO', 'DANA'].map((m) => (
+              <span key={m} className="rounded-lg border border-neutral-200 bg-[#F8FAFC] px-2.5 py-0.5 font-semibold text-neutral-700">
+                {m}
+              </span>
+            ))}
+          </div>
+
+          <div className="mt-7 border-t border-neutral-100 pt-6 text-center text-xs text-neutral-400">
+            © {new Date().getFullYear()} SAISFI · Platform Undangan Pernikahan Digital Indonesia
+          </div>
+        </div>
+      </footer>
     </div>
   )
 }

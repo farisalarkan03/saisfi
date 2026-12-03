@@ -14,6 +14,7 @@
     "/kebijakan-privasi",
     "/assets/*",
     "/audio/*",
+    "/images/*",
     "/favicon.svg",
     "/favicon.ico",
     "/robots.txt"

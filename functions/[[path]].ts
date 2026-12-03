@@ -20,6 +20,7 @@ const RESERVED = new Set([
   'share',
   'assets',
   'audio',
+  'images',
   'api',
   'login',
   'u',

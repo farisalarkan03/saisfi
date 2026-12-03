@@ -8,6 +8,7 @@ export const RESERVED_SLUGS = new Set([
   'share',
   'assets',
   'audio',
+  'images',
   'api',
   'login',
   'u',
