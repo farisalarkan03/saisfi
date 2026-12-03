@@ -139,10 +139,12 @@ export const onRequestPost: PagesFunction<Env> = async ({ request, env }) => {
     return Response.json({ received: true, ignored: 'no external_id' })
   }
 
-  const serviceHeaders = {
+  const serviceHeaders: Record<string, string> = {
     apikey: supabaseServiceKey,
-    Authorization: `Bearer ${supabaseServiceKey}`,
     'Content-Type': 'application/json',
+  }
+  if (supabaseServiceKey.startsWith('eyJ')) {
+    serviceHeaders.Authorization = `Bearer ${supabaseServiceKey}`
   }
 
   // Cari order berdasarkan external_id (UUID order) atau gateway_ref

@@ -135,10 +135,12 @@ export const onRequestPost: PagesFunction<Env> = async ({ request, env }) => {
       return Response.json({ error: 'orderId wajib diisi' }, { status: 400 })
     }
 
-    const serviceHeaders = {
+    const serviceHeaders: Record<string, string> = {
       apikey: supabaseServiceKey,
-      Authorization: `Bearer ${supabaseServiceKey}`,
       'Content-Type': 'application/json',
+    }
+    if (supabaseServiceKey.startsWith('eyJ')) {
+      serviceHeaders.Authorization = `Bearer ${supabaseServiceKey}`
     }
 
     // 2. Ambil order dari Supabase & validasi kepemilikan
