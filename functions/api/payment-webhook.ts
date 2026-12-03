@@ -191,7 +191,7 @@ export const onRequestPost: PagesFunction<Env> = async ({ request, env }) => {
       }),
     })
 
-    // 2. Aktifkan paket undangan terkait secara otomatis
+    // 2. Aktifkan paket undangan terkait secara otomatis & bersihkan order pending duplikat
     if (order.invitation_id) {
       const revisionLimit = order.plan_code === 'silver' ? 3 : null
       await fetch(
@@ -203,6 +203,13 @@ export const onRequestPost: PagesFunction<Env> = async ({ request, env }) => {
             plan_code: order.plan_code,
             revision_limit: revisionLimit,
           }),
+        },
+      )
+      await fetch(
+        `${supabaseUrl}/rest/v1/orders?invitation_id=eq.${encodeURIComponent(order.invitation_id)}&payment_status=eq.pending&id=neq.${encodeURIComponent(order.id)}`,
+        {
+          method: 'DELETE',
+          headers: serviceHeaders,
         },
       )
     }

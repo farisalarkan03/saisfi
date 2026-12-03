@@ -240,6 +240,21 @@ export default function SuperAdminPage() {
     await loadData()
   }
 
+  async function deleteOrderAsSuperAdmin(ord: AdminOrderRow) {
+    if (!window.confirm(`Hapus baris pesanan ${ord.plan_code.toUpperCase()} (${ord.invitation_title || ord.customer_email})?`)) {
+      return
+    }
+    setBusyId(ord.id)
+    setError(null)
+    const { error: err } = await supabase.rpc('superadmin_delete_order', {
+      p_order_id: ord.id,
+    })
+    setBusyId(null)
+    if (err) return setError(err.message)
+    setOrders((prev) => prev.filter((x) => x.id !== ord.id))
+    setNotice('Pesanan berhasil dihapus.')
+  }
+
   // Derivasi Metrik Bisnis
   const metrics = useMemo(() => {
     const paidOrders = orders.filter((o) => o.payment_status === 'paid')
@@ -1162,14 +1177,25 @@ export default function SuperAdminPage() {
                                       </Link>
                                     )}
                                     {ord.payment_status !== 'paid' && (
-                                      <button
-                                        type="button"
-                                        disabled={busyId === ord.id}
-                                        onClick={() => activateOrder(ord)}
-                                        className="rounded-full bg-[#18181B] px-3.5 py-1.5 text-[11px] font-semibold text-white hover:bg-[#FF5A2C] disabled:opacity-50"
-                                      >
-                                        {busyId === ord.id ? 'Memproses…' : 'Aktifkan Paket'}
-                                      </button>
+                                      <>
+                                        <button
+                                          type="button"
+                                          disabled={busyId === ord.id}
+                                          onClick={() => activateOrder(ord)}
+                                          className="rounded-full bg-[#18181B] px-3.5 py-1.5 text-[11px] font-semibold text-white hover:bg-[#FF5A2C] disabled:opacity-50"
+                                        >
+                                          {busyId === ord.id ? 'Memproses…' : 'Aktifkan Paket'}
+                                        </button>
+                                        <button
+                                          type="button"
+                                          disabled={busyId === ord.id}
+                                          onClick={() => deleteOrderAsSuperAdmin(ord)}
+                                          className="inline-flex items-center justify-center rounded-full bg-rose-500/15 p-1.5 text-rose-600 hover:bg-rose-500 hover:text-white disabled:opacity-50"
+                                          title="Hapus pesanan pending"
+                                        >
+                                          <Trash2 size={13} />
+                                        </button>
+                                      </>
                                     )}
                                   </div>
                                 </td>

@@ -223,7 +223,7 @@ export const onRequestPost: PagesFunction<Env> = async ({ request, env }) => {
       method: 'POST',
       headers: {
         Authorization: `Bearer ${fintarApiKey}`,
-        'Idempotency-Key': `saisfi-order-${order.id}`,
+        'Idempotency-Key': `saisfi-order-${order.id}-${order.plan_code}-${order.amount_idr}`,
         'Content-Type': 'application/json',
       },
       body: JSON.stringify(fintarPayload),
