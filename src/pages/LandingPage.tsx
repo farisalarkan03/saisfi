@@ -4,7 +4,6 @@ import {
   ArrowUpRight,
   CalendarDays,
   Check,
-  CheckCircle2,
   ChevronDown,
   ChevronUp,
   Heart,
@@ -1129,15 +1128,31 @@ export default function LandingPage() {
             </div>
           </div>
 
-          <div className="mt-7 flex flex-wrap items-center justify-center gap-2 text-[11px] text-neutral-500">
-            <span className="inline-flex items-center gap-1 font-medium text-neutral-700">
-              <CheckCircle2 size={13} className="text-emerald-600" /> Support Pembayaran:
-            </span>
-            {['QRIS', 'BCA', 'BRI', 'BNI', 'Mandiri', 'GoPay', 'OVO', 'DANA'].map((m) => (
-              <span key={m} className="rounded-lg border border-neutral-200 bg-[#F8FAFC] px-2.5 py-0.5 font-semibold text-neutral-700">
-                {m}
-              </span>
-            ))}
+          <div className="mt-8 border-t border-neutral-100 pt-7">
+            <p className="text-center text-[11px] font-semibold tracking-[0.16em] text-neutral-400 uppercase">
+              Metode Pembayaran Didukung
+            </p>
+            <div className="mt-4 flex flex-wrap items-center justify-center gap-x-7 gap-y-4 sm:gap-x-9">
+              {[
+                { name: 'QRIS', src: '/assets/payments/qris.svg', h: 'h-5' },
+                { name: 'BCA', src: '/assets/payments/bca.svg', h: 'h-4' },
+                { name: 'BRI', src: '/assets/payments/bri.svg', h: 'h-[18px]' },
+                { name: 'BNI', src: '/assets/payments/bni.svg', h: 'h-4' },
+                { name: 'Mandiri', src: '/assets/payments/mandiri.svg', h: 'h-[19px]' },
+                { name: 'GoPay', src: '/assets/payments/gopay.svg', h: 'h-[18px]' },
+                { name: 'OVO', src: '/assets/payments/ovo.svg', h: 'h-4' },
+                { name: 'DANA', src: '/assets/payments/dana.svg', h: 'h-[18px]' },
+              ].map((m) => (
+                <img
+                  key={m.name}
+                  src={m.src}
+                  alt={m.name}
+                  title={m.name}
+                  loading="lazy"
+                  className={`${m.h} w-auto object-contain grayscale contrast-125 opacity-45 transition duration-200 select-none hover:opacity-80`}
+                />
+              ))}
+            </div>
           </div>
 
           <div className="mt-7 border-t border-neutral-100 pt-6 text-center text-xs text-neutral-400">
