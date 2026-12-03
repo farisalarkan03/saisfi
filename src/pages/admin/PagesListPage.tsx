@@ -18,7 +18,6 @@ import {
   Pencil,
   Plus,
   Search,
-  Sparkles,
   Trash2,
   X,
 } from 'lucide-react'
@@ -233,52 +232,8 @@ export default function PagesListPage() {
         </div>
       }
     >
-      {/* HERO BANNER */}
-      <div className="relative overflow-hidden rounded-[28px] bg-[#111315] p-6 text-white sm:p-8">
-        <div className="pointer-events-none absolute -top-20 -right-16 h-64 w-64 rounded-full bg-[#D9F95F]/15 blur-3xl" />
-        <div className="pointer-events-none absolute -bottom-24 left-1/3 h-64 w-64 rounded-full bg-[#1E7AD2]/20 blur-3xl" />
-
-        <div className="relative flex flex-col justify-between gap-6 lg:flex-row lg:items-center">
-          <div className="max-w-2xl">
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-[#D9F95F]/15 px-3 py-1 text-[11px] font-bold text-[#D9F95F]">
-              <Sparkles size={12} />
-              Fitur Tambahan · Drag & Drop WYSIWYG
-            </span>
-            <h2
-              className="mt-3 text-2xl font-bold tracking-tight sm:text-3xl"
-              style={{ fontFamily: "'Playfair Display', Georgia, serif" }}
-            >
-              Bangun Landing Page Produk, Acara, & Kelas Tanpa Kode
-            </h2>
-            <p className="mt-2 text-xs leading-relaxed text-zinc-300 sm:text-sm">
-              Susun elemen secara visual seperti Elementor, atur tampilan responsif Desktop/Tablet/HP, simpan sebagai
-              template pribadi, dan tayangkan instan di URL khusus <code className="rounded bg-white/10 px-1.5 py-0.5 text-[#D9F95F]">/p/nama-halaman</code>.
-            </p>
-          </div>
-
-          <div className="flex flex-wrap items-center gap-2.5">
-            <button
-              type="button"
-              onClick={() => setTplLibraryOpen(true)}
-              className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/10 px-4 py-2.5 text-xs font-semibold text-white backdrop-blur transition hover:bg-white/15"
-            >
-              <LayoutTemplate size={15} className="text-[#D9F95F]" />
-              Jelajahi Template
-            </button>
-            <button
-              type="button"
-              onClick={() => setCreateOpen(true)}
-              className="inline-flex items-center gap-2 rounded-full bg-[#D9F95F] px-5 py-2.5 text-xs font-extrabold text-[#111315] transition hover:brightness-95"
-            >
-              <Plus size={15} />
-              Buat Halaman Baru
-            </button>
-          </div>
-        </div>
-      </div>
-
       {/* METRICS */}
-      <div className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-4 sm:gap-4">
+      <div className="grid grid-cols-2 gap-3 sm:grid-cols-4 sm:gap-4">
         {[
           { label: 'Total Halaman', val: stats.total, accent: 'bg-[#D9F95F] text-[#111315]' },
           { label: 'Tayang Publik', val: stats.published, accent: 'bg-emerald-500/15 text-emerald-600' },
