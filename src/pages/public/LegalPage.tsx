@@ -12,8 +12,8 @@ export default function LegalPage({ kind }: { kind: 'terms' | 'privacy' }) {
             <ArrowLeft size={15} /> Kembali ke Beranda
           </Link>
           <div className="flex items-center gap-2">
-            <div className="flex h-7 w-7 items-center justify-center rounded-full bg-gradient-to-br from-[#059669] to-[#10B981]">
-              <Heart size={13} className="fill-white text-white" />
+            <div className="flex h-7 w-7 items-center justify-center rounded-full bg-[#D9F95F] text-[#111315]">
+              <Heart size={13} className="fill-[#111315]" />
             </div>
             <span className="text-lg font-bold" style={{ fontFamily: "'Playfair Display', serif" }}>
               SAISFI

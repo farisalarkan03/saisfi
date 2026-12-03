@@ -350,8 +350,8 @@ export default function BuilderPage() {
             >
               <ArrowLeft size={16} />
             </Link>
-            <div className="hidden h-8 w-8 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-[#059669] to-[#10B981] text-white sm:flex">
-              <Heart size={14} className="fill-white" />
+            <div className="hidden h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#D9F95F] text-[#111315] sm:flex">
+              <Heart size={14} className="fill-[#111315]" />
             </div>
             <div className="min-w-0 flex-1">
               <div className="flex items-center gap-1.5">
@@ -678,7 +678,7 @@ export default function BuilderPage() {
                       className={clsx(
                         'inline-flex shrink-0 items-center gap-1.5 rounded-full border px-3 py-1.5 text-[11px] font-medium whitespace-nowrap transition',
                         isActive
-                          ? 'border-emerald-600 bg-emerald-600 text-white'
+                          ? 'border-[#D9F95F] bg-[#D9F95F] text-[#111315] font-bold'
                           : dark
                             ? 'border-white/10 bg-[#111217] text-zinc-300'
                             : 'border-neutral-200 bg-[#F6F8FB] text-neutral-700',
@@ -966,7 +966,7 @@ export default function BuilderPage() {
                 className={clsx(
                   'flex flex-col items-center justify-center gap-1 rounded-2xl py-2 text-[11px] font-semibold transition',
                   active
-                    ? 'bg-emerald-600 text-white shadow-xs'
+                    ? 'bg-[#D9F95F] text-[#111315] shadow-xs'
                     : dark
                       ? 'text-zinc-400 hover:bg-white/5'
                       : 'text-neutral-500 hover:bg-neutral-100',

@@ -407,12 +407,12 @@ export default function SuperAdminPage() {
         <header className="flex items-center justify-between gap-2 sm:gap-3">
           {/* Brand */}
           <Link to="/superadmin" onClick={() => setTab('overview')} className="flex min-w-0 items-center gap-2 sm:gap-2.5">
-            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-[#059669] to-[#10B981] text-white shadow-sm sm:h-10 sm:w-10">
-              <Heart size={16} className="fill-white sm:h-[18px] sm:w-[18px]" />
+            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#D9F95F] text-[#111315] shadow-sm sm:h-10 sm:w-10">
+              <Heart size={16} className="fill-[#111315] sm:h-[18px] sm:w-[18px]" />
             </div>
             <div className="flex min-w-0 items-center gap-1.5">
               <span className="text-base font-bold tracking-tight sm:text-lg">SAISFI</span>
-              <span className="truncate rounded-full bg-emerald-500/15 px-2 py-0.5 text-[10px] font-semibold text-emerald-600">
+              <span className="truncate rounded-full bg-[#D9F95F] px-2 py-0.5 text-[10px] font-bold text-[#111315]">
                 Admin
               </span>
             </div>
@@ -735,15 +735,15 @@ export default function SuperAdminPage() {
 
                       {/* Card 2: 2x2 KPI Grid (Signature Orange Card Top-Left!) */}
                       <div className={`grid grid-cols-2 gap-2.5 rounded-[24px] p-3 sm:gap-3.5 sm:p-4 ${cardBg}`}>
-                        {/* Orange Hero Card */}
+                        {/* Lime Hero Card */}
                         <button
                           type="button"
                           onClick={() => setTab('customers')}
-                          className="flex min-w-0 flex-col justify-between rounded-[20px] bg-gradient-to-br from-[#059669] to-[#10B981] p-3.5 text-left text-white shadow-md shadow-emerald-500/20 transition hover:brightness-105 sm:p-4"
+                          className="flex min-w-0 flex-col justify-between rounded-[20px] bg-[#D9F95F] p-3.5 text-left text-[#111315] shadow-sm transition hover:brightness-95 sm:p-4"
                         >
                           <div className="flex items-center justify-between gap-1.5">
-                            <span className="truncate text-[11px] font-medium text-white/90 sm:text-xs">Total Customer</span>
-                            <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-white/20 sm:h-8 sm:w-8">
+                            <span className="truncate text-[11px] font-semibold text-[#111315]/80 sm:text-xs">Total Customer</span>
+                            <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#111315]/10 sm:h-8 sm:w-8">
                               <Users size={14} />
                             </span>
                           </div>
@@ -751,7 +751,7 @@ export default function SuperAdminPage() {
                             <p className="text-2xl font-extrabold tabular-nums sm:text-3xl">
                               {stats?.total_customers ?? 0}
                             </p>
-                            <p className="mt-1.5 inline-flex max-w-full items-center gap-1 truncate rounded-full bg-white/20 px-2 py-0.5 text-[10px] font-medium">
+                            <p className="mt-1.5 inline-flex max-w-full items-center gap-1 truncate rounded-full bg-[#111315]/10 px-2 py-0.5 text-[10px] font-semibold">
                               ↑ {stats?.google_customers ?? 0} Google
                             </p>
                           </div>
@@ -866,7 +866,7 @@ export default function SuperAdminPage() {
                             }}
                           >
                             <div
-                              className="h-full rounded-full bg-gradient-to-r from-[#059669] to-[#10B981] transition-all duration-500"
+                              className="h-full rounded-full bg-[#D9F95F] transition-all duration-500"
                               style={{ width: `${Math.max(targetPct, metrics.thisMonthRevenue > 0 ? 8 : 0)}%` }}
                             />
                           </div>
@@ -904,17 +904,17 @@ export default function SuperAdminPage() {
                               </p>
                             </div>
 
-                            {/* Orange Gold Card */}
-                            <div className="relative min-w-0 overflow-hidden rounded-2xl bg-gradient-to-br from-[#059669] to-[#10B981] p-3.5 text-white sm:p-4">
+                            {/* Lime Gold Card */}
+                            <div className="relative min-w-0 overflow-hidden rounded-2xl bg-[#D9F95F] p-3.5 text-[#111315] sm:p-4">
                               <div className="flex items-center justify-between gap-1">
-                                <span className="rounded-full bg-white/20 px-2 py-0.5 text-[10px] font-semibold">
+                                <span className="rounded-full bg-[#111315]/10 px-2 py-0.5 text-[10px] font-bold">
                                   Terlaris
                                 </span>
                                 <Sparkles size={14} className="shrink-0" />
                               </div>
-                              <p className="mt-4 truncate text-[11px] text-white/80 sm:mt-5 sm:text-xs">Paket Gold</p>
+                              <p className="mt-4 truncate text-[11px] text-[#111315]/75 sm:mt-5 sm:text-xs">Paket Gold</p>
                               <p className="truncate text-sm font-extrabold sm:text-base">Rp 100.000</p>
-                              <p className="mt-1.5 truncate text-[10px] text-white/85 sm:mt-2">
+                              <p className="mt-1.5 truncate text-[10px] text-[#111315]/80 sm:mt-2">
                                 {metrics.planCounts.gold} undangan aktif
                               </p>
                             </div>
@@ -997,7 +997,7 @@ export default function SuperAdminPage() {
                                           type="button"
                                           disabled={busyId === ord.id}
                                           onClick={() => activateOrder(ord)}
-                                          className="rounded-full bg-emerald-600 px-3 py-1 text-[11px] font-semibold text-white"
+                                          className="rounded-full bg-[#D9F95F] px-3 py-1 text-[11px] font-bold text-[#111315]"
                                         >
                                           {busyId === ord.id ? '…' : 'Aktifkan'}
                                         </button>
@@ -1088,7 +1088,7 @@ export default function SuperAdminPage() {
                                               type="button"
                                               disabled={busyId === ord.id}
                                               onClick={() => activateOrder(ord)}
-                                              className="rounded-full bg-emerald-600 px-3 py-1 text-[11px] font-semibold text-white hover:bg-emerald-700 disabled:opacity-50"
+                                              className="rounded-full bg-[#D9F95F] px-3 py-1 text-[11px] font-bold text-[#111315] hover:bg-emerald-700 disabled:opacity-50"
                                             >
                                               {busyId === ord.id ? '…' : 'Aktifkan'}
                                             </button>
@@ -1386,7 +1386,7 @@ export default function SuperAdminPage() {
                           <div className="mt-3 flex flex-wrap items-center gap-1.5">
                             <Link
                               to={`/admin/invitations/${inv.id}/builder`}
-                              className="inline-flex items-center gap-1 rounded-full bg-emerald-600 px-3 py-1.5 text-[11px] font-semibold text-white"
+                              className="inline-flex items-center gap-1 rounded-full bg-[#D9F95F] px-3 py-1.5 text-[11px] font-bold text-[#111315]"
                             >
                               <Pencil size={11} /> Edit
                             </Link>
@@ -1478,7 +1478,7 @@ export default function SuperAdminPage() {
                                 <div className="inline-flex items-center justify-end gap-1.5">
                                   <Link
                                     to={`/admin/invitations/${inv.id}/builder`}
-                                    className="inline-flex items-center gap-1 rounded-full bg-emerald-600 px-3 py-1.5 text-[11px] font-semibold text-white hover:bg-emerald-700"
+                                    className="inline-flex items-center gap-1 rounded-full bg-[#D9F95F] px-3 py-1.5 text-[11px] font-bold text-[#111315] hover:bg-emerald-700"
                                     title="Edit undangan di Page Builder"
                                   >
                                     <Pencil size={11} /> Edit
@@ -1667,7 +1667,7 @@ export default function SuperAdminPage() {
                       <button
                         type="button"
                         onClick={exportCsvReport}
-                        className="inline-flex items-center gap-2 rounded-full bg-emerald-600 px-4 py-2 text-xs font-semibold text-white hover:bg-emerald-700"
+                        className="inline-flex items-center gap-2 rounded-full bg-[#D9F95F] px-4 py-2 text-xs font-bold text-[#111315] hover:brightness-95"
                       >
                         <Download size={14} /> Unduh CSV Transaksi
                       </button>
@@ -1787,7 +1787,7 @@ export default function SuperAdminPage() {
                 type="button"
                 disabled={!targetEmail.trim() || busyId === transferInv.id}
                 onClick={submitTransfer}
-                className="rounded-full bg-emerald-600 px-5 py-2 text-xs font-semibold text-white hover:bg-emerald-700 disabled:opacity-50"
+                className="rounded-full bg-[#D9F95F] px-5 py-2 text-xs font-bold text-[#111315] hover:brightness-95 disabled:opacity-50"
               >
                 Serahkan Sekarang
               </button>

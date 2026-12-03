@@ -143,15 +143,15 @@ export default function InvitationsPage() {
 
       {/* Ringkasan KPI Bento (Finexy style) */}
       <div className="mb-6 grid grid-cols-2 gap-4 lg:grid-cols-4">
-        <div className="rounded-[24px] bg-gradient-to-br from-[#059669] to-[#10B981] p-5 text-white shadow-md shadow-emerald-500/20">
+        <div className="rounded-[24px] bg-[#D9F95F] p-5 text-[#111315] shadow-sm">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-medium text-white/90">Total Undangan</span>
-            <span className="flex h-8 w-8 items-center justify-center rounded-full bg-white/20">
+            <span className="text-xs font-semibold text-[#111315]/80">Total Undangan</span>
+            <span className="flex h-8 w-8 items-center justify-center rounded-full bg-[#111315]/10">
               <Heart size={15} />
             </span>
           </div>
           <p className="mt-3 text-3xl font-extrabold tabular-nums">{items.length}</p>
-          <p className="mt-1.5 inline-flex items-center rounded-full bg-white/20 px-2.5 py-0.5 text-[10px] font-medium">
+          <p className="mt-1.5 inline-flex items-center rounded-full bg-[#111315]/10 px-2.5 py-0.5 text-[10px] font-semibold">
             {publishedCount} dipublikasikan
           </p>
         </div>

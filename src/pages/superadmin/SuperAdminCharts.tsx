@@ -31,7 +31,7 @@ export function MonthlyStackedChart({
         </span>
         <div className="flex items-center gap-3">
           <span className={`flex items-center gap-1.5 ${dark ? 'text-zinc-400' : 'text-neutral-500'}`}>
-            <span className="h-2 w-2 rounded-full bg-emerald-600" /> Order Lunas
+            <span className="h-2 w-2 rounded-full bg-[#D9F95F]" /> Order Lunas
           </span>
           <span className={`flex items-center gap-1.5 ${dark ? 'text-zinc-400' : 'text-neutral-500'}`}>
             <span className={`h-2 w-2 rounded-full ${dark ? 'bg-zinc-200' : 'bg-[#111315]'}`} /> Undangan
@@ -71,7 +71,7 @@ export function MonthlyStackedChart({
                   style={{
                     height: `${Math.min(55, ordHeight)}%`,
                     backgroundImage:
-                      'repeating-linear-gradient(-45deg, #059669, #059669 4px, #34D399 4px, #34D399 8px)',
+                      'repeating-linear-gradient(-45deg, #D9F95F, #D9F95F 4px, #E8FC9C 4px, #E8FC9C 8px)',
                     opacity: item.paidOrders > 0 ? 1 : 0.25,
                   }}
                 />

@@ -64,12 +64,12 @@ export default function AdminLayout({
         <header className="flex flex-wrap items-center justify-between gap-3">
           {/* Brand */}
           <Link to="/admin/invitations" className="flex items-center gap-2.5">
-            <div className="flex h-10 w-10 items-center justify-center rounded-full bg-gradient-to-br from-[#059669] to-[#10B981] text-white shadow-sm">
-              <Heart size={18} className="fill-white" />
+            <div className="flex h-10 w-10 items-center justify-center rounded-full bg-[#D9F95F] text-[#111315] shadow-sm">
+              <Heart size={18} className="fill-[#111315]" />
             </div>
             <div>
               <span className="text-lg font-bold tracking-tight">SAISFI</span>
-              <span className="ml-1.5 rounded-full bg-emerald-500/15 px-2 py-0.5 text-[10px] font-semibold text-emerald-600">
+              <span className="ml-1.5 rounded-full bg-[#D9F95F] px-2 py-0.5 text-[10px] font-bold text-[#111315]">
                 {isSuperAdmin ? 'Super Admin' : 'Dashboard'}
               </span>
             </div>
@@ -182,7 +182,7 @@ export default function AdminLayout({
                   type="button"
                   onClick={() => setDark(false)}
                   title="Mode Terang"
-                  className={`rounded-full p-2 transition ${!dark ? 'bg-[#F6F8FB] text-emerald-600' : 'text-zinc-400 hover:text-white'}`}
+                  className={`rounded-full p-2 transition ${!dark ? 'bg-[#D9F95F] text-[#111315]' : 'text-zinc-400 hover:text-white'}`}
                 >
                   <Sun size={15} />
                 </button>
@@ -190,7 +190,7 @@ export default function AdminLayout({
                   type="button"
                   onClick={() => setDark(true)}
                   title="Mode Gelap"
-                  className={`rounded-full p-2 transition ${dark ? 'bg-white/15 text-[#D9F95F]' : 'text-neutral-400 hover:text-neutral-700'}`}
+                  className={`rounded-full p-2 transition ${dark ? 'bg-[#D9F95F]/20 text-[#D9F95F]' : 'text-neutral-400 hover:text-neutral-700'}`}
                 >
                   <Moon size={15} />
                 </button>
