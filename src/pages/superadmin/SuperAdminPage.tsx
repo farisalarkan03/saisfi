@@ -18,6 +18,7 @@ import {
   LogOut,
   Mail,
   Moon,
+  Pencil,
   Plus,
   RefreshCw,
   Search,
@@ -25,10 +26,12 @@ import {
   ShoppingBag,
   Sparkles,
   Sun,
+  Trash2,
   Users,
   Wallet,
   X,
 } from 'lucide-react'
+import { useDashboardTheme } from '@/hooks/useDashboardTheme'
 import { useProfile } from '@/hooks/useProfile'
 import { PAID_PLAN_LIST, formatRupiah, type PlanCode } from '@/lib/plans'
 import { supabase } from '@/lib/supabase'
@@ -111,7 +114,7 @@ export default function SuperAdminPage() {
   const navigate = useNavigate()
   const { profile } = useProfile()
 
-  const [dark, setDark] = useState(false)
+  const { dark, setDark } = useDashboardTheme()
   const [tab, setTab] = useState<TabKey>('overview')
   const [profileMenuOpen, setProfileMenuOpen] = useState(false)
 
@@ -217,6 +220,23 @@ export default function SuperAdminPage() {
     setNotice(`Undangan "${transferInv.title}" berhasil diserahkan ke ${targetEmail.trim()} (${transferPlan.toUpperCase()}).`)
     setTransferInv(null)
     setTargetEmail('')
+    await loadData()
+  }
+
+  async function deleteInvitationAsSuperAdmin(inv: AdminInvitationRow) {
+    if (!window.confirm(`Hapus permanen undangan "${inv.title}" (/${inv.slug}) milik ${inv.owner_email || 'customer'} beserta seluruh daftar tamunya?`)) {
+      return
+    }
+    setBusyId(inv.id)
+    setError(null)
+    setNotice(null)
+    const { error: err } = await supabase.rpc('superadmin_delete_invitation', {
+      p_invitation_id: inv.id,
+    })
+    setBusyId(null)
+    if (err) return setError(err.message)
+    setInvitations((prev) => prev.filter((x) => x.id !== inv.id))
+    setNotice(`Undangan "${inv.title}" berhasil dihapus.`)
     await loadData()
   }
 
@@ -1012,18 +1032,29 @@ export default function SuperAdminPage() {
                                         })}
                                       </td>
                                       <td className="py-3 text-right">
-                                        {ord.payment_status !== 'paid' ? (
-                                          <button
-                                            type="button"
-                                            disabled={busyId === ord.id}
-                                            onClick={() => activateOrder(ord)}
-                                            className="rounded-full bg-[#FF5A2C] px-3 py-1 text-[11px] font-semibold text-white hover:bg-[#E9451E] disabled:opacity-50"
-                                          >
-                                            {busyId === ord.id ? '…' : 'Aktifkan'}
-                                          </button>
-                                        ) : (
-                                          <span className={`text-[11px] ${mutedText}`}>Selesai</span>
-                                        )}
+                                        <div className="inline-flex items-center justify-end gap-1.5">
+                                          {ord.invitation_id && (
+                                            <Link
+                                              to={`/admin/invitations/${ord.invitation_id}/builder`}
+                                              className={`rounded-full px-2.5 py-1 text-[11px] font-semibold transition ${subSurface} hover:text-[#FF5A2C]`}
+                                              title="Edit undangan di Builder"
+                                            >
+                                              Edit
+                                            </Link>
+                                          )}
+                                          {ord.payment_status !== 'paid' ? (
+                                            <button
+                                              type="button"
+                                              disabled={busyId === ord.id}
+                                              onClick={() => activateOrder(ord)}
+                                              className="rounded-full bg-[#FF5A2C] px-3 py-1 text-[11px] font-semibold text-white hover:bg-[#E9451E] disabled:opacity-50"
+                                            >
+                                              {busyId === ord.id ? '…' : 'Aktifkan'}
+                                            </button>
+                                          ) : (
+                                            <span className={`text-[11px] ${mutedText}`}>Selesai</span>
+                                          )}
+                                        </div>
                                       </td>
                                     </tr>
                                   )
@@ -1121,16 +1152,26 @@ export default function SuperAdminPage() {
                                   )}
                                 </td>
                                 <td className="py-3 text-right">
-                                  {ord.payment_status !== 'paid' && (
-                                    <button
-                                      type="button"
-                                      disabled={busyId === ord.id}
-                                      onClick={() => activateOrder(ord)}
-                                      className="rounded-full bg-[#18181B] px-3.5 py-1.5 text-[11px] font-semibold text-white hover:bg-[#FF5A2C] disabled:opacity-50"
-                                    >
-                                      {busyId === ord.id ? 'Memproses…' : 'Aktifkan Paket'}
-                                    </button>
-                                  )}
+                                  <div className="inline-flex items-center justify-end gap-1.5">
+                                    {ord.invitation_id && (
+                                      <Link
+                                        to={`/admin/invitations/${ord.invitation_id}/builder`}
+                                        className={`inline-flex items-center gap-1 rounded-full px-3 py-1.5 text-[11px] font-semibold transition ${subSurface} hover:text-[#FF5A2C]`}
+                                      >
+                                        <Pencil size={11} /> Edit Builder
+                                      </Link>
+                                    )}
+                                    {ord.payment_status !== 'paid' && (
+                                      <button
+                                        type="button"
+                                        disabled={busyId === ord.id}
+                                        onClick={() => activateOrder(ord)}
+                                        className="rounded-full bg-[#18181B] px-3.5 py-1.5 text-[11px] font-semibold text-white hover:bg-[#FF5A2C] disabled:opacity-50"
+                                      >
+                                        {busyId === ord.id ? 'Memproses…' : 'Aktifkan Paket'}
+                                      </button>
+                                    )}
+                                  </div>
                                 </td>
                               </tr>
                             ))}
@@ -1173,7 +1214,7 @@ export default function SuperAdminPage() {
                             <th className="py-3 pr-3">Pemilik Saat Ini</th>
                             <th className="py-3 pr-3">Status</th>
                             <th className="py-3 pr-3">Paket Aktif</th>
-                            <th className="py-3 text-right">Serah Terima</th>
+                            <th className="py-3 text-right">Aksi (Edit / Terima Beres / Hapus)</th>
                           </tr>
                         </thead>
                         <tbody className={`divide-y ${dark ? 'divide-white/5' : 'divide-neutral-100'}`}>
@@ -1219,16 +1260,42 @@ export default function SuperAdminPage() {
                                 </select>
                               </td>
                               <td className="py-3 text-right">
-                                <button
-                                  type="button"
-                                  onClick={() => {
-                                    setTransferInv(inv)
-                                    setTransferPlan(inv.plan_code === 'free' ? 'gold' : inv.plan_code)
-                                  }}
-                                  className="inline-flex items-center gap-1.5 rounded-full bg-[#18181B] px-3 py-1.5 text-[11px] font-semibold text-white hover:bg-[#FF5A2C]"
-                                >
-                                  <Send size={11} /> Serahkan
-                                </button>
+                                <div className="inline-flex items-center justify-end gap-1.5">
+                                  <Link
+                                    to={`/admin/invitations/${inv.id}/builder`}
+                                    className="inline-flex items-center gap-1 rounded-full bg-[#FF5A2C] px-3 py-1.5 text-[11px] font-semibold text-white hover:bg-[#E9451E]"
+                                    title="Edit undangan di Page Builder"
+                                  >
+                                    <Pencil size={11} /> Edit
+                                  </Link>
+                                  <Link
+                                    to={`/admin/invitations/${inv.id}/guests`}
+                                    className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1.5 text-[11px] font-semibold ${subSurface} hover:opacity-80`}
+                                    title="Kelola daftar tamu"
+                                  >
+                                    <Users size={11} /> Tamu
+                                  </Link>
+                                  <button
+                                    type="button"
+                                    onClick={() => {
+                                      setTransferInv(inv)
+                                      setTransferPlan(inv.plan_code === 'free' ? 'gold' : inv.plan_code)
+                                    }}
+                                    className="inline-flex items-center gap-1 rounded-full bg-[#18181B] px-3 py-1.5 text-[11px] font-semibold text-white hover:bg-neutral-700"
+                                    title="Serahkan ke akun customer"
+                                  >
+                                    <Send size={11} /> Serahkan
+                                  </button>
+                                  <button
+                                    type="button"
+                                    disabled={busyId === inv.id}
+                                    onClick={() => deleteInvitationAsSuperAdmin(inv)}
+                                    className="inline-flex items-center justify-center rounded-full bg-rose-500/15 p-1.5 text-rose-600 hover:bg-rose-500 hover:text-white disabled:opacity-50"
+                                    title="Hapus undangan permanen"
+                                  >
+                                    <Trash2 size={13} />
+                                  </button>
+                                </div>
                               </td>
                             </tr>
                           ))}

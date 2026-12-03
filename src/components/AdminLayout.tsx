@@ -1,8 +1,21 @@
-import type { ReactNode } from 'react'
-import { Link, useNavigate } from 'react-router-dom'
-import { LogOut, Heart, ShieldCheck } from 'lucide-react'
-import { supabase } from '@/lib/supabase'
+import { useState, type ReactNode } from 'react'
+import { Link, useLocation, useNavigate } from 'react-router-dom'
+import {
+  ChevronDown,
+  Eye,
+  Globe,
+  Heart,
+  HelpCircle,
+  LayoutGrid,
+  LogOut,
+  Moon,
+  Plus,
+  ShieldCheck,
+  Sun,
+} from 'lucide-react'
+import { useDashboardTheme } from '@/hooks/useDashboardTheme'
 import { useProfile } from '@/hooks/useProfile'
+import { supabase } from '@/lib/supabase'
 
 export default function AdminLayout({
   title,
@@ -14,54 +27,230 @@ export default function AdminLayout({
   children: ReactNode
 }) {
   const navigate = useNavigate()
-  const { isSuperAdmin } = useProfile()
+  const location = useLocation()
+  const { profile, isSuperAdmin } = useProfile()
+  const { dark, setDark } = useDashboardTheme()
+  const [menuOpen, setMenuOpen] = useState(false)
 
   async function handleLogout() {
     await supabase.auth.signOut()
-    navigate('/admin/login')
+    navigate('/admin/login', { replace: true })
   }
 
-  return (
-    <div className="min-h-dvh bg-neutral-50 text-neutral-900">
-      <header className="sticky top-0 z-20 border-b border-neutral-200 bg-white">
-        <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-3 sm:px-6">
-          <div className="flex items-center gap-3">
-            <Link to="/admin/invitations" className="inline-flex items-center gap-2 font-semibold text-neutral-900">
-              <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-amber-50 text-amber-700">
-                <Heart size={16} className="fill-current" />
-              </span>
-              <span className="text-sm sm:text-base">SAISFI Admin</span>
-            </Link>
-            {title && (
-              <>
-                <span className="text-neutral-300">/</span>
-                <span className="truncate text-sm font-medium text-neutral-600">{title}</span>
-              </>
-            )}
-          </div>
+  const firstName = (profile?.full_name || profile?.email || 'Member').split(' ')[0]
 
-          <div className="flex items-center gap-2">
-            {isSuperAdmin && (
+  const navLinks = [
+    { to: '/admin/invitations', label: 'Undangan', icon: LayoutGrid, match: location.pathname === '/admin/invitations' },
+    { to: '/admin/invitations/new', label: 'Buat Baru', icon: Plus, match: location.pathname === '/admin/invitations/new' },
+    { to: '/contoh', label: 'Demo Tema', icon: Eye, match: location.pathname === '/contoh' },
+    ...(isSuperAdmin
+      ? [{ to: '/superadmin', label: 'Super Admin', icon: ShieldCheck, match: location.pathname === '/superadmin' }]
+      : []),
+  ]
+
+  const shellBg = dark ? 'bg-[#0F1014] text-zinc-100' : 'bg-[#F4F5F7] text-[#18181B]'
+  const pillBg = dark
+    ? 'bg-[#181A20] border border-white/[0.07]'
+    : 'bg-white border border-black/[0.04] shadow-[0_2px_10px_rgba(0,0,0,0.03)]'
+  const cardBg = dark
+    ? 'bg-[#181A20] border border-white/[0.07]'
+    : 'bg-white border border-black/[0.04] shadow-[0_2px_14px_rgba(0,0,0,0.03)]'
+  const mutedText = dark ? 'text-zinc-400' : 'text-neutral-500'
+
+  return (
+    <div className={`min-h-dvh transition-colors duration-200 ${shellBg}`}>
+      <div className="mx-auto max-w-[1440px] px-4 py-4 sm:px-6 sm:py-5">
+        {/* TOP FLOATING FINEXY BAR */}
+        <header className="flex flex-wrap items-center justify-between gap-3">
+          {/* Brand */}
+          <Link to="/admin/invitations" className="flex items-center gap-2.5">
+            <div className="flex h-10 w-10 items-center justify-center rounded-full bg-gradient-to-br from-[#FF6B3D] to-[#E9451E] text-white shadow-sm">
+              <Heart size={18} className="fill-white" />
+            </div>
+            <div>
+              <span className="text-lg font-bold tracking-tight">SAISFI</span>
+              <span className="ml-1.5 rounded-full bg-[#FF5A2C]/15 px-2 py-0.5 text-[10px] font-semibold text-[#FF5A2C]">
+                {isSuperAdmin ? 'Super Admin' : 'Dashboard'}
+              </span>
+            </div>
+          </Link>
+
+          {/* Center Floating Pill Nav */}
+          <nav className={`hidden items-center gap-1 rounded-full p-1.5 md:flex ${pillBg}`}>
+            {navLinks.map((item) => (
               <Link
-                to="/superadmin"
-                className="inline-flex items-center gap-1.5 rounded-lg border border-amber-200 bg-amber-50 px-3 py-1.5 text-xs font-medium text-amber-800 hover:bg-amber-100"
+                key={item.to}
+                to={item.to}
+                className={`inline-flex items-center gap-1.5 rounded-full px-4 py-1.5 text-xs font-medium transition ${
+                  item.match
+                    ? dark
+                      ? 'bg-white text-neutral-900 shadow-xs'
+                      : 'bg-[#18181B] text-white shadow-xs'
+                    : `${mutedText} hover:text-[#FF5A2C]`
+                }`}
               >
-                <ShieldCheck size={14} /> Super Admin
+                <item.icon size={13} />
+                {item.label}
               </Link>
-            )}
-            {actions}
-            <button
-              type="button"
-              onClick={handleLogout}
-              className="inline-flex items-center gap-1.5 rounded-lg border border-neutral-200 px-3 py-1.5 text-xs font-medium text-neutral-600 hover:bg-neutral-100"
-            >
-              <LogOut size={14} />
-              Keluar
-            </button>
+            ))}
+          </nav>
+
+          {/* Right Actions + Profile Pill */}
+          <div className="flex items-center gap-2.5">
+            {actions && <div className="flex items-center gap-2">{actions}</div>}
+
+            <div className="relative">
+              <button
+                type="button"
+                onClick={() => setMenuOpen((v) => !v)}
+                className={`flex items-center gap-2 rounded-full py-1.5 pr-3 pl-1.5 text-left transition ${pillBg}`}
+              >
+                {profile?.avatar_url ? (
+                  <img
+                    src={profile.avatar_url}
+                    alt={profile.full_name ?? 'User'}
+                    className="h-8 w-8 rounded-full object-cover"
+                    referrerPolicy="no-referrer"
+                  />
+                ) : (
+                  <div className="flex h-8 w-8 items-center justify-center rounded-full bg-[#18181B] text-xs font-bold text-white">
+                    {firstName.slice(0, 1).toUpperCase()}
+                  </div>
+                )}
+                <div className="hidden sm:block">
+                  <p className="text-xs font-semibold leading-tight">{profile?.full_name || 'Member SAISFI'}</p>
+                  <p className={`max-w-[130px] truncate text-[10px] ${mutedText}`}>{profile?.email || ''}</p>
+                </div>
+                <ChevronDown size={14} className={mutedText} />
+              </button>
+
+              {menuOpen && (
+                <div className={`absolute right-0 z-30 mt-2 w-52 rounded-2xl p-2 shadow-xl ${cardBg}`}>
+                  {isSuperAdmin && (
+                    <Link
+                      to="/superadmin"
+                      onClick={() => setMenuOpen(false)}
+                      className="flex items-center gap-2 rounded-xl px-3 py-2 text-xs font-semibold text-[#FF5A2C] hover:bg-[#FF5A2C]/10"
+                    >
+                      <ShieldCheck size={14} /> Panel Super Admin
+                    </Link>
+                  )}
+                  <Link
+                    to="/"
+                    onClick={() => setMenuOpen(false)}
+                    className={`flex items-center gap-2 rounded-xl px-3 py-2 text-xs font-medium ${dark ? 'hover:bg-white/10' : 'hover:bg-neutral-100'}`}
+                  >
+                    <Globe size={14} /> Landing Page
+                  </Link>
+                  <hr className={`my-1.5 ${dark ? 'border-white/10' : 'border-neutral-100'}`} />
+                  <button
+                    type="button"
+                    onClick={handleLogout}
+                    className="flex w-full items-center gap-2 rounded-xl px-3 py-2 text-xs font-medium text-rose-600 hover:bg-rose-50/80"
+                  >
+                    <LogOut size={14} /> Keluar
+                  </button>
+                </div>
+              )}
+            </div>
           </div>
+        </header>
+
+        {/* Mobile Nav Pills */}
+        <div className="mt-4 flex gap-1.5 overflow-x-auto pb-1 md:hidden">
+          {navLinks.map((item) => (
+            <Link
+              key={item.to}
+              to={item.to}
+              className={`shrink-0 rounded-full px-3.5 py-1.5 text-xs font-medium transition ${
+                item.match ? 'bg-[#18181B] text-white' : `${pillBg} ${mutedText}`
+              }`}
+            >
+              {item.label}
+            </Link>
+          ))}
         </div>
-      </header>
-      <main className="mx-auto max-w-6xl px-4 py-6 sm:px-6">{children}</main>
+
+        {/* BODY: LEFT FLOATING RAIL + MAIN CONTENT */}
+        <div className="mt-6 flex gap-5">
+          {/* Left Floating Icon Rail */}
+          <aside className="hidden w-14 shrink-0 flex-col items-center justify-between lg:flex">
+            <div className="flex flex-col items-center gap-4">
+              {/* Theme toggle pill */}
+              <div className={`flex flex-col items-center gap-1 rounded-full p-1.5 ${pillBg}`}>
+                <button
+                  type="button"
+                  onClick={() => setDark(false)}
+                  title="Mode Terang"
+                  className={`rounded-full p-2 transition ${!dark ? 'bg-[#F4F5F7] text-[#FF5A2C]' : 'text-zinc-400 hover:text-white'}`}
+                >
+                  <Sun size={15} />
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setDark(true)}
+                  title="Mode Gelap"
+                  className={`rounded-full p-2 transition ${dark ? 'bg-white/15 text-[#FF7A52]' : 'text-neutral-400 hover:text-neutral-700'}`}
+                >
+                  <Moon size={15} />
+                </button>
+              </div>
+
+              {/* Icon nav pill */}
+              <div className={`flex flex-col items-center gap-1.5 rounded-full p-1.5 ${pillBg}`}>
+                {navLinks.map((item) => {
+                  const Icon = item.icon
+                  return (
+                    <Link
+                      key={item.to}
+                      to={item.to}
+                      title={item.label}
+                      className={`flex h-10 w-10 items-center justify-center rounded-full transition ${
+                        item.match
+                          ? dark
+                            ? 'bg-white text-neutral-900 shadow-sm'
+                            : 'bg-[#18181B] text-white shadow-sm'
+                          : `${mutedText} hover:bg-black/5`
+                      }`}
+                    >
+                      <Icon size={17} />
+                    </Link>
+                  )
+                })}
+              </div>
+            </div>
+
+            {/* Bottom pill */}
+            <div className={`mt-6 flex flex-col items-center gap-1.5 rounded-full p-1.5 ${pillBg}`}>
+              <Link
+                to="/contoh"
+                title="Contoh Desain"
+                className={`flex h-10 w-10 items-center justify-center rounded-full ${mutedText} hover:text-[#FF5A2C]`}
+              >
+                <HelpCircle size={17} />
+              </Link>
+              <button
+                type="button"
+                onClick={handleLogout}
+                title="Keluar"
+                className={`flex h-10 w-10 items-center justify-center rounded-full ${mutedText} hover:text-rose-500`}
+              >
+                <LogOut size={17} />
+              </button>
+            </div>
+          </aside>
+
+          {/* Main Area */}
+          <main className="min-w-0 flex-1">
+            {title && (
+              <div className="mb-5">
+                <h1 className="text-2xl font-bold tracking-tight">{title}</h1>
+              </div>
+            )}
+            <div className={dark ? 'text-neutral-900' : ''}>{children}</div>
+          </main>
+        </div>
+      </div>
     </div>
   )
 }
