@@ -12,6 +12,7 @@ import {
 } from 'lucide-react'
 import { supabase } from '@/lib/supabase'
 import { buildGuestWaMessage, formatGuestListForWa, guestUrl, waLink } from '@/lib/wa'
+import NotFound from '@/pages/NotFound'
 import type { GuestRow } from '@/types/db'
 
 interface SharedPayload {
@@ -145,15 +146,7 @@ export default function SharedGuestsPage() {
   }
 
   if (data === null) {
-    return (
-      <div className="flex min-h-dvh flex-col items-center justify-center bg-[#F6F8FB] px-6 text-center">
-        <p className="text-xs font-semibold tracking-[0.25em] text-neutral-400 uppercase">Link Tidak Valid</p>
-        <h1 className="mt-2 text-xl font-semibold text-neutral-900">Akses Daftar Tamu Tidak Tersedia</h1>
-        <p className="mt-2 max-w-sm text-xs text-neutral-500">
-          Link berbagi ini tidak ditemukan atau sudah dinonaktifkan oleh admin undangan.
-        </p>
-      </div>
-    )
+    return <NotFound message="Link berbagi daftar tamu ini tidak ditemukan atau sudah dinonaktifkan oleh admin undangan." />
   }
 
   const totalCount = guests.length
