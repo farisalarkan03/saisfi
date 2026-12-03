@@ -125,68 +125,65 @@ export default function InvitationsPage() {
       actions={
         <Link
           to="/admin/invitations/new"
-          className="inline-flex items-center gap-1.5 rounded-full bg-[#111315] px-4 py-2 text-xs font-semibold text-white shadow-xs transition hover:bg-emerald-600"
+          className="inline-flex items-center gap-1.5 rounded-full bg-[#D9F95F] px-3.5 py-2 text-xs font-bold text-[#111315] shadow-xs transition hover:brightness-95 sm:px-4"
         >
-          <Plus size={14} /> Buat Undangan
+          <Plus size={14} /> <span className="hidden sm:inline">Buat Undangan</span><span className="sm:hidden">Buat</span>
         </Link>
       }
     >
-      {/* Greeting Header ala Finexy */}
-      <div className="mb-6">
-        <h1 className="text-2xl font-bold tracking-tight text-neutral-900 sm:text-3xl">
+      {/* Greeting Header ala SuperAdmin */}
+      <div className="mb-5">
+        <h1 className="truncate text-xl font-bold tracking-tight sm:text-3xl">
           {getGreeting()}, {firstName}
         </h1>
-        <p className="mt-1 text-xs text-neutral-500 sm:text-sm">
-          Kelola desain undangan pernikahan digital, daftar tamu, dan statistik sebaran Anda.
-        </p>
       </div>
 
       {/* Ringkasan KPI Bento (Finexy style) */}
-      <div className="mb-6 grid grid-cols-2 gap-4 lg:grid-cols-4">
-        <div className="rounded-[24px] bg-[#D9F95F] p-5 text-[#111315] shadow-sm">
-          <div className="flex items-center justify-between">
-            <span className="text-xs font-semibold text-[#111315]/80">Total Undangan</span>
-            <span className="flex h-8 w-8 items-center justify-center rounded-full bg-[#111315]/10">
-              <Heart size={15} />
+      <div className="mb-6 grid grid-cols-2 gap-2.5 sm:gap-4 lg:grid-cols-4">
+        <div className="min-w-0 rounded-[20px] bg-[#D9F95F] p-3.5 text-[#111315] shadow-sm sm:rounded-[24px] sm:p-5">
+          <div className="flex items-center justify-between gap-1.5">
+            <span className="truncate text-[11px] font-semibold text-[#111315]/80 sm:text-xs">Total Undangan</span>
+            <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#111315]/10 sm:h-8 sm:w-8">
+              <Heart size={14} />
             </span>
           </div>
-          <p className="mt-3 text-3xl font-extrabold tabular-nums">{items.length}</p>
-          <p className="mt-1.5 inline-flex items-center rounded-full bg-[#111315]/10 px-2.5 py-0.5 text-[10px] font-semibold">
-            {publishedCount} dipublikasikan
+          <p className="mt-2.5 text-2xl font-extrabold tabular-nums sm:mt-3 sm:text-3xl">{items.length}</p>
+          <p className="mt-1.5 inline-flex max-w-full items-center truncate rounded-full bg-[#111315]/10 px-2 py-0.5 text-[10px] font-semibold">
+            {publishedCount} publik
           </p>
         </div>
 
-        <div className="rounded-[24px] border border-black/[0.04] bg-white p-5 shadow-[0_2px_14px_rgba(0,0,0,0.03)]">
-          <div className="flex items-center justify-between">
-            <span className="text-xs font-medium text-neutral-500">Total Tamu</span>
-            <span className="flex h-8 w-8 items-center justify-center rounded-full bg-[#F6F8FB] text-neutral-700">
-              <Users size={15} />
+        <div className="min-w-0 rounded-[20px] border border-black/[0.04] bg-white p-3.5 shadow-[0_2px_14px_rgba(0,0,0,0.03)] sm:rounded-[24px] sm:p-5">
+          <div className="flex items-center justify-between gap-1.5">
+            <span className="truncate text-[11px] font-medium text-neutral-500 sm:text-xs">Total Tamu</span>
+            <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#F6F8FB] text-neutral-700 sm:h-8 sm:w-8">
+              <Users size={14} />
             </span>
           </div>
-          <p className="mt-3 text-3xl font-extrabold text-neutral-900 tabular-nums">{totalGuests}</p>
-          <p className="mt-1.5 text-[11px] text-neutral-500">Terdaftar di semua acara</p>
+          <p className="mt-2.5 text-2xl font-extrabold text-neutral-900 tabular-nums sm:mt-3 sm:text-3xl">{totalGuests}</p>
+          <p className="mt-1.5 truncate text-[10px] text-neutral-500 sm:text-[11px]">Terdaftar di semua acara</p>
         </div>
 
-        <div className="rounded-[24px] border border-black/[0.04] bg-white p-5 shadow-[0_2px_14px_rgba(0,0,0,0.03)]">
-          <div className="flex items-center justify-between">
-            <span className="text-xs font-medium text-neutral-500">WA Terkirim</span>
-            <span className="flex h-8 w-8 items-center justify-center rounded-full bg-[#F6F8FB] text-neutral-700">
-              <Send size={15} />
+        <div className="min-w-0 rounded-[20px] border border-black/[0.04] bg-white p-3.5 shadow-[0_2px_14px_rgba(0,0,0,0.03)] sm:rounded-[24px] sm:p-5">
+          <div className="flex items-center justify-between gap-1.5">
+            <span className="truncate text-[11px] font-medium text-neutral-500 sm:text-xs">WA Terkirim</span>
+            <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#F6F8FB] text-neutral-700 sm:h-8 sm:w-8">
+              <Send size={14} />
             </span>
           </div>
-          <p className="mt-3 text-3xl font-extrabold text-neutral-900 tabular-nums">{totalSent}</p>
-          <p className="mt-1.5 text-[11px] text-emerald-600 font-medium">Siap pantau status baca</p>
+          <p className="mt-2.5 text-2xl font-extrabold text-neutral-900 tabular-nums sm:mt-3 sm:text-3xl">{totalSent}</p>
+          <p className="mt-1.5 truncate text-[10px] font-medium text-emerald-600 sm:text-[11px]">Siap pantau status baca</p>
         </div>
 
-        <div className="rounded-[24px] border border-black/[0.04] bg-white p-5 shadow-[0_2px_14px_rgba(0,0,0,0.03)]">
-          <div className="flex items-center justify-between">
-            <span className="text-xs font-medium text-neutral-500">Undangan Dibuka</span>
-            <span className="flex h-8 w-8 items-center justify-center rounded-full bg-[#F6F8FB] text-neutral-700">
-              <Eye size={15} />
+        <div className="min-w-0 rounded-[20px] border border-black/[0.04] bg-white p-3.5 shadow-[0_2px_14px_rgba(0,0,0,0.03)] sm:rounded-[24px] sm:p-5">
+          <div className="flex items-center justify-between gap-1.5">
+            <span className="truncate text-[11px] font-medium text-neutral-500 sm:text-xs">Undangan Dibuka</span>
+            <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#F6F8FB] text-neutral-700 sm:h-8 sm:w-8">
+              <Eye size={14} />
             </span>
           </div>
-          <p className="mt-3 text-3xl font-extrabold text-neutral-900 tabular-nums">{totalOpened}</p>
-          <p className="mt-1.5 text-[11px] text-neutral-500">Tamu sudah membuka link</p>
+          <p className="mt-2.5 text-2xl font-extrabold text-neutral-900 tabular-nums sm:mt-3 sm:text-3xl">{totalOpened}</p>
+          <p className="mt-1.5 truncate text-[10px] text-neutral-500 sm:text-[11px]">Tamu sudah membuka link</p>
         </div>
       </div>
 

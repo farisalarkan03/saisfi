@@ -58,25 +58,25 @@ export default function AdminLayout({
   const mutedText = dark ? 'text-zinc-400' : 'text-neutral-500'
 
   return (
-    <div className={`min-h-dvh transition-colors duration-200 ${shellBg}`}>
-      <div className="mx-auto max-w-[1440px] px-4 py-4 sm:px-6 sm:py-5">
+    <div className={`min-h-dvh overflow-x-hidden transition-colors duration-200 ${shellBg}`}>
+      <div className="mx-auto max-w-[1440px] px-3 pt-3 pb-24 sm:px-6 sm:py-5 lg:pb-6">
         {/* TOP FLOATING FINEXY BAR */}
-        <header className="flex flex-wrap items-center justify-between gap-3">
+        <header className="flex items-center justify-between gap-2 sm:gap-3">
           {/* Brand */}
-          <Link to="/admin/invitations" className="flex items-center gap-2.5">
-            <div className="flex h-10 w-10 items-center justify-center rounded-full bg-[#D9F95F] text-[#111315] shadow-sm">
-              <Heart size={18} className="fill-[#111315]" />
+          <Link to="/admin/invitations" className="flex min-w-0 items-center gap-2 sm:gap-2.5">
+            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#D9F95F] text-[#111315] shadow-sm sm:h-10 sm:w-10">
+              <Heart size={16} className="fill-[#111315] sm:h-[18px] sm:w-[18px]" />
             </div>
-            <div>
-              <span className="text-lg font-bold tracking-tight">SAISFI</span>
-              <span className="ml-1.5 rounded-full bg-[#D9F95F] px-2 py-0.5 text-[10px] font-bold text-[#111315]">
-                {isSuperAdmin ? 'Super Admin' : 'Dashboard'}
+            <div className="flex min-w-0 items-center gap-1.5">
+              <span className="text-base font-bold tracking-tight sm:text-lg">SAISFI</span>
+              <span className="truncate rounded-full bg-[#D9F95F] px-2 py-0.5 text-[10px] font-bold text-[#111315]">
+                {isSuperAdmin ? 'Admin' : 'Member'}
               </span>
             </div>
           </Link>
 
           {/* Center Floating Pill Nav */}
-          <nav className={`hidden items-center gap-1 rounded-full p-1.5 md:flex ${pillBg}`}>
+          <nav className={`hidden items-center gap-1 rounded-full p-1.5 lg:flex ${pillBg}`}>
             {navLinks.map((item) => (
               <Link
                 key={item.to}
@@ -96,8 +96,8 @@ export default function AdminLayout({
           </nav>
 
           {/* Right Actions + Profile Pill */}
-          <div className="flex items-center gap-2.5">
-            {actions && <div className="flex items-center gap-2">{actions}</div>}
+          <div className="flex shrink-0 items-center gap-1.5 sm:gap-2.5">
+            {actions && <div className="flex items-center gap-1.5">{actions}</div>}
 
             <div className="relative">
               <button
@@ -142,6 +142,17 @@ export default function AdminLayout({
                   >
                     <Globe size={14} /> Landing Page
                   </Link>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setDark(!dark)
+                      setMenuOpen(false)
+                    }}
+                    className={`flex w-full items-center gap-2 rounded-xl px-3 py-2 text-xs font-medium lg:hidden ${dark ? 'hover:bg-white/10' : 'hover:bg-neutral-100'}`}
+                  >
+                    {dark ? <Sun size={14} className="text-[#D9F95F]" /> : <Moon size={14} />}
+                    {dark ? 'Mode Terang' : 'Mode Gelap'}
+                  </button>
                   <hr className={`my-1.5 ${dark ? 'border-white/10' : 'border-neutral-100'}`} />
                   <button
                     type="button"
@@ -156,23 +167,8 @@ export default function AdminLayout({
           </div>
         </header>
 
-        {/* Mobile Nav Pills */}
-        <div className="mt-4 flex gap-1.5 overflow-x-auto pb-1 md:hidden">
-          {navLinks.map((item) => (
-            <Link
-              key={item.to}
-              to={item.to}
-              className={`shrink-0 rounded-full px-3.5 py-1.5 text-xs font-medium transition ${
-                item.match ? 'bg-[#111315] text-white' : `${pillBg} ${mutedText}`
-              }`}
-            >
-              {item.label}
-            </Link>
-          ))}
-        </div>
-
         {/* BODY: LEFT FLOATING RAIL + MAIN CONTENT */}
-        <div className="mt-6 flex gap-5">
+        <div className="mt-4 flex gap-5 sm:mt-6">
           {/* Left Floating Icon Rail */}
           <aside className="hidden w-14 shrink-0 flex-col items-center justify-between lg:flex">
             <div className="flex flex-col items-center gap-4">
@@ -251,6 +247,34 @@ export default function AdminLayout({
           </main>
         </div>
       </div>
+
+      {/* FLOATING PILL BOTTOM NAVIGATION KHUSUS MOBILE (< lg) */}
+      <nav
+        className={`fixed bottom-[max(1rem,env(safe-area-inset-bottom))] left-1/2 z-40 -translate-x-1/2 rounded-full p-1.5 shadow-[0_8px_30px_rgba(0,0,0,0.12)] backdrop-blur-md lg:hidden ${pillBg}`}
+      >
+        <div className="flex items-center gap-1.5">
+          {navLinks.map((item) => {
+            const Icon = item.icon
+            return (
+              <Link
+                key={item.to}
+                to={item.to}
+                title={item.label}
+                aria-label={item.label}
+                className={`flex h-11 w-11 items-center justify-center rounded-full transition ${
+                  item.match
+                    ? dark
+                      ? 'bg-white text-neutral-900 shadow-sm'
+                      : 'bg-[#111315] text-white shadow-sm'
+                    : `${mutedText} hover:bg-black/5`
+                }`}
+              >
+                <Icon size={18} />
+              </Link>
+            )
+          })}
+        </div>
+      </nav>
     </div>
   )
 }
