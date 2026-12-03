@@ -42,7 +42,7 @@ import { useDashboardTheme } from '@/hooks/useDashboardTheme'
 import { useProfile } from '@/hooks/useProfile'
 import { getPlan, type PlanCode } from '@/lib/plans'
 import { supabase } from '@/lib/supabase'
-import { validateInvitationSlug } from '@/lib/slug'
+import { buildSlugSuggestions, validateInvitationSlug, withShortCode } from '@/lib/slug'
 import { FONT_BODY_OPTIONS, FONT_HEADING_OPTIONS } from '@/lib/theme'
 import { ColorField, DateField, SelectField, TextAreaField, TextField } from '@/sections/fields/Fields'
 import { ImageField } from '@/sections/fields/ImageField'
@@ -902,12 +902,39 @@ export default function BuilderPage() {
                   value={draft.title}
                   onChange={(title) => patchDraft({ title })}
                 />
-                <TextField
-                  label="Slug URL"
-                  value={draft.slug}
-                  onChange={(slug) => patchDraft({ slug: slug.toLowerCase().trim() })}
-                  hint={`URL publik: ${window.location.origin}/${draft.slug}`}
-                />
+                <div className="space-y-1.5">
+                  <TextField
+                    label="Slug URL"
+                    value={draft.slug}
+                    onChange={(slug) => patchDraft({ slug: slug.toLowerCase().replace(/[^a-z0-9-]/g, '') })}
+                    hint={`URL publik: ${window.location.origin}/${draft.slug}`}
+                  />
+                  {saveError?.includes('sudah digunakan') && (
+                    <div className="rounded-xl border border-rose-200 bg-rose-50 p-2.5 text-[11px] text-rose-800">
+                      <p className="font-semibold">{saveError}</p>
+                      <p className="mt-1 text-rose-700">Klik salah satu variasi unik di bawah:</p>
+                      <div className="mt-1.5 flex flex-wrap gap-1.5">
+                        {buildSlugSuggestions(draft.title || draft.slug).map((alt) => (
+                          <button
+                            key={alt}
+                            type="button"
+                            onClick={() => patchDraft({ slug: alt })}
+                            className="rounded-full border border-rose-300 bg-white px-2.5 py-0.5 font-mono text-[11px] font-semibold text-neutral-800 hover:bg-[#D9F95F]"
+                          >
+                            /{alt}
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+                  )}
+                  <button
+                    type="button"
+                    onClick={() => patchDraft({ slug: withShortCode(draft.title || draft.slug) })}
+                    className="text-[11px] font-semibold text-emerald-700 hover:underline"
+                  >
+                    + Buat variasi slug unik otomatis
+                  </button>
+                </div>
                 <DateField
                   label="Tanggal Utama Acara (opsional)"
                   mode="datetime"

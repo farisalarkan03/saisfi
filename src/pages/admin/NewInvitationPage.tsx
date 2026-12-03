@@ -1,9 +1,15 @@
 import { useEffect, useState, type FormEvent } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
-import { ArrowLeft, Check, Loader2 } from 'lucide-react'
+import { ArrowLeft, Check, CheckCircle2, Loader2, Shuffle, Sparkles } from 'lucide-react'
 import { nanoid } from 'nanoid'
 import AdminLayout from '@/components/AdminLayout'
-import { slugify, validateInvitationSlug } from '@/lib/slug'
+import {
+  buildSlugSuggestions,
+  checkInvitationSlugAvailability,
+  slugify,
+  validateInvitationSlug,
+  withShortCode,
+} from '@/lib/slug'
 import { supabase } from '@/lib/supabase'
 import { styleOf } from '@/templates'
 import type { TemplateRow } from '@/types/db'
@@ -15,6 +21,10 @@ export default function NewInvitationPage() {
   const [title, setTitle] = useState('')
   const [slug, setSlug] = useState('')
   const [slugEdited, setSlugEdited] = useState(false)
+  const [checkingSlug, setCheckingSlug] = useState(false)
+  const [slugStatus, setSlugStatus] = useState<'idle' | 'available' | 'taken' | 'auto_adjusted'>('idle')
+  const [takenOriginal, setTakenOriginal] = useState<string | null>(null)
+  const [suggestions, setSuggestions] = useState<string[]>([])
   const [loading, setLoading] = useState(true)
   const [creating, setCreating] = useState(false)
   const [error, setError] = useState<string | null>(null)
@@ -40,9 +50,57 @@ export default function NewInvitationPage() {
   function handleTitleChange(val: string) {
     setTitle(val)
     if (!slugEdited) {
-      setSlug(slugify(val))
+      const next = slugify(val)
+      setSlug(next)
+      setTakenOriginal(null)
+      setSlugStatus('idle')
     }
   }
+
+  // Cek ketersediaan slug secara otomatis & sesuaikan bila nama pasaran (mis. Budi & Siti) sudah dipakai
+  useEffect(() => {
+    const clean = slug.trim().toLowerCase()
+    if (!clean || validateInvitationSlug(clean)) {
+      setSlugStatus('idle')
+      setSuggestions([])
+      return
+    }
+
+    let cancelled = false
+    setCheckingSlug(true)
+
+    const t = setTimeout(async () => {
+      const res = await checkInvitationSlugAvailability(clean)
+      if (cancelled) return
+      setCheckingSlug(false)
+
+      if (!res.rpcAvailable) {
+        setSlugStatus('idle')
+        setSuggestions(res.alternatives)
+        return
+      }
+
+      if (res.available) {
+        setSlugStatus((prev) => (prev === 'auto_adjusted' && takenOriginal ? 'auto_adjusted' : 'available'))
+        setSuggestions(res.alternatives)
+      } else {
+        setSuggestions(res.alternatives)
+        if (!slugEdited && res.suggested && res.suggested !== clean) {
+          // Otomatis pilihkan slug unik yang cantik agar tidak bentrok
+          setTakenOriginal(clean)
+          setSlug(res.suggested)
+          setSlugStatus('auto_adjusted')
+        } else {
+          setSlugStatus('taken')
+        }
+      }
+    }, 350)
+
+    return () => {
+      cancelled = true
+      clearTimeout(t)
+    }
+  }, [slug, slugEdited, takenOriginal])
 
   async function handleSubmit(e: FormEvent) {
     e.preventDefault()
@@ -50,10 +108,10 @@ export default function NewInvitationPage() {
     if (!tpl) return setError('Pilih template terlebih dahulu')
 
     const cleanTitle = title.trim()
-    const cleanSlug = slug.trim().toLowerCase()
+    const initialSlug = slug.trim().toLowerCase()
     if (!cleanTitle) return setError('Judul pasangan wajib diisi')
 
-    const slugErr = validateInvitationSlug(cleanSlug)
+    const slugErr = validateInvitationSlug(initialSlug)
     if (slugErr) return setError(slugErr)
 
     setCreating(true)
@@ -66,28 +124,50 @@ export default function NewInvitationPage() {
 
       const sections = tpl.default_sections.map((s) => ({ ...s, id: nanoid(8) }))
 
-      const { data, error: insertErr } = await supabase
-        .from('invitations')
-        .insert({
-          owner_id: user.id,
-          slug: cleanSlug,
-          title: cleanTitle,
-          template_id: tpl.id,
-          theme: tpl.default_theme,
-          sections,
-          meta: { ogTitle: '', ogDescription: '', ogImage: '' },
-        })
-        .select('id')
-        .single()
+      // Daftar kandidat slug: coba pilihan user dulu, jika bentrok otomatis fallback ke variasi cantik / kode unik
+      const fallbackQueue = [
+        initialSlug,
+        ...suggestions.filter((s) => s !== initialSlug),
+        ...buildSlugSuggestions(cleanTitle).filter((s) => s !== initialSlug),
+        withShortCode(initialSlug),
+        withShortCode(cleanTitle),
+      ]
 
-      if (insertErr) {
-        if (insertErr.code === '23505') {
-          throw new Error(`Slug "${cleanSlug}" sudah dipakai. Silakan gunakan slug lain.`)
+      let createdId: string | null = null
+      let lastErr: Error | null = null
+
+      for (const candidate of fallbackQueue) {
+        if (validateInvitationSlug(candidate)) continue
+        const { data, error: insertErr } = await supabase
+          .from('invitations')
+          .insert({
+            owner_id: user.id,
+            slug: candidate,
+            title: cleanTitle,
+            template_id: tpl.id,
+            theme: tpl.default_theme,
+            sections,
+            meta: { ogTitle: '', ogDescription: '', ogImage: '' },
+          })
+          .select('id')
+          .single()
+
+        if (!insertErr && data) {
+          createdId = data.id
+          break
+        }
+        if (insertErr?.code === '23505') {
+          lastErr = new Error(`Slug "${candidate}" sudah dipakai.`)
+          continue
         }
         throw insertErr
       }
 
-      navigate(`/admin/invitations/${data.id}/builder`)
+      if (!createdId) {
+        throw lastErr ?? new Error('Gagal menemukan slug unik, silakan coba lagi.')
+      }
+
+      navigate(`/admin/invitations/${createdId}/builder`)
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Gagal membuat undangan')
     } finally {
@@ -101,7 +181,7 @@ export default function NewInvitationPage() {
       actions={
         <Link
           to="/admin/invitations"
-          className="inline-flex items-center gap-1 rounded-lg border border-neutral-200 px-3 py-1.5 text-xs font-medium text-neutral-700 hover:bg-neutral-100"
+          className="inline-flex items-center gap-1 rounded-full border border-neutral-200 bg-white px-3.5 py-1.5 text-xs font-semibold text-neutral-700 hover:bg-neutral-100"
         >
           <ArrowLeft size={14} /> Kembali
         </Link>
@@ -111,46 +191,120 @@ export default function NewInvitationPage() {
         <p className="py-12 text-center text-sm text-neutral-500">Memuat template…</p>
       ) : (
         <form onSubmit={handleSubmit} className="mx-auto max-w-3xl space-y-6">
-          <div className="rounded-2xl border border-neutral-200 bg-white p-6 shadow-xs space-y-4">
-            <h2 className="text-base font-semibold">1. Informasi Undangan</h2>
+          <div className="space-y-4 rounded-[24px] border border-black/[0.04] bg-white p-6 shadow-[0_2px_14px_rgba(0,0,0,0.03)]">
+            <h2 className="text-base font-bold">1. Informasi Undangan</h2>
             <div className="grid gap-4 sm:grid-cols-2">
-              <label className="block space-y-1">
-                <span className="text-xs font-medium text-neutral-700">Nama Pasangan / Judul</span>
+              <label className="block space-y-1.5">
+                <span className="text-xs font-semibold text-neutral-700">Nama Pasangan / Judul</span>
                 <input
                   type="text"
                   required
                   value={title}
                   onChange={(e) => handleTitleChange(e.target.value)}
-                  placeholder="Rani & Budi"
-                  className="w-full rounded-lg border border-neutral-300 px-3 py-2 text-sm focus:border-neutral-900 focus:outline-none"
+                  placeholder="Budi & Siti"
+                  className="w-full rounded-xl border border-neutral-300 px-3.5 py-2.5 text-sm focus:border-[#111315] focus:outline-none"
                 />
               </label>
 
-              <label className="block space-y-1">
-                <span className="text-xs font-medium text-neutral-700">Slug URL Undangan</span>
-                <div className="flex items-center rounded-lg border border-neutral-300 focus-within:border-neutral-900">
-                  <span className="pl-3 text-xs text-neutral-400">/</span>
+              <div className="space-y-1.5">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-xs font-semibold text-neutral-700">Slug URL Undangan</span>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setSlugEdited(true)
+                      setTakenOriginal(null)
+                      setSlug(withShortCode(title || slug || 'undangan'))
+                    }}
+                    className="inline-flex items-center gap-1 text-[11px] font-semibold text-emerald-700 hover:underline"
+                    title="Tambahkan kode unik pendek agar pasti tidak bentrok"
+                  >
+                    <Shuffle size={11} /> Kode Unik
+                  </button>
+                </div>
+
+                <div
+                  className={`flex items-center rounded-xl border px-3 transition ${
+                    slugStatus === 'taken'
+                      ? 'border-rose-400 bg-rose-50/40'
+                      : slugStatus === 'available' || slugStatus === 'auto_adjusted'
+                        ? 'border-emerald-500/70 bg-white'
+                        : 'border-neutral-300 bg-white focus-within:border-[#111315]'
+                  }`}
+                >
+                  <span className="text-xs text-neutral-400">/</span>
                   <input
                     type="text"
                     required
                     value={slug}
                     onChange={(e) => {
                       setSlugEdited(true)
-                      setSlug(e.target.value.toLowerCase())
+                      setTakenOriginal(null)
+                      setSlug(e.target.value.toLowerCase().replace(/[^a-z0-9-]/g, ''))
                     }}
-                    placeholder="rani-budi"
-                    className="w-full rounded-lg px-2 py-2 font-mono text-sm focus:outline-none"
+                    placeholder="budi-siti"
+                    className="w-full bg-transparent px-1.5 py-2.5 font-mono text-sm focus:outline-none"
                   />
+                  {checkingSlug ? (
+                    <Loader2 size={14} className="shrink-0 animate-spin text-neutral-400" />
+                  ) : slugStatus === 'available' || slugStatus === 'auto_adjusted' ? (
+                    <CheckCircle2 size={15} className="shrink-0 text-emerald-600" />
+                  ) : null}
                 </div>
-                <span className="block text-[11px] text-neutral-500">
-                  Huruf kecil, angka, dan tanda hubung (-). Contoh: rani-budi-2027
-                </span>
-              </label>
+
+                {slugStatus === 'auto_adjusted' && takenOriginal ? (
+                  <p className="flex items-start gap-1.5 text-[11px] text-emerald-700">
+                    <Sparkles size={13} className="mt-0.5 shrink-0" />
+                    <span>
+                      Link <code className="font-mono">/{takenOriginal}</code> sudah dipakai pasangan lain — otomatis
+                      disesuaikan ke <strong className="font-mono">/{slug}</strong> yang tersedia.
+                    </span>
+                  </p>
+                ) : slugStatus === 'taken' ? (
+                  <p className="text-[11px] font-medium text-rose-600">
+                    Link <code className="font-mono">/{slug}</code> sudah dipakai pasangan lain. Pilih salah satu saran
+                    di bawah:
+                  </p>
+                ) : slugStatus === 'available' && slug ? (
+                  <p className="text-[11px] font-medium text-emerald-700">
+                    Link <code className="font-mono">/{slug}</code> tersedia dan siap digunakan.
+                  </p>
+                ) : (
+                  <span className="block text-[11px] text-neutral-500">
+                    Jika nama sama (mis. Budi &amp; Siti), sistem otomatis memilihkan variasi unik.
+                  </span>
+                )}
+
+                {(slugStatus === 'taken' || slugStatus === 'auto_adjusted') && suggestions.length > 0 && (
+                  <div className="flex flex-wrap items-center gap-1.5 pt-1">
+                    <span className="text-[10px] font-semibold text-neutral-500">Pilihan lain:</span>
+                    {suggestions.map((alt) => (
+                      <button
+                        key={alt}
+                        type="button"
+                        onClick={() => {
+                          setSlugEdited(true)
+                          setTakenOriginal(null)
+                          setSlug(alt)
+                          setSlugStatus('available')
+                        }}
+                        className={`rounded-full border px-2.5 py-0.5 font-mono text-[11px] transition ${
+                          alt === slug
+                            ? 'border-[#111315] bg-[#D9F95F] font-bold text-[#111315]'
+                            : 'border-neutral-200 bg-[#F6F8FB] text-neutral-700 hover:border-[#111315]'
+                        }`}
+                      >
+                        /{alt}
+                      </button>
+                    ))}
+                  </div>
+                )}
+              </div>
             </div>
           </div>
 
-          <div className="rounded-2xl border border-neutral-200 bg-white p-6 shadow-xs space-y-4">
-            <h2 className="text-base font-semibold">2. Pilih Template</h2>
+          <div className="space-y-4 rounded-[24px] border border-black/[0.04] bg-white p-6 shadow-[0_2px_14px_rgba(0,0,0,0.03)]">
+            <h2 className="text-base font-bold">2. Pilih Template</h2>
             <div className="grid gap-4 sm:grid-cols-3">
               {templates.map((tpl) => {
                 const active = tpl.id === selectedId
@@ -159,19 +313,19 @@ export default function NewInvitationPage() {
                     key={tpl.id}
                     type="button"
                     onClick={() => setSelectedId(tpl.id)}
-                    className={`relative flex flex-col rounded-xl border p-4 text-left transition ${
+                    className={`relative flex flex-col rounded-2xl border p-4 text-left transition ${
                       active
-                        ? 'border-neutral-900 ring-2 ring-neutral-900/10'
+                        ? 'border-[#111315] ring-2 ring-[#D9F95F]'
                         : 'border-neutral-200 hover:border-neutral-400'
                     }`}
                   >
                     {active && (
-                      <span className="absolute top-3 right-3 flex h-5 w-5 items-center justify-center rounded-full bg-[#111315] text-white">
-                        <Check size={12} />
+                      <span className="absolute top-3 right-3 flex h-5 w-5 items-center justify-center rounded-full bg-[#D9F95F] text-[#111315]">
+                        <Check size={12} strokeWidth={3} />
                       </span>
                     )}
                     <div
-                      className="relative mb-3 flex h-28 w-full flex-col items-center justify-center overflow-hidden rounded-lg border border-black/5 p-3"
+                      className="relative mb-3 flex h-28 w-full flex-col items-center justify-center overflow-hidden rounded-xl border border-black/5 p-3"
                       style={{ backgroundColor: tpl.default_theme.background, color: tpl.default_theme.text }}
                     >
                       <img
@@ -187,7 +341,7 @@ export default function NewInvitationPage() {
                           color: tpl.default_theme.primary,
                         }}
                       >
-                        Rizka &amp; Aal
+                        Angel &amp; Anton
                       </span>
                       <div className="relative z-10 mt-2 flex gap-1.5">
                         {[tpl.default_theme.primary, tpl.default_theme.secondary, tpl.default_theme.surface].map(
@@ -209,13 +363,13 @@ export default function NewInvitationPage() {
             </div>
           </div>
 
-          {error && <p className="rounded-lg bg-red-50 px-4 py-2.5 text-xs text-red-700">{error}</p>}
+          {error && <p className="rounded-xl bg-rose-50 px-4 py-2.5 text-xs text-rose-700">{error}</p>}
 
           <div className="flex justify-end">
             <button
               type="submit"
-              disabled={creating}
-              className="inline-flex items-center gap-2 rounded-lg bg-[#111315] px-5 py-2.5 text-sm font-medium text-white hover:bg-emerald-600 disabled:opacity-50"
+              disabled={creating || slugStatus === 'taken'}
+              className="inline-flex items-center gap-2 rounded-full bg-[#D9F95F] px-6 py-3 text-sm font-bold text-[#111315] shadow-sm transition hover:brightness-95 disabled:opacity-50"
             >
               {creating && <Loader2 size={15} className="animate-spin" />}
               {creating ? 'Membuat…' : 'Buat & Buka Builder'}

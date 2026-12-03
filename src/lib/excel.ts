@@ -52,8 +52,9 @@ export function parseGuestsBuffer(buf: ArrayBuffer): ParseResult {
       res.warnings.push({ row, reason: 'Nomor WA kosong' })
     }
 
-    const key = `${name.toLowerCase()}|${phone ?? ''}`
-    if (seen.has(key)) return void res.errors.push({ row, reason: 'Duplikat (nama dan nomor sama)' })
+    // Jika nomor WA kosong, bedakan berdasarkan grup agar dua tamu bernama sama (mis. "Budi" Keluarga & "Budi" Kantor) tetap masuk
+    const key = phone ? `${name.toLowerCase()}|${phone}` : `${name.toLowerCase()}||${(group ?? '').toLowerCase()}`
+    if (seen.has(key)) return void res.errors.push({ row, reason: 'Duplikat (nama dan nomor/grup sama)' })
     seen.add(key)
 
     res.valid.push({ name, phone, group })

@@ -35,14 +35,15 @@ import type { GuestRow, InvitationRow } from '@/types/db'
 
 type StatusFilter = 'all' | 'unsent' | 'sent' | 'unopened' | 'opened'
 
-async function importGuests(invitationId: string, rows: ParsedGuest[]) {
+async function importGuests(invitationId: string, rows: ParsedGuest[], existingSlugs: Set<string>) {
+  const used = new Set(existingSlugs)
   const make = () =>
     rows.map((r) => ({
       invitation_id: invitationId,
       name: r.name,
       phone: r.phone,
       group_name: r.group,
-      slug: guestSlug(r.name),
+      slug: guestSlug(r.name, used),
     }))
 
   const CHUNK = 500
@@ -53,7 +54,7 @@ async function importGuests(invitationId: string, rows: ParsedGuest[]) {
       const { error } = await supabase.from('guests').insert(chunk)
       if (!error) break
       if (error.code === '23505' && attempt < 2) {
-        chunk = chunk.map((c) => ({ ...c, slug: guestSlug(c.name) }))
+        chunk = chunk.map((c) => ({ ...c, slug: guestSlug(c.name, used) }))
         continue
       }
       throw error
@@ -266,7 +267,7 @@ export default function GuestsPage() {
     setImporting(true)
     setError(null)
     try {
-      await importGuests(id, importPreview.valid)
+      await importGuests(id, importPreview.valid, new Set(guests.map((g) => g.slug)))
       setImportPreview(null)
       await loadAll()
     } catch (err) {
@@ -320,19 +321,28 @@ export default function GuestsPage() {
         if (err) throw err
         setGuests((gs) => gs.map((x) => (x.id === editingGuest.id ? (data as GuestRow) : x)))
       } else {
-        const { data, error: err } = await supabase
-          .from('guests')
-          .insert({
-            invitation_id: id,
-            name: cleanName,
-            phone: cleanPhone,
-            group_name: formGroup.trim() || null,
-            slug: guestSlug(cleanName),
-          })
-          .select('*')
-          .single()
-        if (err) throw err
-        setGuests((gs) => [...gs, data as GuestRow])
+        const used = new Set(guests.map((g) => g.slug))
+        let inserted: GuestRow | null = null
+        for (let attempt = 0; attempt < 3; attempt++) {
+          const { data, error: err } = await supabase
+            .from('guests')
+            .insert({
+              invitation_id: id,
+              name: cleanName,
+              phone: cleanPhone,
+              group_name: formGroup.trim() || null,
+              slug: guestSlug(cleanName, used),
+            })
+            .select('*')
+            .single()
+          if (!err && data) {
+            inserted = data as GuestRow
+            break
+          }
+          if (err?.code === '23505' && attempt < 2) continue
+          if (err) throw err
+        }
+        if (inserted) setGuests((gs) => [...gs, inserted])
       }
       setShowAddModal(false)
     } catch (err) {
