@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { Link, useNavigate, useParams } from 'react-router-dom'
+import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import {
   DndContext,
   PointerSensor,
@@ -53,6 +53,7 @@ type MobilePane = 'sections' | 'preview' | 'editor'
 
 export default function BuilderPage() {
   const { id } = useParams<{ id: string }>()
+  const [searchParams, setSearchParams] = useSearchParams()
   const navigate = useNavigate()
   const { profile, isSuperAdmin } = useProfile()
   const { dark, setDark } = useDashboardTheme()
@@ -83,6 +84,58 @@ export default function BuilderPage() {
   const [showAddMenu, setShowAddMenu] = useState(false)
   const [showUpgradeModal, setShowUpgradeModal] = useState(false)
   const [publishing, setPublishing] = useState(false)
+  const [paymentBanner, setPaymentBanner] = useState<{ kind: 'pending' | 'paid'; text: string } | null>(null)
+
+  // Cek status pembayaran otomatis saat kembali dari Fintar Checkout (?payment=return&order=...)
+  useEffect(() => {
+    const paymentFlag = searchParams.get('payment')
+    const orderId = searchParams.get('order')
+    if (paymentFlag !== 'return' || !orderId || !id) return
+
+    let active = true
+    let attempts = 0
+    setPaymentBanner({ kind: 'pending', text: 'Memverifikasi pembayaran Fintar Anda…' })
+
+    const checkStatus = async () => {
+      attempts += 1
+      const { data: ord } = await supabase
+        .from('orders')
+        .select('payment_status, plan_code')
+        .eq('id', orderId)
+        .maybeSingle()
+
+      if (!active) return
+      if (ord?.payment_status === 'paid') {
+        const plan = ord.plan_code as PlanCode
+        patchDraft({
+          plan_code: plan,
+          revision_limit: plan === 'silver' ? 3 : null,
+        })
+        markSaved()
+        setPaymentBanner({
+          kind: 'paid',
+          text: `Pembayaran Fintar berhasil! Paket ${getPlan(plan).name} sudah aktif pada undangan ini.`,
+        })
+        searchParams.delete('payment')
+        searchParams.delete('order')
+        setSearchParams(searchParams, { replace: true })
+        return
+      }
+      if (attempts < 6) {
+        setTimeout(checkStatus, 2500)
+      } else {
+        setPaymentBanner({
+          kind: 'pending',
+          text: 'Pembayaran sedang diproses oleh Fintar. Muat ulang halaman dalam beberapa saat jika paket belum berubah.',
+        })
+      }
+    }
+
+    checkStatus()
+    return () => {
+      active = false
+    }
+  }, [searchParams, id])
 
   useEffect(() => {
     if (!id) return
@@ -416,6 +469,28 @@ export default function BuilderPage() {
           </div>
         </div>
       </header>
+
+      {/* Banner Konfirmasi Pembayaran Fintar */}
+      {paymentBanner && (
+        <div className="px-3 pt-2.5 sm:px-4">
+          <div
+            className={`flex items-center justify-between gap-3 rounded-2xl px-4 py-2.5 text-xs font-medium ${
+              paymentBanner.kind === 'paid'
+                ? 'border border-emerald-200 bg-emerald-50 text-emerald-800'
+                : 'border border-amber-200 bg-amber-50 text-amber-900'
+            }`}
+          >
+            <span>{paymentBanner.text}</span>
+            <button
+              type="button"
+              onClick={() => setPaymentBanner(null)}
+              className="text-[11px] font-semibold underline"
+            >
+              Tutup
+            </button>
+          </div>
+        </div>
+      )}
 
       {/* Switcher panel untuk layar kecil (< lg) */}
       <div className="px-3 pt-2.5 lg:hidden">

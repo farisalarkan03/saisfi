@@ -1,9 +1,9 @@
 import { useState } from 'react'
-import { Check, Crown, Loader2, MessageCircle, Sparkles, X } from 'lucide-react'
+import { Check, CreditCard, Crown, ExternalLink, Loader2, MessageCircle, Sparkles, X } from 'lucide-react'
 import { PAID_PLAN_LIST, formatRupiah, type PaidPlanCode, type PlanCode } from '@/lib/plans'
 import { supabase } from '@/lib/supabase'
 
-// Nomor WA admin SAISFI (ubah sesuai nomor admin aktif)
+// Nomor WA admin SAISFI untuk opsi konfirmasi manual / Terima Beres
 const ADMIN_WA_NUMBER = '6281234567890'
 
 export default function UpgradePlanModal({
@@ -24,27 +24,89 @@ export default function UpgradePlanModal({
   )
   const [serviceMode, setServiceMode] = useState<'self_service' | 'done_for_you'>('self_service')
   const [note, setNote] = useState('')
-  const [submitting, setSubmitting] = useState(false)
+  const [submittingMode, setSubmittingMode] = useState<'fintar' | 'manual' | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [createdOrderId, setCreatedOrderId] = useState<string | null>(null)
+  const [checkoutUrl, setCheckoutUrl] = useState<string | null>(null)
+  const [fallbackNotice, setFallbackNotice] = useState<string | null>(null)
 
   const planObj = PAID_PLAN_LIST.find((p) => p.code === selected)!
 
-  async function handleOrder() {
-    setSubmitting(true)
-    setError(null)
+  async function createOrderRow(): Promise<string> {
+    if (createdOrderId) return createdOrderId
     const { data, error: err } = await supabase.rpc('create_plan_order', {
       p_invitation_id: invitationId,
       p_plan_code: selected,
       p_service_mode: serviceMode,
       p_customer_note: note.trim() || null,
     })
-    setSubmitting(false)
-    if (err) {
-      setError(err.message)
-      return
+    if (err) throw new Error(err.message)
+    const id = (data as { id: string }).id
+    setCreatedOrderId(id)
+    return id
+  }
+
+  async function handleFintarPayment() {
+    setSubmittingMode('fintar')
+    setError(null)
+    setFallbackNotice(null)
+    try {
+      const orderId = await createOrderRow()
+      const {
+        data: { session },
+      } = await supabase.auth.getSession()
+      if (!session?.access_token) {
+        throw new Error('Sesi login berakhir, silakan login ulang.')
+      }
+
+      const res = await fetch('/api/create-payment', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${session.access_token}`,
+        },
+        body: JSON.stringify({ orderId, paymentMethod: 'all' }),
+      })
+
+      const json = (await res.json().catch(() => ({}))) as {
+        ok?: boolean
+        configured?: boolean
+        checkoutUrl?: string
+        message?: string
+        error?: string
+      }
+
+      if (res.status === 501 || json.configured === false) {
+        setFallbackNotice(
+          json.message ||
+            'Pembayaran otomatis Fintar belum diaktifkan di server. Silakan lanjutkan konfirmasi via WhatsApp Admin di bawah.',
+        )
+        setSubmittingMode(null)
+        return
+      }
+
+      if (!res.ok || !json.checkoutUrl) {
+        throw new Error(json.error || json.message || 'Gagal membuka halaman pembayaran Fintar')
+      }
+
+      setCheckoutUrl(json.checkoutUrl)
+      window.location.href = json.checkoutUrl
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Gagal memproses pembayaran')
+      setSubmittingMode(null)
     }
-    setCreatedOrderId((data as { id: string }).id)
+  }
+
+  async function handleManualOrder() {
+    setSubmittingMode('manual')
+    setError(null)
+    try {
+      await createOrderRow()
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Gagal membuat pesanan')
+    } finally {
+      setSubmittingMode(null)
+    }
   }
 
   const waText = encodeURIComponent(
@@ -53,28 +115,28 @@ export default function UpgradePlanModal({
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
-      <div className="max-h-[90dvh] w-full max-w-2xl overflow-y-auto rounded-2xl bg-white p-6 shadow-xl">
+      <div className="max-h-[90dvh] w-full max-w-2xl overflow-y-auto rounded-[24px] bg-white p-6 shadow-xl">
         <div className="flex items-start justify-between gap-3">
           <div>
             <h2 className="flex items-center gap-2 text-lg font-bold text-neutral-900">
-              <Crown size={18} className="text-amber-600" />
+              <Crown size={18} className="text-[#FF5A2C]" />
               Pilih Paket Undangan — {invitationTitle}
             </h2>
             <p className="mt-0.5 text-xs text-neutral-500">
-              Sekali bayar, undangan aktif selamanya tanpa masa berlaku.
+              Sekali bayar via QRIS / Virtual Account (Fintar), paket langsung aktif otomatis.
             </p>
           </div>
           <button
             type="button"
             onClick={onClose}
-            className="rounded-lg p-1.5 text-neutral-400 hover:bg-neutral-100 hover:text-neutral-700"
+            className="rounded-full p-1.5 text-neutral-400 hover:bg-neutral-100 hover:text-neutral-700"
           >
             <X size={18} />
           </button>
         </div>
 
         {createdOrderId ? (
-          <div className="mt-5 space-y-4 rounded-xl border border-emerald-200 bg-emerald-50/70 p-5 text-xs text-emerald-950">
+          <div className="mt-5 space-y-4 rounded-2xl border border-emerald-200 bg-emerald-50/70 p-5 text-xs text-emerald-950">
             <p className="flex items-center gap-2 text-sm font-bold text-emerald-800">
               <Sparkles size={16} /> Pesanan Berhasil Dibuat!
             </p>
@@ -83,22 +145,34 @@ export default function UpgradePlanModal({
               <br />
               Paket: <strong>{planObj.name}</strong> ({formatRupiah(planObj.priceIdr)})
             </p>
-            <p className="leading-relaxed text-emerald-900/90">
-              Klik tombol di bawah untuk konfirmasi pembayaran (QRIS / Transfer Bank) ke WhatsApp Admin SAISFI agar paket langsung diaktifkan pada undangan Anda.
-            </p>
+
+            {fallbackNotice && (
+              <p className="rounded-xl border border-amber-200 bg-amber-50 p-3 text-[11px] text-amber-900">
+                {fallbackNotice}
+              </p>
+            )}
+
             <div className="flex flex-wrap gap-2">
+              {checkoutUrl && (
+                <a
+                  href={checkoutUrl}
+                  className="inline-flex items-center gap-2 rounded-full bg-[#18181B] px-4 py-2.5 text-xs font-semibold text-white hover:bg-[#FF5A2C]"
+                >
+                  <ExternalLink size={14} /> Lanjutkan Bayar di Fintar (QRIS / VA)
+                </a>
+              )}
               <a
                 href={`https://wa.me/${ADMIN_WA_NUMBER}?text=${waText}`}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-2 rounded-lg bg-emerald-700 px-4 py-2.5 text-xs font-semibold text-white hover:bg-emerald-800"
+                className="inline-flex items-center gap-2 rounded-full bg-emerald-700 px-4 py-2.5 text-xs font-semibold text-white hover:bg-emerald-800"
               >
-                <MessageCircle size={15} /> Konfirmasi &amp; Bayar via WhatsApp
+                <MessageCircle size={15} /> Konfirmasi via WhatsApp Admin
               </a>
               <button
                 type="button"
                 onClick={onClose}
-                className="rounded-lg border border-emerald-300 bg-white px-4 py-2.5 text-xs font-medium text-emerald-900 hover:bg-emerald-100"
+                className="rounded-full border border-emerald-300 bg-white px-4 py-2.5 text-xs font-medium text-emerald-900 hover:bg-emerald-100"
               >
                 Tutup
               </button>
@@ -115,19 +189,19 @@ export default function UpgradePlanModal({
                     key={p.code}
                     type="button"
                     onClick={() => setSelected(p.code as PaidPlanCode)}
-                    className={`relative flex flex-col rounded-xl border p-4 text-left transition ${
+                    className={`relative flex flex-col rounded-2xl border p-4 text-left transition ${
                       active
-                        ? 'border-neutral-900 bg-neutral-50 ring-2 ring-neutral-900/10'
+                        ? 'border-[#18181B] bg-[#F8F8FA] ring-2 ring-[#FF5A2C]/25'
                         : 'border-neutral-200 hover:border-neutral-400'
                     }`}
                   >
                     {p.popular && (
-                      <span className="mb-1.5 inline-block w-fit rounded-full bg-amber-100 px-2 py-0.5 text-[10px] font-semibold text-amber-800">
+                      <span className="mb-1.5 inline-block w-fit rounded-full bg-[#FF5A2C]/15 px-2.5 py-0.5 text-[10px] font-bold text-[#FF5A2C]">
                         Terlaris
                       </span>
                     )}
                     <p className="text-sm font-bold text-neutral-900">{p.name}</p>
-                    <p className="mt-0.5 text-lg font-extrabold text-amber-700">{p.priceLabel}</p>
+                    <p className="mt-0.5 text-lg font-extrabold text-[#18181B]">{p.priceLabel}</p>
                     <p className="mt-1 text-[11px] leading-snug text-neutral-500">{p.tagline}</p>
                     <ul className="mt-3 space-y-1 text-[11px] text-neutral-700">
                       {p.features.slice(0, 5).map((f) => (
@@ -148,26 +222,26 @@ export default function UpgradePlanModal({
             </div>
 
             <div className="grid gap-3 sm:grid-cols-2">
-              <label className="flex cursor-pointer items-start gap-2.5 rounded-xl border border-neutral-200 p-3 text-xs">
+              <label className="flex cursor-pointer items-start gap-2.5 rounded-2xl border border-neutral-200 p-3 text-xs">
                 <input
                   type="radio"
                   name="serviceMode"
                   checked={serviceMode === 'self_service'}
                   onChange={() => setServiceMode('self_service')}
-                  className="mt-0.5"
+                  className="mt-0.5 accent-[#FF5A2C]"
                 />
                 <div>
                   <p className="font-semibold text-neutral-900">Edit Sendiri di Builder</p>
-                  <p className="text-[11px] text-neutral-500">Anda isi &amp; atur undangan langsung kapan saja.</p>
+                  <p className="text-[11px] text-neutral-500">Bayar QRIS/VA &amp; paket langsung aktif otomatis.</p>
                 </div>
               </label>
-              <label className="flex cursor-pointer items-start gap-2.5 rounded-xl border border-neutral-200 p-3 text-xs">
+              <label className="flex cursor-pointer items-start gap-2.5 rounded-2xl border border-neutral-200 p-3 text-xs">
                 <input
                   type="radio"
                   name="serviceMode"
                   checked={serviceMode === 'done_for_you'}
                   onChange={() => setServiceMode('done_for_you')}
-                  className="mt-0.5"
+                  className="mt-0.5 accent-[#FF5A2C]"
                 />
                 <div>
                   <p className="font-semibold text-neutral-900">Terima Beres Dibuatin Admin</p>
@@ -182,29 +256,39 @@ export default function UpgradePlanModal({
                 type="text"
                 value={note}
                 onChange={(e) => setNote(e.target.value)}
-                placeholder="mis. Mohon aktifkan cepat, acara minggu depan"
-                className="w-full rounded-lg border border-neutral-300 px-3 py-2 text-xs focus:border-neutral-900 focus:outline-none"
+                placeholder="mis. Mohon bantu setting musik & foto"
+                className="w-full rounded-xl border border-neutral-300 px-3 py-2 text-xs focus:border-neutral-900 focus:outline-none"
               />
             </label>
 
-            {error && <p className="rounded-lg bg-red-50 px-3 py-2 text-xs text-red-700">{error}</p>}
+            {error && <p className="rounded-xl bg-rose-50 px-3 py-2 text-xs text-rose-700">{error}</p>}
 
-            <div className="flex justify-end gap-2 border-t border-neutral-100 pt-4">
+            <div className="flex flex-wrap items-center justify-end gap-2 border-t border-neutral-100 pt-4">
               <button
                 type="button"
-                onClick={onClose}
-                className="rounded-lg border border-neutral-200 px-4 py-2 text-xs font-medium text-neutral-700 hover:bg-neutral-50"
+                disabled={submittingMode !== null}
+                onClick={handleManualOrder}
+                className="inline-flex items-center gap-1.5 rounded-full border border-neutral-300 px-4 py-2.5 text-xs font-semibold text-neutral-700 hover:bg-neutral-50 disabled:opacity-50"
               >
-                Batal
+                {submittingMode === 'manual' ? (
+                  <Loader2 size={14} className="animate-spin" />
+                ) : (
+                  <MessageCircle size={14} />
+                )}
+                Konfirmasi WA Manual
               </button>
               <button
                 type="button"
-                disabled={submitting}
-                onClick={handleOrder}
-                className="inline-flex items-center gap-2 rounded-lg bg-neutral-900 px-5 py-2 text-xs font-semibold text-white hover:bg-neutral-800 disabled:opacity-50"
+                disabled={submittingMode !== null}
+                onClick={handleFintarPayment}
+                className="inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-[#FF6B3D] to-[#E9451E] px-5 py-2.5 text-xs font-bold text-white shadow-sm hover:brightness-105 disabled:opacity-50"
               >
-                {submitting && <Loader2 size={14} className="animate-spin" />}
-                Buat Pesanan {planObj.name} ({planObj.priceLabel})
+                {submittingMode === 'fintar' ? (
+                  <Loader2 size={14} className="animate-spin" />
+                ) : (
+                  <CreditCard size={14} />
+                )}
+                Bayar QRIS / VA ({planObj.priceLabel})
               </button>
             </div>
           </div>
