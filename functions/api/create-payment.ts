@@ -49,7 +49,17 @@ const PLAN_NAMES: Record<OrderRecord['plan_code'], string> = {
 }
 
 function cleanEnv(val?: string): string {
-  return (val ?? '').trim().replace(/^["']|["']$/g, '').trim()
+  return (val ?? '').replace(/[\r\n]/g, '').trim().replace(/^["']|["']$/g, '').trim()
+}
+
+function findInvalidHeaderVar(vars: Record<string, string>): string | null {
+  for (const [name, val] of Object.entries(vars)) {
+    // HTTP header value hanya boleh karakter ASCII yang valid (tanpa karakter non-ASCII seperti ••• atau …)
+    if (/[^\x20-\x7E]/.test(val)) {
+      return name
+    }
+  }
+  return null
 }
 
 /**
@@ -76,6 +86,20 @@ export const onRequestPost: PagesFunction<Env> = async ({ request, env }) => {
           message: `Variabel berikut belum terbaca di Cloudflare Production: ${missing.join(', ')}.`,
         },
         { status: 501 },
+      )
+    }
+
+    const badVar = findInvalidHeaderVar({
+      SUPABASE_ANON_KEY: supabaseAnonKey,
+      SUPABASE_SERVICE_ROLE_KEY: supabaseServiceKey,
+      FINTAR_API_KEY: fintarApiKey,
+    })
+    if (badVar) {
+      return Response.json(
+        {
+          error: `Nilai variabel ${badVar} di Cloudflare mengandung karakter tidak valid (misalnya simbol sensor ••• / … atau karakter non-ASCII). Klik tombol Copy/Reveal resmi lalu simpan ulang di Cloudflare Production.`,
+        },
+        { status: 500 },
       )
     }
 
