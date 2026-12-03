@@ -402,19 +402,19 @@ export default function SuperAdminPage() {
   const subSurface = dark ? 'bg-[#111217]' : 'bg-[#F7F7F9]'
 
   return (
-    <div className={`min-h-dvh transition-colors duration-200 ${shellBg}`}>
-      <div className="mx-auto max-w-[1440px] px-4 py-4 sm:px-6 sm:py-5">
+    <div className={`min-h-dvh overflow-x-hidden transition-colors duration-200 ${shellBg}`}>
+      <div className="mx-auto max-w-[1440px] px-3 pt-3 pb-24 sm:px-6 sm:py-5 lg:pb-6">
         {/* TOP FLOATING NAVIGATION BAR */}
-        <header className="flex flex-wrap items-center justify-between gap-3">
+        <header className="flex items-center justify-between gap-2 sm:gap-3">
           {/* Brand */}
-          <Link to="/superadmin" onClick={() => setTab('overview')} className="flex items-center gap-2.5">
-            <div className="flex h-10 w-10 items-center justify-center rounded-full bg-gradient-to-br from-[#FF6B3D] to-[#E9451E] text-white shadow-sm">
-              <Heart size={18} className="fill-white" />
+          <Link to="/superadmin" onClick={() => setTab('overview')} className="flex min-w-0 items-center gap-2 sm:gap-2.5">
+            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-[#FF6B3D] to-[#E9451E] text-white shadow-sm sm:h-10 sm:w-10">
+              <Heart size={16} className="fill-white sm:h-[18px] sm:w-[18px]" />
             </div>
-            <div>
-              <span className="text-lg font-bold tracking-tight">SAISFI</span>
-              <span className="ml-1.5 rounded-full bg-[#FF5A2C]/15 px-2 py-0.5 text-[10px] font-semibold text-[#FF5A2C]">
-                Super Admin
+            <div className="flex min-w-0 items-center gap-1.5">
+              <span className="text-base font-bold tracking-tight sm:text-lg">SAISFI</span>
+              <span className="truncate rounded-full bg-[#FF5A2C]/15 px-2 py-0.5 text-[10px] font-semibold text-[#FF5A2C]">
+                Admin
               </span>
             </div>
           </Link>
@@ -448,8 +448,8 @@ export default function SuperAdminPage() {
           </nav>
 
           {/* Right Utility Pill + Profile Pill */}
-          <div className="flex items-center gap-2.5">
-            <div className={`flex items-center gap-1 rounded-full p-1.5 ${pillBg}`}>
+          <div className="flex shrink-0 items-center gap-1.5 sm:gap-2.5">
+            <div className={`flex items-center gap-0.5 rounded-full p-1 sm:gap-1 sm:p-1.5 ${pillBg}`}>
               <button
                 type="button"
                 onClick={loadData}
@@ -475,7 +475,7 @@ export default function SuperAdminPage() {
               <Link
                 to="/admin/invitations"
                 title="Kelola Undangan Saya"
-                className={`rounded-full p-2 transition ${dark ? 'hover:bg-white/10' : 'hover:bg-neutral-100'}`}
+                className={`hidden rounded-full p-2 transition sm:inline-flex ${dark ? 'hover:bg-white/10' : 'hover:bg-neutral-100'}`}
               >
                 <ExternalLink size={15} />
               </Link>
@@ -525,6 +525,17 @@ export default function SuperAdminPage() {
                   >
                     <Globe size={14} /> Lihat Landing Page
                   </Link>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setDark(!dark)
+                      setProfileMenuOpen(false)
+                    }}
+                    className={`flex w-full items-center gap-2 rounded-xl px-3 py-2 text-xs font-medium lg:hidden ${dark ? 'hover:bg-white/10' : 'hover:bg-neutral-100'}`}
+                  >
+                    {dark ? <Sun size={14} className="text-[#FF7A52]" /> : <Moon size={14} />}
+                    {dark ? 'Mode Terang' : 'Mode Gelap'}
+                  </button>
                   <hr className={`my-1.5 ${dark ? 'border-white/10' : 'border-neutral-100'}`} />
                   <button
                     type="button"
@@ -539,29 +550,8 @@ export default function SuperAdminPage() {
           </div>
         </header>
 
-        {/* Mobile Tab Switcher */}
-        <div className="mt-4 flex gap-1.5 overflow-x-auto pb-1 lg:hidden">
-          {NAV_TABS.map((item) => {
-            const active = tab === item.key
-            return (
-              <button
-                key={item.key}
-                type="button"
-                onClick={() => setTab(item.key)}
-                className={`shrink-0 rounded-full px-3.5 py-1.5 text-xs font-medium transition ${
-                  active
-                    ? 'bg-[#18181B] text-white'
-                    : `${pillBg} ${mutedText}`
-                }`}
-              >
-                {item.label}
-              </button>
-            )
-          })}
-        </div>
-
         {/* MAIN BODY: LEFT ICON RAIL + CONTENT */}
-        <div className="mt-6 flex gap-5">
+        <div className="mt-4 flex gap-5 sm:mt-6">
           {/* Left Floating Icon Rail (Finexy signature) */}
           <aside className="hidden w-14 shrink-0 flex-col items-center justify-between lg:flex">
             <div className="flex flex-col items-center gap-4">
@@ -637,19 +627,19 @@ export default function SuperAdminPage() {
           {/* MAIN WORKSPACE */}
           <main className="min-w-0 flex-1 space-y-5">
             {/* Greeting Row */}
-            <div className="flex flex-wrap items-end justify-between gap-3">
-              <div>
-                <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">
+            <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+              <div className="min-w-0">
+                <h1 className="truncate text-xl font-bold tracking-tight sm:text-3xl">
                   {getGreeting()}, {firstName}
                 </h1>
                 <p className={`mt-1 text-xs sm:text-sm ${mutedText}`}>
                   Pantau pesanan paket, pertumbuhan customer, dan kelola undangan SAISFI di satu tempat.
                 </p>
               </div>
-              <div className="flex items-center gap-2">
+              <div className="flex shrink-0 items-center gap-2">
                 <Link
                   to="/admin/invitations/new"
-                  className="inline-flex items-center gap-1.5 rounded-full bg-[#18181B] px-4 py-2 text-xs font-semibold text-white shadow-xs hover:bg-neutral-800"
+                  className="inline-flex w-full items-center justify-center gap-1.5 rounded-full bg-[#18181B] px-4 py-2.5 text-xs font-semibold text-white shadow-xs hover:bg-neutral-800 sm:w-auto sm:py-2"
                 >
                   <Plus size={14} /> Buat Undangan (Terima Beres)
                 </Link>
@@ -726,26 +716,26 @@ export default function SuperAdminPage() {
                         </div>
 
                         {/* Wallets -> Distribusi 3 Paket */}
-                        <div className={`mt-5 rounded-2xl p-3.5 ${subSurface}`}>
-                          <div className="mb-2.5 flex items-center justify-between text-[11px]">
+                        <div className={`mt-5 rounded-2xl p-3 sm:p-3.5 ${subSurface}`}>
+                          <div className="mb-2.5 flex items-center justify-between gap-2 text-[11px]">
                             <span className="font-semibold">Distribusi Paket</span>
-                            <span className={mutedText}>3 Paket Utama</span>
+                            <span className={`shrink-0 ${mutedText}`}>3 Paket Utama</span>
                           </div>
-                          <div className="grid grid-cols-3 gap-2">
+                          <div className="grid grid-cols-3 gap-1.5 sm:gap-2">
                             {PAID_PLAN_LIST.map((p) => (
                               <button
                                 key={p.code}
                                 type="button"
                                 onClick={() => setTab('packages')}
-                                className={`rounded-xl p-2.5 text-left transition hover:scale-[1.02] ${
+                                className={`min-w-0 rounded-xl p-2 text-left transition hover:scale-[1.02] sm:p-2.5 ${
                                   dark ? 'bg-[#181A20]' : 'bg-white'
                                 }`}
                               >
-                                <p className="text-[11px] font-bold">{p.name}</p>
+                                <p className="truncate text-[11px] font-bold">{p.name}</p>
                                 <p className="mt-1 text-sm font-extrabold tabular-nums">
                                   {metrics.planCounts[p.code]}
                                 </p>
-                                <p className={`text-[10px] ${mutedText}`}>{p.priceLabel}</p>
+                                <p className={`truncate text-[10px] ${mutedText}`}>{p.priceLabel}</p>
                                 <span className="mt-1 inline-block text-[10px] font-semibold text-emerald-600">
                                   Active
                                 </span>
@@ -756,25 +746,25 @@ export default function SuperAdminPage() {
                       </div>
 
                       {/* Card 2: 2x2 KPI Grid (Signature Orange Card Top-Left!) */}
-                      <div className={`grid grid-cols-2 gap-3.5 rounded-[24px] p-4 ${cardBg}`}>
+                      <div className={`grid grid-cols-2 gap-2.5 rounded-[24px] p-3 sm:gap-3.5 sm:p-4 ${cardBg}`}>
                         {/* Orange Hero Card */}
                         <button
                           type="button"
                           onClick={() => setTab('customers')}
-                          className="flex flex-col justify-between rounded-[20px] bg-gradient-to-br from-[#FF6B3D] to-[#E9451E] p-4 text-left text-white shadow-md shadow-[#FF5A2C]/20 transition hover:brightness-105"
+                          className="flex min-w-0 flex-col justify-between rounded-[20px] bg-gradient-to-br from-[#FF6B3D] to-[#E9451E] p-3.5 text-left text-white shadow-md shadow-[#FF5A2C]/20 transition hover:brightness-105 sm:p-4"
                         >
-                          <div className="flex items-center justify-between">
-                            <span className="text-xs font-medium text-white/90">Total Customer</span>
-                            <span className="flex h-8 w-8 items-center justify-center rounded-full bg-white/20">
-                              <Users size={15} />
+                          <div className="flex items-center justify-between gap-1.5">
+                            <span className="truncate text-[11px] font-medium text-white/90 sm:text-xs">Total Customer</span>
+                            <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-white/20 sm:h-8 sm:w-8">
+                              <Users size={14} />
                             </span>
                           </div>
-                          <div className="mt-4">
-                            <p className="text-3xl font-extrabold tabular-nums">
+                          <div className="mt-3 sm:mt-4">
+                            <p className="text-2xl font-extrabold tabular-nums sm:text-3xl">
                               {stats?.total_customers ?? 0}
                             </p>
-                            <p className="mt-1.5 inline-flex items-center gap-1 rounded-full bg-white/20 px-2 py-0.5 text-[10px] font-medium">
-                              ↑ {stats?.google_customers ?? 0} via Google
+                            <p className="mt-1.5 inline-flex max-w-full items-center gap-1 truncate rounded-full bg-white/20 px-2 py-0.5 text-[10px] font-medium">
+                              ↑ {stats?.google_customers ?? 0} Google
                             </p>
                           </div>
                         </button>
@@ -786,17 +776,17 @@ export default function SuperAdminPage() {
                             setOrderFilter('pending')
                             setTab('orders')
                           }}
-                          className={`flex flex-col justify-between rounded-[20px] p-4 text-left transition hover:opacity-90 ${subSurface}`}
+                          className={`flex min-w-0 flex-col justify-between rounded-[20px] p-3.5 text-left transition hover:opacity-90 sm:p-4 ${subSurface}`}
                         >
-                          <div className="flex items-center justify-between">
-                            <span className={`text-xs font-medium ${mutedText}`}>Order Pending</span>
-                            <span className={`flex h-8 w-8 items-center justify-center rounded-full ${dark ? 'bg-white/10' : 'bg-white'}`}>
-                              <ShoppingBag size={15} />
+                          <div className="flex items-center justify-between gap-1.5">
+                            <span className={`truncate text-[11px] font-medium sm:text-xs ${mutedText}`}>Order Pending</span>
+                            <span className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-full sm:h-8 sm:w-8 ${dark ? 'bg-white/10' : 'bg-white'}`}>
+                              <ShoppingBag size={14} />
                             </span>
                           </div>
-                          <div className="mt-4">
-                            <p className="text-3xl font-extrabold tabular-nums">{metrics.pendingCount}</p>
-                            <p className="mt-1.5 inline-flex items-center rounded-full bg-rose-500/12 px-2 py-0.5 text-[10px] font-semibold text-rose-600">
+                          <div className="mt-3 sm:mt-4">
+                            <p className="text-2xl font-extrabold tabular-nums sm:text-3xl">{metrics.pendingCount}</p>
+                            <p className="mt-1.5 inline-flex max-w-full items-center truncate rounded-full bg-rose-500/12 px-2 py-0.5 text-[10px] font-semibold text-rose-600">
                               {formatRupiah(metrics.pendingRevenue)}
                             </p>
                           </div>
@@ -806,37 +796,37 @@ export default function SuperAdminPage() {
                         <button
                           type="button"
                           onClick={() => setTab('invitations')}
-                          className={`flex flex-col justify-between rounded-[20px] p-4 text-left transition hover:opacity-90 ${subSurface}`}
+                          className={`flex min-w-0 flex-col justify-between rounded-[20px] p-3.5 text-left transition hover:opacity-90 sm:p-4 ${subSurface}`}
                         >
-                          <div className="flex items-center justify-between">
-                            <span className={`text-xs font-medium ${mutedText}`}>Total Undangan</span>
-                            <span className={`flex h-8 w-8 items-center justify-center rounded-full ${dark ? 'bg-white/10' : 'bg-white'}`}>
-                              <Heart size={15} />
+                          <div className="flex items-center justify-between gap-1.5">
+                            <span className={`truncate text-[11px] font-medium sm:text-xs ${mutedText}`}>Total Undangan</span>
+                            <span className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-full sm:h-8 sm:w-8 ${dark ? 'bg-white/10' : 'bg-white'}`}>
+                              <Heart size={14} />
                             </span>
                           </div>
-                          <div className="mt-4">
-                            <p className="text-3xl font-extrabold tabular-nums">
+                          <div className="mt-3 sm:mt-4">
+                            <p className="text-2xl font-extrabold tabular-nums sm:text-3xl">
                               {stats?.total_invitations ?? 0}
                             </p>
-                            <p className="mt-1.5 inline-flex items-center rounded-full bg-emerald-500/15 px-2 py-0.5 text-[10px] font-semibold text-emerald-600">
-                              ↑ {stats?.published_inv ?? 0} dipublikasikan
+                            <p className="mt-1.5 inline-flex max-w-full items-center truncate rounded-full bg-emerald-500/15 px-2 py-0.5 text-[10px] font-semibold text-emerald-600">
+                              ↑ {stats?.published_inv ?? 0} publik
                             </p>
                           </div>
                         </button>
 
                         {/* Total Guests Card */}
-                        <div className={`flex flex-col justify-between rounded-[20px] p-4 text-left ${subSurface}`}>
-                          <div className="flex items-center justify-between">
-                            <span className={`text-xs font-medium ${mutedText}`}>Total Tamu</span>
-                            <span className={`flex h-8 w-8 items-center justify-center rounded-full ${dark ? 'bg-white/10' : 'bg-white'}`}>
-                              <Mail size={15} />
+                        <div className={`flex min-w-0 flex-col justify-between rounded-[20px] p-3.5 text-left sm:p-4 ${subSurface}`}>
+                          <div className="flex items-center justify-between gap-1.5">
+                            <span className={`truncate text-[11px] font-medium sm:text-xs ${mutedText}`}>Total Tamu</span>
+                            <span className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-full sm:h-8 sm:w-8 ${dark ? 'bg-white/10' : 'bg-white'}`}>
+                              <Mail size={14} />
                             </span>
                           </div>
-                          <div className="mt-4">
-                            <p className="text-3xl font-extrabold tabular-nums">
+                          <div className="mt-3 sm:mt-4">
+                            <p className="text-2xl font-extrabold tabular-nums sm:text-3xl">
                               {stats?.total_guests ?? 0}
                             </p>
-                            <p className="mt-1.5 inline-flex items-center rounded-full bg-amber-500/15 px-2 py-0.5 text-[10px] font-semibold text-amber-600">
+                            <p className="mt-1.5 inline-flex max-w-full items-center truncate rounded-full bg-amber-500/15 px-2 py-0.5 text-[10px] font-semibold text-amber-600">
                               Tamu terdaftar
                             </p>
                           </div>
@@ -893,7 +883,7 @@ export default function SuperAdminPage() {
                             />
                           </div>
 
-                          <div className="mt-2.5 flex items-center justify-between text-xs">
+                          <div className="mt-2.5 flex flex-wrap items-center justify-between gap-1 text-xs">
                             <span>
                               <strong className="tabular-nums">{formatRupiah(metrics.thisMonthRevenue)}</strong>{' '}
                               <span className={mutedText}>tercapai bulan ini</span>
@@ -904,46 +894,46 @@ export default function SuperAdminPage() {
 
                         {/* Featured Tier Cards (Finexy "My Cards" Dark + Coral-Orange cards) */}
                         <div className={`rounded-[24px] p-5 ${cardBg}`}>
-                          <div className="mb-4 flex items-center justify-between">
+                          <div className="mb-4 flex items-center justify-between gap-2">
                             <h3 className="flex items-center gap-2 text-sm font-bold">
                               <Wallet size={15} /> Paket Unggulan
                             </h3>
                             <button
                               type="button"
                               onClick={() => setTab('packages')}
-                              className={`rounded-full px-3 py-1 text-[11px] font-semibold transition ${subSurface} hover:text-[#FF5A2C]`}
+                              className={`shrink-0 rounded-full px-3 py-1 text-[11px] font-semibold transition ${subSurface} hover:text-[#FF5A2C]`}
                             >
                               + Lihat Semua
                             </button>
                           </div>
 
-                          <div className="grid grid-cols-2 gap-3">
+                          <div className="grid grid-cols-2 gap-2.5 sm:gap-3">
                             {/* Dark Platinum Card */}
-                            <div className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-[#232429] to-[#111216] p-4 text-white">
-                              <div className="flex items-center justify-between">
+                            <div className="relative min-w-0 overflow-hidden rounded-2xl bg-gradient-to-br from-[#232429] to-[#111216] p-3.5 text-white sm:p-4">
+                              <div className="flex items-center justify-between gap-1">
                                 <span className="rounded-full bg-white/15 px-2 py-0.5 text-[10px] font-semibold">
                                   Active
                                 </span>
-                                <Crown size={15} className="text-amber-400" />
+                                <Crown size={14} className="shrink-0 text-amber-400" />
                               </div>
-                              <p className="mt-5 text-xs text-zinc-400">Paket Platinum</p>
-                              <p className="text-base font-extrabold">Rp 150.000</p>
-                              <p className="mt-2 text-[10px] text-zinc-400">
+                              <p className="mt-4 truncate text-[11px] text-zinc-400 sm:mt-5 sm:text-xs">Paket Platinum</p>
+                              <p className="truncate text-sm font-extrabold sm:text-base">Rp 150.000</p>
+                              <p className="mt-1.5 truncate text-[10px] text-zinc-400 sm:mt-2">
                                 {metrics.planCounts.platinum} undangan aktif
                               </p>
                             </div>
 
                             {/* Orange Gold Card */}
-                            <div className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-[#FF6B3D] to-[#E9451E] p-4 text-white">
-                              <div className="flex items-center justify-between">
+                            <div className="relative min-w-0 overflow-hidden rounded-2xl bg-gradient-to-br from-[#FF6B3D] to-[#E9451E] p-3.5 text-white sm:p-4">
+                              <div className="flex items-center justify-between gap-1">
                                 <span className="rounded-full bg-white/20 px-2 py-0.5 text-[10px] font-semibold">
                                   Terlaris
                                 </span>
-                                <Sparkles size={15} />
+                                <Sparkles size={14} className="shrink-0" />
                               </div>
-                              <p className="mt-5 text-xs text-white/80">Paket Gold</p>
-                              <p className="text-base font-extrabold">Rp 100.000</p>
-                              <p className="mt-2 text-[10px] text-white/85">
+                              <p className="mt-4 truncate text-[11px] text-white/80 sm:mt-5 sm:text-xs">Paket Gold</p>
+                              <p className="truncate text-sm font-extrabold sm:text-base">Rp 100.000</p>
+                              <p className="mt-1.5 truncate text-[10px] text-white/85 sm:mt-2">
                                 {metrics.planCounts.gold} undangan aktif
                               </p>
                             </div>
@@ -952,21 +942,21 @@ export default function SuperAdminPage() {
                       </div>
 
                       {/* Right Column: Recent Activities & Orders Table (Finexy "Recent Activities") */}
-                      <div className={`rounded-[24px] p-5 ${cardBg}`}>
-                        <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+                      <div className={`min-w-0 rounded-[24px] p-4 sm:p-5 ${cardBg}`}>
+                        <div className="mb-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                           <h3 className="text-base font-bold">Aktivitas &amp; Pesanan Terbaru</h3>
-                          <div className="flex flex-wrap items-center gap-2">
-                            <div className="relative">
+                          <div className="flex items-center gap-2">
+                            <div className="relative min-w-0 flex-1 sm:flex-initial">
                               <Search size={13} className={`absolute top-1/2 left-3 -translate-y-1/2 ${mutedText}`} />
                               <input
                                 type="text"
                                 value={search}
                                 onChange={(e) => setSearch(e.target.value)}
-                                placeholder="Cari pesanan / customer…"
-                                className={`rounded-full py-1.5 pr-3 pl-8 text-xs focus:outline-none ${subSurface}`}
+                                placeholder="Cari pesanan…"
+                                className={`w-full rounded-full py-1.5 pr-3 pl-8 text-xs focus:outline-none sm:w-44 ${subSurface}`}
                               />
                             </div>
-                            <div className="relative flex items-center">
+                            <div className="relative flex shrink-0 items-center">
                               <Filter size={12} className={`pointer-events-none absolute left-3 ${mutedText}`} />
                               <select
                                 value={orderFilter}
@@ -986,7 +976,59 @@ export default function SuperAdminPage() {
                             Belum ada pesanan masuk. Pesanan dari modal Upgrade Paket customer akan otomatis muncul di sini.
                           </div>
                         ) : (
-                          <div className="overflow-x-auto">
+                          <>
+                            {/* Mobile Card List (< md) */}
+                            <div className="space-y-2.5 md:hidden">
+                              {filteredOrders.slice(0, 6).map((ord) => (
+                                <div key={ord.id} className={`rounded-2xl p-3.5 text-xs ${subSurface}`}>
+                                  <div className="flex items-start justify-between gap-2">
+                                    <div className="min-w-0 flex-1">
+                                      <p className="truncate font-semibold">
+                                        {ord.plan_code.toUpperCase()} · {ord.invitation_title || 'Undangan'}
+                                      </p>
+                                      <p className={`mt-0.5 truncate text-[11px] ${mutedText}`}>
+                                        {ord.customer_name || ord.customer_email}
+                                      </p>
+                                    </div>
+                                    {ord.payment_status === 'paid' ? (
+                                      <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-emerald-500/15 px-2 py-0.5 text-[10px] font-semibold text-emerald-600">
+                                        Lunas
+                                      </span>
+                                    ) : (
+                                      <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-[#FF5A2C]/15 px-2 py-0.5 text-[10px] font-semibold text-[#FF5A2C]">
+                                        Pending
+                                      </span>
+                                    )}
+                                  </div>
+                                  <div className="mt-2.5 flex items-center justify-between gap-2">
+                                    <span className="font-bold tabular-nums">{formatRupiah(ord.amount_idr)}</span>
+                                    <div className="flex items-center gap-1.5">
+                                      {ord.invitation_id && (
+                                        <Link
+                                          to={`/admin/invitations/${ord.invitation_id}/builder`}
+                                          className={`rounded-full px-2.5 py-1 text-[11px] font-semibold ${dark ? 'bg-white/10' : 'bg-white'}`}
+                                        >
+                                          Edit
+                                        </Link>
+                                      )}
+                                      {ord.payment_status !== 'paid' && (
+                                        <button
+                                          type="button"
+                                          disabled={busyId === ord.id}
+                                          onClick={() => activateOrder(ord)}
+                                          className="rounded-full bg-[#FF5A2C] px-3 py-1 text-[11px] font-semibold text-white"
+                                        >
+                                          {busyId === ord.id ? '…' : 'Aktifkan'}
+                                        </button>
+                                      )}
+                                    </div>
+                                  </div>
+                                </div>
+                              ))}
+                            </div>
+
+                            {/* Desktop Table (md+) */}
+                            <div className="hidden overflow-x-auto md:block">
                             <table className="w-full text-left text-xs">
                               <thead>
                                 <tr className={`border-b text-[11px] ${dark ? 'border-white/10 text-zinc-400' : 'border-neutral-100 text-neutral-400'}`}>
@@ -1080,6 +1122,7 @@ export default function SuperAdminPage() {
                               </tbody>
                             </table>
                           </div>
+                          </>
                         )}
                       </div>
                     </div>
@@ -1090,31 +1133,31 @@ export default function SuperAdminPage() {
                     TAB 2: PESANAN PAKET
                 ═══════════════════════════════════════════════════ */}
                 {tab === 'orders' && (
-                  <div className={`rounded-[24px] p-6 ${cardBg}`}>
-                    <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
-                      <div>
-                        <h2 className="text-lg font-bold">Manajemen Pesanan Paket</h2>
+                  <div className={`rounded-[24px] p-4 sm:p-6 ${cardBg}`}>
+                    <div className="mb-5 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+                      <div className="min-w-0">
+                        <h2 className="text-base font-bold sm:text-lg">Manajemen Pesanan Paket</h2>
                         <p className={`text-xs ${mutedText}`}>
                           Konfirmasi pembayaran &amp; aktifkan paket Silver, Gold, atau Platinum dalam 1 klik.
                         </p>
                       </div>
-                      <div className="flex flex-wrap items-center gap-2">
-                        <div className="relative">
+                      <div className="flex items-center gap-2">
+                        <div className="relative min-w-0 flex-1 sm:flex-initial">
                           <Search size={13} className={`absolute top-1/2 left-3 -translate-y-1/2 ${mutedText}`} />
                           <input
                             type="text"
                             value={search}
                             onChange={(e) => setSearch(e.target.value)}
                             placeholder="Cari pesanan…"
-                            className={`rounded-full py-2 pr-3 pl-8 text-xs focus:outline-none ${subSurface}`}
+                            className={`w-full rounded-full py-2 pr-3 pl-8 text-xs focus:outline-none sm:w-48 ${subSurface}`}
                           />
                         </div>
                         <select
                           value={orderFilter}
                           onChange={(e) => setOrderFilter(e.target.value as OrderFilter)}
-                          className={`rounded-full px-3.5 py-2 text-xs font-medium focus:outline-none ${subSurface}`}
+                          className={`shrink-0 rounded-full px-3 py-2 text-xs font-medium focus:outline-none ${subSurface}`}
                         >
-                          <option value="all">Semua Status</option>
+                          <option value="all">Semua</option>
                           <option value="pending">Pending ({metrics.pendingCount})</option>
                           <option value="paid">Lunas ({metrics.paidCount})</option>
                         </select>
@@ -1124,7 +1167,77 @@ export default function SuperAdminPage() {
                     {filteredOrders.length === 0 ? (
                       <p className={`py-12 text-center text-xs ${mutedText}`}>Tidak ada pesanan yang cocok.</p>
                     ) : (
-                      <div className="overflow-x-auto">
+                      <>
+                        {/* Mobile Cards (< md) */}
+                        <div className="space-y-3 md:hidden">
+                          {filteredOrders.map((ord) => (
+                            <div key={ord.id} className={`rounded-2xl p-4 text-xs ${subSurface}`}>
+                              <div className="flex items-start justify-between gap-2">
+                                <div className="min-w-0 flex-1">
+                                  <p className="truncate font-bold">{ord.customer_name || 'Customer'}</p>
+                                  <p className={`truncate text-[11px] ${mutedText}`}>{ord.customer_email}</p>
+                                </div>
+                                {ord.payment_status === 'paid' ? (
+                                  <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-emerald-500/15 px-2.5 py-0.5 text-[11px] font-semibold text-emerald-600">
+                                    <CheckCircle2 size={11} /> Lunas
+                                  </span>
+                                ) : (
+                                  <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-amber-500/15 px-2.5 py-0.5 text-[11px] font-semibold text-amber-600">
+                                    Pending
+                                  </span>
+                                )}
+                              </div>
+
+                              <div className="mt-2.5 flex flex-wrap items-center justify-between gap-2 border-t border-black/5 pt-2.5">
+                                <div className="min-w-0">
+                                  <p className="truncate font-semibold">{ord.invitation_title || '—'}</p>
+                                  <p className={`text-[11px] ${mutedText}`}>
+                                    <span className="font-semibold uppercase text-[#FF5A2C]">{ord.plan_code}</span> ·{' '}
+                                    {ord.service_mode === 'done_for_you' ? 'Terima Beres' : 'Edit Sendiri'}
+                                  </p>
+                                </div>
+                                <p className="shrink-0 text-sm font-extrabold tabular-nums">
+                                  {formatRupiah(ord.amount_idr)}
+                                </p>
+                              </div>
+
+                              <div className="mt-3 flex flex-wrap items-center gap-2">
+                                {ord.invitation_id && (
+                                  <Link
+                                    to={`/admin/invitations/${ord.invitation_id}/builder`}
+                                    className={`inline-flex items-center gap-1 rounded-full px-3 py-1.5 text-[11px] font-semibold ${dark ? 'bg-white/10' : 'bg-white'}`}
+                                  >
+                                    <Pencil size={11} /> Edit Builder
+                                  </Link>
+                                )}
+                                {ord.payment_status !== 'paid' && (
+                                  <>
+                                    <button
+                                      type="button"
+                                      disabled={busyId === ord.id}
+                                      onClick={() => activateOrder(ord)}
+                                      className="rounded-full bg-[#18181B] px-3.5 py-1.5 text-[11px] font-semibold text-white hover:bg-[#FF5A2C] disabled:opacity-50"
+                                    >
+                                      {busyId === ord.id ? 'Memproses…' : 'Aktifkan Paket'}
+                                    </button>
+                                    <button
+                                      type="button"
+                                      disabled={busyId === ord.id}
+                                      onClick={() => deleteOrderAsSuperAdmin(ord)}
+                                      className="inline-flex items-center justify-center rounded-full bg-rose-500/15 p-1.5 text-rose-600"
+                                      title="Hapus pesanan pending"
+                                    >
+                                      <Trash2 size={13} />
+                                    </button>
+                                  </>
+                                )}
+                              </div>
+                            </div>
+                          ))}
+                        </div>
+
+                        {/* Desktop Table (md+) */}
+                        <div className="hidden overflow-x-auto md:block">
                         <table className="w-full text-left text-xs">
                           <thead>
                             <tr className={`border-b text-[11px] uppercase ${dark ? 'border-white/10 text-zinc-400' : 'border-neutral-100 text-neutral-400'}`}>
@@ -1207,6 +1320,7 @@ export default function SuperAdminPage() {
                           </tbody>
                         </table>
                       </div>
+                      </>
                     )}
                   </div>
                 )}
@@ -1215,27 +1329,110 @@ export default function SuperAdminPage() {
                     TAB 3: SEMUA UNDANGAN & TERIMA BERES
                 ═══════════════════════════════════════════════════ */}
                 {tab === 'invitations' && (
-                  <div className={`rounded-[24px] p-6 ${cardBg}`}>
-                    <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
-                      <div>
-                        <h2 className="text-lg font-bold">Semua Undangan &amp; Serah Terima</h2>
+                  <div className={`rounded-[24px] p-4 sm:p-6 ${cardBg}`}>
+                    <div className="mb-5 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+                      <div className="min-w-0">
+                        <h2 className="text-base font-bold sm:text-lg">Semua Undangan &amp; Serah Terima</h2>
                         <p className={`text-xs ${mutedText}`}>
                           Ubah paket undangan secara langsung atau serahkan undangan Terima Beres ke email customer.
                         </p>
                       </div>
-                      <div className="relative">
+                      <div className="relative w-full sm:w-56">
                         <Search size={13} className={`absolute top-1/2 left-3 -translate-y-1/2 ${mutedText}`} />
                         <input
                           type="text"
                           value={search}
                           onChange={(e) => setSearch(e.target.value)}
                           placeholder="Cari judul, slug, atau email…"
-                          className={`rounded-full py-2 pr-3 pl-8 text-xs focus:outline-none ${subSurface}`}
+                          className={`w-full rounded-full py-2 pr-3 pl-8 text-xs focus:outline-none ${subSurface}`}
                         />
                       </div>
                     </div>
 
-                    <div className="overflow-x-auto">
+                    {/* Mobile Cards (< md) */}
+                    <div className="space-y-3 md:hidden">
+                      {filteredInvitations.map((inv) => (
+                        <div key={inv.id} className={`rounded-2xl p-4 text-xs ${subSurface}`}>
+                          <div className="flex items-start justify-between gap-2">
+                            <div className="min-w-0 flex-1">
+                              <p className="truncate font-bold">{inv.title}</p>
+                              <a
+                                href={`/${inv.slug}`}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="block truncate font-mono text-[11px] text-[#FF5A2C] hover:underline"
+                              >
+                                /{inv.slug}
+                              </a>
+                            </div>
+                            {inv.is_published ? (
+                              <span className="shrink-0 rounded-full bg-emerald-500/15 px-2.5 py-0.5 text-[11px] font-medium text-emerald-600">
+                                Publik
+                              </span>
+                            ) : (
+                              <span className={`shrink-0 rounded-full px-2.5 py-0.5 text-[11px] font-medium ${dark ? 'bg-white/10' : 'bg-white'} ${mutedText}`}>
+                                Draft
+                              </span>
+                            )}
+                          </div>
+
+                          <div className="mt-2 flex items-center justify-between gap-2">
+                            <div className="min-w-0 flex-1">
+                              <p className="truncate font-medium">{inv.owner_name || '—'}</p>
+                              <p className={`truncate text-[11px] ${mutedText}`}>{inv.owner_email}</p>
+                            </div>
+                            <select
+                              value={inv.plan_code}
+                              disabled={busyId === inv.id}
+                              onChange={(e) => changeInvitationPlan(inv.id, e.target.value as PlanCode)}
+                              className={`shrink-0 rounded-full px-2.5 py-1 text-[11px] font-semibold focus:outline-none ${dark ? 'bg-[#181A20]' : 'bg-white'}`}
+                            >
+                              <option value="free">Free</option>
+                              <option value="silver">Silver (50k)</option>
+                              <option value="gold">Gold (100k)</option>
+                              <option value="platinum">Platinum (150k)</option>
+                            </select>
+                          </div>
+
+                          <div className="mt-3 flex flex-wrap items-center gap-1.5">
+                            <Link
+                              to={`/admin/invitations/${inv.id}/builder`}
+                              className="inline-flex items-center gap-1 rounded-full bg-[#FF5A2C] px-3 py-1.5 text-[11px] font-semibold text-white"
+                            >
+                              <Pencil size={11} /> Edit
+                            </Link>
+                            <Link
+                              to={`/admin/invitations/${inv.id}/guests`}
+                              className={`inline-flex items-center gap-1 rounded-full px-3 py-1.5 text-[11px] font-semibold ${dark ? 'bg-white/10' : 'bg-white'}`}
+                            >
+                              <Users size={11} /> Tamu
+                            </Link>
+                            <button
+                              type="button"
+                              onClick={() => {
+                                setTransferInv(inv)
+                                setTransferPlan(inv.plan_code === 'free' ? 'gold' : inv.plan_code)
+                              }}
+                              className="inline-flex items-center gap-1 rounded-full bg-[#18181B] px-3 py-1.5 text-[11px] font-semibold text-white"
+                            >
+                              <Send size={11} /> Serahkan
+                            </button>
+                            <button
+                              type="button"
+                              disabled={busyId === inv.id}
+                              onClick={() => deleteInvitationAsSuperAdmin(inv)}
+                              className="inline-flex items-center justify-center rounded-full bg-rose-500/15 p-1.5 text-rose-600"
+                              title="Hapus undangan permanen"
+                            >
+                              <Trash2 size={13} />
+                            </button>
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+
+                    {/* Desktop Table (md+) */}
+                    <div className="hidden overflow-x-auto md:block">
                       <table className="w-full text-left text-xs">
                         <thead>
                           <tr className={`border-b text-[11px] uppercase ${dark ? 'border-white/10 text-zinc-400' : 'border-neutral-100 text-neutral-400'}`}>
@@ -1394,38 +1591,73 @@ export default function SuperAdminPage() {
                     TAB 5: CUSTOMER / MEMBER
                 ═══════════════════════════════════════════════════ */}
                 {tab === 'customers' && (
-                  <div className={`rounded-[24px] p-6 ${cardBg}`}>
-                    <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
-                      <div>
-                        <h2 className="text-lg font-bold">Daftar Member &amp; Customer</h2>
+                  <div className={`rounded-[24px] p-4 sm:p-6 ${cardBg}`}>
+                    <div className="mb-5 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+                      <div className="min-w-0">
+                        <h2 className="text-base font-bold sm:text-lg">Daftar Member &amp; Customer</h2>
                         <p className={`text-xs ${mutedText}`}>
                           Seluruh akun Google OAuth dan Email yang terdaftar di SAISFI.
                         </p>
                       </div>
-                      <div className="flex flex-wrap items-center gap-2">
-                        <div className="relative">
+                      <div className="flex items-center gap-2">
+                        <div className="relative min-w-0 flex-1 sm:flex-initial">
                           <Search size={13} className={`absolute top-1/2 left-3 -translate-y-1/2 ${mutedText}`} />
                           <input
                             type="text"
                             value={search}
                             onChange={(e) => setSearch(e.target.value)}
-                            placeholder="Cari nama atau email…"
-                            className={`rounded-full py-2 pr-3 pl-8 text-xs focus:outline-none ${subSurface}`}
+                            placeholder="Cari nama/email…"
+                            className={`w-full rounded-full py-2 pr-3 pl-8 text-xs focus:outline-none sm:w-48 ${subSurface}`}
                           />
                         </div>
                         <select
                           value={providerFilter}
                           onChange={(e) => setProviderFilter(e.target.value as ProviderFilter)}
-                          className={`rounded-full px-3.5 py-2 text-xs font-medium focus:outline-none ${subSurface}`}
+                          className={`shrink-0 rounded-full px-3 py-2 text-xs font-medium focus:outline-none ${subSurface}`}
                         >
-                          <option value="all">Semua Metode</option>
-                          <option value="google">Google OAuth</option>
-                          <option value="email">Email &amp; Password</option>
+                          <option value="all">Semua</option>
+                          <option value="google">Google</option>
+                          <option value="email">Email</option>
                         </select>
                       </div>
                     </div>
 
-                    <div className="overflow-x-auto">
+                    {/* Mobile Cards (< md) */}
+                    <div className="space-y-2.5 md:hidden">
+                      {filteredCustomers.map((c) => (
+                        <div key={c.id} className={`flex items-center justify-between gap-3 rounded-2xl p-3.5 text-xs ${subSurface}`}>
+                          <div className="flex min-w-0 flex-1 items-center gap-2.5">
+                            {c.avatar_url ? (
+                              <img
+                                src={c.avatar_url}
+                                alt={c.full_name ?? ''}
+                                className="h-9 w-9 shrink-0 rounded-full object-cover"
+                                referrerPolicy="no-referrer"
+                              />
+                            ) : (
+                              <div className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-xs font-bold ${dark ? 'bg-white/10' : 'bg-white'}`}>
+                                {(c.full_name || c.email || '?').slice(0, 1).toUpperCase()}
+                              </div>
+                            )}
+                            <div className="min-w-0 flex-1">
+                              <p className="truncate font-semibold">{c.full_name || 'Tanpa Nama'}</p>
+                              <p className={`truncate text-[11px] ${mutedText}`}>{c.email || '—'}</p>
+                            </div>
+                          </div>
+                          <div className="shrink-0 text-right">
+                            <span className="inline-block rounded-full bg-blue-500/15 px-2 py-0.5 text-[10px] font-semibold text-blue-600">
+                              {c.provider === 'google' ? 'Google' : 'Email'}
+                            </span>
+                            <p className={`mt-1 text-[10px] ${mutedText}`}>
+                              {c.invitation_count} und · {c.guest_count} tamu
+                            </p>
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+
+                    {/* Desktop Table (md+) */}
+                    <div className="hidden overflow-x-auto md:block">
                       <table className="w-full text-left text-xs">
                         <thead>
                           <tr className={`border-b text-[11px] uppercase ${dark ? 'border-white/10 text-zinc-400' : 'border-neutral-100 text-neutral-400'}`}>
@@ -1533,6 +1765,44 @@ export default function SuperAdminPage() {
           </main>
         </div>
       </div>
+
+      {/* FIXED BOTTOM NAVIGATION BAR KHUSUS MOBILE (< lg) */}
+      <nav
+        className={`fixed right-0 bottom-0 left-0 z-40 border-t px-1.5 pt-1.5 pb-[max(0.5rem,env(safe-area-inset-bottom))] backdrop-blur-md lg:hidden ${
+          dark ? 'border-white/10 bg-[#181A20]/95' : 'border-neutral-200/80 bg-white/95'
+        }`}
+      >
+        <div className="mx-auto grid max-w-lg grid-cols-6 gap-1">
+          {NAV_TABS.map((item) => {
+            const Icon = item.icon
+            const active = tab === item.key
+            return (
+              <button
+                key={item.key}
+                type="button"
+                onClick={() => setTab(item.key)}
+                className={`relative flex flex-col items-center justify-center gap-0.5 rounded-xl py-1.5 text-[10px] font-semibold transition ${
+                  active
+                    ? 'bg-[#FF5A2C] text-white shadow-xs'
+                    : `${mutedText} hover:bg-black/5`
+                }`}
+              >
+                <Icon size={16} />
+                <span className="max-w-full truncate px-0.5">{item.label}</span>
+                {item.key === 'orders' && metrics.pendingCount > 0 && (
+                  <span
+                    className={`absolute top-1 right-2 inline-flex h-3.5 min-w-3.5 items-center justify-center rounded-full px-1 text-[9px] font-bold ${
+                      active ? 'bg-white text-[#FF5A2C]' : 'bg-[#FF5A2C] text-white'
+                    }`}
+                  >
+                    {metrics.pendingCount}
+                  </span>
+                )}
+              </button>
+            )
+          })}
+        </div>
+      </nav>
 
       {/* Modal Serah Terima Undangan (Terima Beres) */}
       {transferInv && (
