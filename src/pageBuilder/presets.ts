@@ -6,6 +6,7 @@ function mkWidget(
   type: WidgetType,
   propsPatch: Record<string, unknown> = {},
   stylePatch: Record<string, unknown> = {},
+  advancedPatch: Record<string, unknown> = {},
 ) {
   const base = createDefaultWidget(type)
   return {
@@ -13,6 +14,7 @@ function mkWidget(
     id: `wid_${nanoid(7)}`,
     props: { ...base.props, ...propsPatch },
     style: { ...base.style, ...stylePatch },
+    advanced: { ...base.advanced, ...advancedPatch },
   }
 }
 
@@ -315,6 +317,658 @@ function cloneSection(sec: BuilderSection): BuilderSection {
 }
 
 export const BUILTIN_PAGE_TEMPLATES: BuilderTemplateRecord[] = [
+  {
+    id: 'tpl-page-minimal-dev',
+    name: 'Minimalist Developer Portfolio',
+    description:
+      'Portofolio software developer minimalis bersih: navbar GitHub, hero & status badge, tech stack, 3 kartu proyek arsitektur, about, timeline pengalaman, dan kontak.',
+    kind: 'page',
+    category: 'Portofolio',
+    tags: ['developer', 'portofolio', 'minimalis', 'software', 'jordan'],
+    thumbnail_url: '/images/pages/dev-proj-api.svg',
+    is_shared: true,
+    builtin: true,
+    defaultSettings: { showHeader: false, showFooter: false },
+    content: {
+      sections: [
+        {
+          id: `sec_${nanoid(7)}`,
+          name: 'Navbar Portofolio',
+          layout: { contentWidth: 'boxed', maxWidth: 960, minHeight: 0, gap: 16, verticalAlign: 'center' },
+          background: { kind: 'color', color: '#FAF9F5' },
+          advanced: { paddingY: { desktop: 20, mobile: 14 }, paddingX: { desktop: 28, mobile: 16 } },
+          columns: [
+            {
+              id: `col_${nanoid(7)}`,
+              name: 'Header Nav',
+              widthPct: 100,
+              widgets: [
+                mkWidget(
+                  'page-navbar',
+                  {
+                    variant: 'minimal-dev',
+                    brandText: 'JORDAN LEE',
+                    links: [
+                      { label: 'Home', href: '#top' },
+                      { label: 'Projects', href: '#projects' },
+                      { label: 'About', href: '#about' },
+                      { label: 'Contact', href: '#contact' },
+                    ],
+                    ctaLabel: 'GitHub',
+                    ctaHref: 'https://github.com',
+                  },
+                  { fontFamily: "'Inter', system-ui, sans-serif" },
+                ),
+              ],
+            },
+          ],
+        },
+        {
+          id: `sec_${nanoid(7)}`,
+          name: 'Hero Developer',
+          layout: { contentWidth: 'boxed', maxWidth: 960, minHeight: 0, gap: 32, verticalAlign: 'center' },
+          background: { kind: 'color', color: '#FAF9F5' },
+          advanced: { htmlId: 'top', paddingY: { desktop: 36, mobile: 24 }, paddingX: { desktop: 28, mobile: 16 } },
+          columns: [
+            {
+              id: `col_${nanoid(7)}`,
+              name: 'Intro Developer',
+              widthPct: 64,
+              gap: 18,
+              widgets: [
+                mkWidget(
+                  'heading',
+                  {
+                    text: "Hey, I'm Jordan.\nI build reliable software.",
+                    tag: 'h1',
+                    highlightWord: '',
+                  },
+                  {
+                    fontFamily: "'Inter', system-ui, sans-serif",
+                    fontSize: { desktop: 44, tablet: 36, mobile: 28 },
+                    fontWeight: '800',
+                    textColor: '#141413',
+                  },
+                ),
+                mkWidget(
+                  'text',
+                  {
+                    text: 'Full-stack developer focused on backend systems,\nclean interfaces, and scalable applications.',
+                  },
+                  {
+                    fontFamily: "'Inter', system-ui, sans-serif",
+                    fontSize: { desktop: 15, mobile: 14 },
+                    textColor: '#575652',
+                  },
+                ),
+                mkWidget(
+                  'button-row',
+                  {
+                    primaryLabel: 'View Projects',
+                    primaryHref: '#projects',
+                    secondaryLabel: 'Get in Touch',
+                    secondaryHref: '#contact',
+                  },
+                  { fontFamily: "'Inter', system-ui, sans-serif" },
+                ),
+              ],
+            },
+            {
+              id: `col_${nanoid(7)}`,
+              name: 'Foto & Status',
+              widthPct: 36,
+              gap: 12,
+              widgets: [
+                mkWidget(
+                  'avatar-status',
+                  {
+                    avatarUrl: '/images/pages/dev-portrait.jpg',
+                    alt: 'Jordan Lee',
+                    statusText: 'Open to opportunities',
+                    statusColor: '#22C55E',
+                    ringColor: '#EDEAE2',
+                  },
+                  { fontFamily: "'Inter', system-ui, sans-serif" },
+                ),
+              ],
+            },
+          ],
+        },
+        {
+          id: `sec_${nanoid(7)}`,
+          name: 'Tech Stack',
+          layout: { contentWidth: 'boxed', maxWidth: 960, minHeight: 0, gap: 16, verticalAlign: 'start' },
+          background: { kind: 'color', color: '#FAF9F5' },
+          advanced: { paddingY: { desktop: 20, mobile: 16 }, paddingX: { desktop: 28, mobile: 16 } },
+          columns: [
+            {
+              id: `col_${nanoid(7)}`,
+              name: 'Daftar Teknologi',
+              widthPct: 100,
+              gap: 14,
+              widgets: [
+                mkWidget(
+                  'heading',
+                  { text: 'Tech stack', tag: 'h2', highlightWord: '' },
+                  {
+                    fontFamily: "'Inter', system-ui, sans-serif",
+                    fontSize: { desktop: 18, mobile: 16 },
+                    fontWeight: '700',
+                    textColor: '#18181B',
+                  },
+                ),
+                mkWidget('tech-stack', {}, { fontFamily: "'Inter', system-ui, sans-serif" }),
+              ],
+            },
+          ],
+        },
+        {
+          id: `sec_${nanoid(7)}`,
+          name: 'Judul Featured Projects',
+          layout: { contentWidth: 'boxed', maxWidth: 960, minHeight: 0, gap: 12, verticalAlign: 'start' },
+          background: { kind: 'color', color: '#FAF9F5' },
+          advanced: { htmlId: 'projects', paddingY: { desktop: 16, mobile: 12 }, paddingX: { desktop: 28, mobile: 16 } },
+          columns: [
+            {
+              id: `col_${nanoid(7)}`,
+              name: 'Judul Proyek',
+              widthPct: 100,
+              widgets: [
+                mkWidget(
+                  'heading',
+                  { text: 'Featured projects', tag: 'h2', highlightWord: '' },
+                  {
+                    fontFamily: "'Inter', system-ui, sans-serif",
+                    fontSize: { desktop: 18, mobile: 16 },
+                    fontWeight: '700',
+                    textColor: '#18181B',
+                  },
+                ),
+              ],
+            },
+          ],
+        },
+        {
+          id: `sec_${nanoid(7)}`,
+          name: 'Kartu Featured Projects',
+          layout: { contentWidth: 'boxed', maxWidth: 960, minHeight: 0, gap: 18, verticalAlign: 'start' },
+          background: { kind: 'color', color: '#FAF9F5' },
+          advanced: { paddingY: { desktop: 6, mobile: 6 }, paddingX: { desktop: 28, mobile: 16 } },
+          columns: [
+            {
+              id: `col_${nanoid(7)}`,
+              name: 'Proyek 1',
+              widthPct: 33.33,
+              widgets: [
+                mkWidget(
+                  'card',
+                  {
+                    variant: 'dev-project',
+                    imageUrl: '/images/pages/dev-proj-api.svg',
+                    title: 'API RATE LIMITER',
+                    tag: 'Node.js · Redis · TypeScript',
+                    description: '',
+                    buttonLabel: 'View Project',
+                    buttonHref: '#contact',
+                  },
+                  { bgColor: 'transparent', shadow: 'none', fontFamily: "'Inter', system-ui, sans-serif" },
+                ),
+              ],
+            },
+            {
+              id: `col_${nanoid(7)}`,
+              name: 'Proyek 2',
+              widthPct: 33.33,
+              widgets: [
+                mkWidget(
+                  'card',
+                  {
+                    variant: 'dev-project',
+                    imageUrl: '/images/pages/dev-proj-analytics.svg',
+                    title: 'ANALYTICS DASHBOARD',
+                    tag: 'React · PostgreSQL · API',
+                    description: '',
+                    buttonLabel: 'View Project',
+                    buttonHref: '#contact',
+                  },
+                  { bgColor: 'transparent', shadow: 'none', fontFamily: "'Inter', system-ui, sans-serif" },
+                ),
+              ],
+            },
+            {
+              id: `col_${nanoid(7)}`,
+              name: 'Proyek 3',
+              widthPct: 33.34,
+              widgets: [
+                mkWidget(
+                  'card',
+                  {
+                    variant: 'dev-project',
+                    imageUrl: '/images/pages/dev-proj-deploy.svg',
+                    title: 'DEPLOYMENT TOOLKIT',
+                    tag: 'Docker · Cloud · CI/CD',
+                    description: '',
+                    buttonLabel: 'View Project',
+                    buttonHref: '#contact',
+                  },
+                  { bgColor: 'transparent', shadow: 'none', fontFamily: "'Inter', system-ui, sans-serif" },
+                ),
+              ],
+            },
+          ],
+        },
+        {
+          id: `sec_${nanoid(7)}`,
+          name: 'About, Experience & Contact',
+          layout: { contentWidth: 'boxed', maxWidth: 960, minHeight: 0, gap: 28, verticalAlign: 'start' },
+          background: { kind: 'color', color: '#FAF9F5' },
+          advanced: { htmlId: 'about', paddingY: { desktop: 44, mobile: 32 }, paddingX: { desktop: 28, mobile: 16 } },
+          columns: [
+            {
+              id: `col_${nanoid(7)}`,
+              name: 'About',
+              widthPct: 35,
+              gap: 12,
+              widgets: [
+                mkWidget(
+                  'heading',
+                  { text: 'About', tag: 'h3', highlightWord: '' },
+                  {
+                    fontFamily: "'Inter', system-ui, sans-serif",
+                    fontSize: { desktop: 18, mobile: 16 },
+                    fontWeight: '700',
+                    textColor: '#18181B',
+                  },
+                ),
+                mkWidget(
+                  'text',
+                  {
+                    text: 'Lorem ipsum dolor sit amet, consectetur adipiscing elit. Full-stack developer focused on backend, clean interfaces, and scalable applications. Enam ipsum aor systems, clean interfaces, and scalable applications.',
+                    floatAvatarUrl: '/images/pages/dev-portrait.jpg',
+                    floatAvatarAlt: 'Jordan Lee',
+                  },
+                  {
+                    fontFamily: "'Inter', system-ui, sans-serif",
+                    fontSize: { desktop: 13, mobile: 13 },
+                    textColor: '#4A4945',
+                  },
+                ),
+              ],
+            },
+            {
+              id: `col_${nanoid(7)}`,
+              name: 'Experience',
+              widthPct: 33,
+              gap: 14,
+              widgets: [
+                mkWidget(
+                  'heading',
+                  { text: 'Experience', tag: 'h3', highlightWord: '' },
+                  {
+                    fontFamily: "'Inter', system-ui, sans-serif",
+                    fontSize: { desktop: 18, mobile: 16 },
+                    fontWeight: '700',
+                    textColor: '#18181B',
+                  },
+                ),
+                mkWidget('timeline', {}, { fontFamily: "'Inter', system-ui, sans-serif" }),
+              ],
+            },
+            {
+              id: `col_${nanoid(7)}`,
+              name: 'Contact',
+              widthPct: 32,
+              gap: 14,
+              widgets: [
+                mkWidget(
+                  'heading',
+                  { text: 'Contact', tag: 'h3', highlightWord: '' },
+                  {
+                    fontFamily: "'Inter', system-ui, sans-serif",
+                    fontSize: { desktop: 18, mobile: 16 },
+                    fontWeight: '700',
+                    textColor: '#18181B',
+                  },
+                  { htmlId: 'contact' },
+                ),
+                mkWidget(
+                  'heading',
+                  { text: "Let's build\nsomething useful.", tag: 'h4', highlightWord: '' },
+                  {
+                    fontFamily: "'Inter', system-ui, sans-serif",
+                    fontSize: { desktop: 22, mobile: 19 },
+                    fontWeight: '800',
+                    textColor: '#18181B',
+                  },
+                ),
+                mkWidget(
+                  'button',
+                  {
+                    label: 'Contact',
+                    href: 'mailto:jordan@jordan.dev',
+                    variant: 'dev-dark',
+                    fullWidth: true,
+                    icon: 'mail',
+                    hideArrow: true,
+                  },
+                  { borderRadius: '8px', fontFamily: "'Inter', system-ui, sans-serif" },
+                ),
+                mkWidget(
+                  'social-links',
+                  { variant: 'github-minimal', githubLabel: 'GitHub', githubHref: 'https://github.com' },
+                  { fontFamily: "'Inter', system-ui, sans-serif" },
+                ),
+              ],
+            },
+          ],
+        },
+      ],
+    } satisfies PageDocument,
+  },
+  {
+    id: 'tpl-page-creatix-agency',
+    name: 'Creatix — Creative Design Agency',
+    description:
+      'Landing page agensi kreatif dark-mode & neon-lime: hero putih melengkung, bar 4 statistik, kolase karya, bento layanan, tim 6 anggota, testimoni, marquee, & footer lime.',
+    kind: 'page',
+    category: 'Agensi & Studio',
+    tags: ['creatix', 'agensi', 'dark', 'studio', 'kreatif', 'uiux'],
+    thumbnail_url: '/images/pages/creatix-hero.jpg',
+    is_shared: true,
+    builtin: true,
+    defaultSettings: { showHeader: false, showFooter: false },
+    content: {
+      sections: [
+        {
+          id: `sec_${nanoid(7)}`,
+          name: 'Hero Agensi (Creatix)',
+          layout: { contentWidth: 'boxed', maxWidth: 1040, minHeight: 0, gap: 16, verticalAlign: 'center' },
+          background: { kind: 'color', color: '#0B0D0C' },
+          advanced: { htmlId: 'about', paddingY: { desktop: 0, mobile: 0 }, paddingX: { desktop: 16, mobile: 8 } },
+          columns: [
+            {
+              id: `col_${nanoid(7)}`,
+              name: 'Hero Putih Melengkung',
+              widthPct: 100,
+              widgets: [mkWidget('creatix-hero', {}, { fontFamily: "'Plus Jakarta Sans', system-ui, sans-serif" })],
+            },
+          ],
+        },
+        {
+          id: `sec_${nanoid(7)}`,
+          name: 'Statistik Agensi',
+          layout: { contentWidth: 'boxed', maxWidth: 1000, minHeight: 0, gap: 16, verticalAlign: 'center' },
+          background: { kind: 'color', color: '#0B0D0C' },
+          advanced: { paddingY: { desktop: 28, mobile: 20 }, paddingX: { desktop: 24, mobile: 16 } },
+          columns: [
+            {
+              id: `col_${nanoid(7)}`,
+              name: '4 Metrik Utama',
+              widthPct: 100,
+              widgets: [mkWidget('creatix-stats', {}, { fontFamily: "'Plus Jakarta Sans', system-ui, sans-serif" })],
+            },
+          ],
+        },
+        {
+          id: `sec_${nanoid(7)}`,
+          name: 'Turning Ideas Into Masterpieces',
+          layout: { contentWidth: 'boxed', maxWidth: 1000, minHeight: 0, gap: 20, verticalAlign: 'start' },
+          background: { kind: 'color', color: '#0B0D0C' },
+          advanced: { htmlId: 'showcase', paddingY: { desktop: 32, mobile: 24 }, paddingX: { desktop: 24, mobile: 16 } },
+          columns: [
+            {
+              id: `col_${nanoid(7)}`,
+              name: 'Kolase Karya',
+              widthPct: 100,
+              widgets: [mkWidget('creatix-showcase', {}, { fontFamily: "'Plus Jakarta Sans', system-ui, sans-serif" })],
+            },
+          ],
+        },
+        {
+          id: `sec_${nanoid(7)}`,
+          name: 'Bento Layanan (Our Services)',
+          layout: { contentWidth: 'boxed', maxWidth: 1000, minHeight: 0, gap: 20, verticalAlign: 'start' },
+          background: { kind: 'color', color: '#0B0D0C' },
+          advanced: { htmlId: 'services', paddingY: { desktop: 28, mobile: 20 }, paddingX: { desktop: 24, mobile: 16 } },
+          columns: [
+            {
+              id: `col_${nanoid(7)}`,
+              name: 'Daftar Layanan',
+              widthPct: 100,
+              widgets: [mkWidget('creatix-services', {}, { fontFamily: "'Plus Jakarta Sans', system-ui, sans-serif" })],
+            },
+          ],
+        },
+        {
+          id: `sec_${nanoid(7)}`,
+          name: 'Slogan Innovate + Inspire + Create',
+          layout: { contentWidth: 'boxed', maxWidth: 1000, minHeight: 0, gap: 16, verticalAlign: 'center' },
+          background: { kind: 'color', color: '#0B0D0C' },
+          advanced: { paddingY: { desktop: 28, mobile: 20 }, paddingX: { desktop: 24, mobile: 16 } },
+          columns: [
+            {
+              id: `col_${nanoid(7)}`,
+              name: 'Slogan',
+              widthPct: 100,
+              widgets: [mkWidget('creatix-motto', {}, { fontFamily: "'Plus Jakarta Sans', system-ui, sans-serif" })],
+            },
+          ],
+        },
+        {
+          id: `sec_${nanoid(7)}`,
+          name: 'Meet the Team',
+          layout: { contentWidth: 'boxed', maxWidth: 1000, minHeight: 0, gap: 20, verticalAlign: 'start' },
+          background: { kind: 'color', color: '#0B0D0C' },
+          advanced: { htmlId: 'team', paddingY: { desktop: 28, mobile: 20 }, paddingX: { desktop: 24, mobile: 16 } },
+          columns: [
+            {
+              id: `col_${nanoid(7)}`,
+              name: 'Grid 6 Anggota Tim',
+              widthPct: 100,
+              widgets: [mkWidget('creatix-team', {}, { fontFamily: "'Plus Jakarta Sans', system-ui, sans-serif" })],
+            },
+          ],
+        },
+        {
+          id: `sec_${nanoid(7)}`,
+          name: 'Testimoni Klien Agensi',
+          layout: { contentWidth: 'boxed', maxWidth: 1000, minHeight: 0, gap: 20, verticalAlign: 'start' },
+          background: { kind: 'color', color: '#0B0D0C' },
+          advanced: { htmlId: 'reviews', paddingY: { desktop: 28, mobile: 20 }, paddingX: { desktop: 24, mobile: 16 } },
+          columns: [
+            {
+              id: `col_${nanoid(7)}`,
+              name: 'Ulasan Klien',
+              widthPct: 100,
+              widgets: [mkWidget('creatix-reviews', {}, { fontFamily: "'Plus Jakarta Sans', system-ui, sans-serif" })],
+            },
+          ],
+        },
+        {
+          id: `sec_${nanoid(7)}`,
+          name: 'Pita Marquee Layanan',
+          layout: { contentWidth: 'full', maxWidth: 1440, minHeight: 0, gap: 0, verticalAlign: 'center' },
+          background: { kind: 'color', color: '#0B0D0C' },
+          advanced: { paddingY: { desktop: 18, mobile: 12 }, paddingX: { desktop: 0, mobile: 0 } },
+          columns: [
+            {
+              id: `col_${nanoid(7)}`,
+              name: 'Marquee',
+              widthPct: 100,
+              widgets: [mkWidget('marquee-strip', {}, { fontFamily: "'Plus Jakarta Sans', system-ui, sans-serif" })],
+            },
+          ],
+        },
+        {
+          id: `sec_${nanoid(7)}`,
+          name: 'CTA Kontak & Footer Lime',
+          layout: { contentWidth: 'boxed', maxWidth: 1000, minHeight: 0, gap: 20, verticalAlign: 'start' },
+          background: { kind: 'color', color: '#0B0D0C' },
+          advanced: { htmlId: 'contact', paddingY: { desktop: 36, mobile: 24 }, paddingX: { desktop: 24, mobile: 16 } },
+          columns: [
+            {
+              id: `col_${nanoid(7)}`,
+              name: 'CTA & Footer',
+              widthPct: 100,
+              widgets: [mkWidget('creatix-footer', {}, { fontFamily: "'Plus Jakarta Sans', system-ui, sans-serif" })],
+            },
+          ],
+        },
+      ],
+    } satisfies PageDocument,
+  },
+  {
+    id: 'tpl-page-ugc-creator',
+    name: 'Pastel Pink UGC Creator Portfolio',
+    description:
+      'Portofolio kreator konten UGC bernuansa pastel pink & awan: tipografi groovy, perkenalan kreator, metrik sosmed & brand kolaborasi, testimoni klien, dan kontak.',
+    kind: 'page',
+    category: 'Kreator & Personal',
+    tags: ['ugc', 'creator', 'pink', 'tiktok', 'reels', 'influencer'],
+    thumbnail_url: '/images/pages/ugc-portrait.jpg',
+    is_shared: true,
+    builtin: true,
+    defaultSettings: { showHeader: false, showFooter: false },
+    content: {
+      sections: [
+        {
+          id: `sec_${nanoid(7)}`,
+          name: 'Hero Awan UGC (your name)',
+          layout: { contentWidth: 'boxed', maxWidth: 920, minHeight: 0, gap: 16, verticalAlign: 'center' },
+          background: { kind: 'color', color: '#FCE1E8' },
+          advanced: { htmlId: 'top', paddingY: { desktop: 28, mobile: 20 }, paddingX: { desktop: 28, mobile: 16 } },
+          columns: [
+            {
+              id: `col_${nanoid(7)}`,
+              name: 'Hero UGC',
+              widthPct: 100,
+              widgets: [mkWidget('ugc-hero', {}, { fontFamily: "'Poppins', system-ui, sans-serif" })],
+            },
+          ],
+        },
+        {
+          id: `sec_${nanoid(7)}`,
+          name: 'Perkenalan Kreator (hello! / im name.)',
+          layout: { contentWidth: 'boxed', maxWidth: 900, minHeight: 0, gap: 36, verticalAlign: 'center' },
+          background: { kind: 'color', color: '#FFFFFF' },
+          advanced: { htmlId: 'about', paddingY: { desktop: 56, mobile: 36 }, paddingX: { desktop: 28, mobile: 16 } },
+          columns: [
+            {
+              id: `col_${nanoid(7)}`,
+              name: 'Foto Hello!',
+              widthPct: 44,
+              widgets: [mkWidget('ugc-hello-avatar')],
+            },
+            {
+              id: `col_${nanoid(7)}`,
+              name: 'Bio Kreator',
+              widthPct: 56,
+              gap: 16,
+              widgets: [
+                mkWidget(
+                  'heading',
+                  { text: 'im name.', tag: 'h2', highlightWord: '' },
+                  {
+                    fontFamily: "'Poppins', system-ui, sans-serif",
+                    fontSize: { desktop: 34, mobile: 26 },
+                    fontWeight: '700',
+                    textColor: '#F56A9A',
+                  },
+                ),
+                mkWidget(
+                  'text',
+                  {
+                    text: "i specialize in creating platform-native ugc for tiktok, instagram reels, and paid social. my content style is natural, relatable, and story-driven — focused on capturing attention in the first few seconds while showcasing products in a way that feels genuine and trustworthy.\n\ni work with brands in the beauty, lifestyle, and food spaces to produce high-quality videos and visuals that feel organic to each platform. from concept development to final delivery, every piece of content is tailored to align with your brand's voice, goals, and target audience.\n\nwith a strong understanding of social trends and consumer behavior, i create content that not only looks good, but performs. whether you're looking to build trust, boost engagement, or support paid ad campaigns, i'm here to help bring your brand to life through content that converts.",
+                  },
+                  {
+                    fontFamily: "'Poppins', system-ui, sans-serif",
+                    fontSize: { desktop: 12, mobile: 12 },
+                    textColor: '#7F636C',
+                  },
+                ),
+              ],
+            },
+          ],
+        },
+        {
+          id: `sec_${nanoid(7)}`,
+          name: 'Statistik Sosmed & Brand Kolaborasi',
+          layout: { contentWidth: 'boxed', maxWidth: 900, minHeight: 0, gap: 20, verticalAlign: 'center' },
+          background: { kind: 'color', color: '#FC6E9E' },
+          advanced: { paddingY: { desktop: 48, mobile: 36 }, paddingX: { desktop: 28, mobile: 16 } },
+          columns: [
+            {
+              id: `col_${nanoid(7)}`,
+              name: 'Metrik & Brand',
+              widthPct: 100,
+              widgets: [mkWidget('ugc-stats-brands', {}, { fontFamily: "'Poppins', system-ui, sans-serif" })],
+            },
+          ],
+        },
+        {
+          id: `sec_${nanoid(7)}`,
+          name: 'Testimoni Klien (hear from my clients)',
+          layout: { contentWidth: 'boxed', maxWidth: 900, minHeight: 0, gap: 24, verticalAlign: 'center' },
+          background: { kind: 'color', color: '#FFFFFF' },
+          advanced: { htmlId: 'clients', paddingY: { desktop: 56, mobile: 36 }, paddingX: { desktop: 28, mobile: 16 } },
+          columns: [
+            {
+              id: `col_${nanoid(7)}`,
+              name: 'Ulasan & Kolase Klien',
+              widthPct: 100,
+              widgets: [mkWidget('ugc-testimonials', {}, { fontFamily: "'Poppins', system-ui, sans-serif" })],
+            },
+          ],
+        },
+        {
+          id: `sec_${nanoid(7)}`,
+          name: 'Banner Learn More & Awan',
+          layout: { contentWidth: 'boxed', maxWidth: 920, minHeight: 0, gap: 16, verticalAlign: 'center' },
+          background: { kind: 'color', color: '#FCE1E8' },
+          advanced: { htmlId: 'learn-more', paddingY: { desktop: 36, mobile: 24 }, paddingX: { desktop: 28, mobile: 16 } },
+          columns: [
+            {
+              id: `col_${nanoid(7)}`,
+              name: 'Learn More CTA',
+              widthPct: 100,
+              widgets: [mkWidget('ugc-learn-more', {}, { fontFamily: "'Poppins', system-ui, sans-serif" })],
+            },
+          ],
+        },
+        {
+          id: `sec_${nanoid(7)}`,
+          name: 'Kontak Akhir (get in touch!)',
+          layout: { contentWidth: 'boxed', maxWidth: 900, minHeight: 0, gap: 36, verticalAlign: 'center' },
+          background: { kind: 'color', color: '#FFFFFF' },
+          advanced: { htmlId: 'contact', paddingY: { desktop: 56, mobile: 36 }, paddingX: { desktop: 28, mobile: 16 } },
+          columns: [
+            {
+              id: `col_${nanoid(7)}`,
+              name: 'Foto Kontak Bundar',
+              widthPct: 44,
+              widgets: [
+                mkWidget(
+                  'image',
+                  {
+                    src: '/images/pages/ugc-portrait.jpg',
+                    alt: 'Creator Contact Portrait',
+                    aspect: '1:1',
+                  },
+                  { borderRadius: '9999px' },
+                ),
+              ],
+            },
+            {
+              id: `col_${nanoid(7)}`,
+              name: 'Info Kontak & Sosmed',
+              widthPct: 56,
+              widgets: [mkWidget('ugc-contact', {}, { fontFamily: "'Poppins', system-ui, sans-serif" })],
+            },
+          ],
+        },
+      ],
+    } satisfies PageDocument,
+  },
   {
     id: 'tpl-page-product',
     name: 'Landing Page Produk Digital',

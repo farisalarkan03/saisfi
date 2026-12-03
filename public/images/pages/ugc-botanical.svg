@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 400" fill="none">
+  <rect width="300" height="400" fill="#F7F3EE"/>
+  <circle cx="220" cy="90" r="110" fill="#FDFBF9"/>
+  <!-- Ceramic vase -->
+  <path d="M115 270c0-25 18-42 35-42s35 17 35 42l10 95c2 14-9 25-23 25h-44c-14 0-25-11-23-25l10-95z" fill="#E9DFD3"/>
+  <!-- Botanical stems & leaves -->
+  <path d="M150 232C146 180 120 132 82 94" stroke="#4D6B53" stroke-width="3.5" stroke-linecap="round"/>
+  <path d="M152 232C160 172 188 122 224 78" stroke="#3F5E46" stroke-width="3.5" stroke-linecap="round"/>
+  <path d="M150 232C150 165 148 110 152 56" stroke="#5A7A60" stroke-width="3" stroke-linecap="round"/>
+  <ellipse cx="92" cy="108" rx="34" ry="18" transform="rotate(-32 92 108)" fill="#6D8F72"/>
+  <ellipse cx="122" cy="150" rx="36" ry="19" transform="rotate(-24 122 150)" fill="#587B5E"/>
+  <ellipse cx="206" cy="104" rx="36" ry="18" transform="rotate(28 206 104)" fill="#587B5E"/>
+  <ellipse cx="182" cy="154" rx="34" ry="18" transform="rotate(22 182 154)" fill="#76987B"/>
+  <ellipse cx="152" cy="76" rx="22" ry="40" fill="#698B6E"/>
+</svg>

@@ -10,6 +10,7 @@ import {
   Copy,
   Download,
   ExternalLink,
+  Eye,
   FileSpreadsheet,
   FolderHeart,
   Inbox,
@@ -27,6 +28,7 @@ import { useProfile } from '@/hooks/useProfile'
 import { slugifyText } from '@/lib/slug'
 import { supabase } from '@/lib/supabase'
 import { BUILTIN_PAGE_TEMPLATES } from '@/pageBuilder/presets'
+import PageRenderer from '@/pageBuilder/PageRenderer'
 import { createEmptySection, reIdSection } from '@/pageBuilder/store'
 import TemplateLibraryModal, { SaveTemplateModal } from '@/pageBuilder/TemplateLibraryModal'
 import type { BuilderPageRow, BuilderTemplateRecord, PageDocument } from '@/pageBuilder/types'
@@ -63,6 +65,8 @@ export default function PagesListPage() {
   // Modals
   const [createOpen, setCreateOpen] = useState(false)
   const [tplLibraryOpen, setTplLibraryOpen] = useState(false)
+  const [quickPreviewTpl, setQuickPreviewTpl] = useState<BuilderTemplateRecord | null>(null)
+  const [creatingTplId, setCreatingTplId] = useState<string | null>(null)
   const [renameTarget, setRenameTarget] = useState<BuilderPageRow | null>(null)
   const [deleteTarget, setDeleteTarget] = useState<BuilderPageRow | null>(null)
   const [saveTplTarget, setSaveTplTarget] = useState<BuilderPageRow | null>(null)
@@ -199,6 +203,46 @@ export default function PagesListPage() {
     setTimeout(() => setCopiedId(null), 1800)
   }
 
+  async function handleQuickUseTemplate(tpl: BuilderTemplateRecord) {
+    if (!('sections' in tpl.content)) return
+    setCreatingTplId(tpl.id)
+    setDbError(null)
+    try {
+      const {
+        data: { user },
+      } = await supabase.auth.getUser()
+      if (!user) throw new Error('Sesi login tidak ditemukan, silakan login ulang.')
+
+      const slug = await ensureUniquePageSlug(tpl.name)
+      const { data, error } = await supabase
+        .from('builder_pages')
+        .insert({
+          owner_id: user.id,
+          title: tpl.name,
+          slug,
+          status: 'draft',
+          draft_data: cloneFreshDoc(tpl.content as PageDocument),
+          seo: { metaTitle: tpl.name },
+          settings: {
+            showHeader: tpl.defaultSettings?.showHeader ?? true,
+            showFooter: tpl.defaultSettings?.showFooter ?? true,
+            customCss: tpl.defaultSettings?.customCss ?? '',
+          },
+        })
+        .select('*')
+        .single()
+
+      if (error) throw error
+      if (data) {
+        navigate(`/admin/pages/${(data as BuilderPageRow).id}/editor`)
+      }
+    } catch (err) {
+      setDbError(err instanceof Error ? err.message : 'Gagal membuat halaman dari template')
+    } finally {
+      setCreatingTplId(null)
+    }
+  }
+
   const cardSurface = dark
     ? 'bg-[#181A20] border border-white/[0.07]'
     : 'bg-white border border-black/[0.05] shadow-[0_2px_14px_rgba(0,0,0,0.03)]'
@@ -212,7 +256,7 @@ export default function PagesListPage() {
           <button
             type="button"
             onClick={() => setTplLibraryOpen(true)}
-            className={`hidden items-center gap-1.5 rounded-full px-3.5 py-2 text-xs font-semibold transition sm:inline-flex ${
+            className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-2 text-xs font-semibold transition ${
               dark
                 ? 'border border-white/10 bg-white/5 text-zinc-200 hover:bg-white/10'
                 : 'border border-neutral-200 bg-white text-neutral-700 hover:bg-neutral-50'
@@ -253,12 +297,92 @@ export default function PagesListPage() {
       {/* DB MIGRATION WARNING IF NEEDED */}
       {dbError && (
         <div className="mt-5 rounded-2xl border border-amber-300 bg-amber-50 p-4 text-xs text-amber-900">
-          <p className="font-bold">Tabel Database Page Builder Belum Aktif</p>
+          <p className="font-bold">Perhatian Penyimpanan Database Page Builder</p>
           <p className="mt-1">
-            Jalankan file migrasi <code className="rounded bg-amber-100 px-1.5 py-0.5 font-mono">supabase/migrations/0017_visual_page_builder.sql</code> di Supabase SQL Editor untuk mengaktifkan penyimpanan halaman & template. ({dbError})
+            Pastikan file migrasi <code className="rounded bg-amber-100 px-1.5 py-0.5 font-mono">supabase/migrations/0017_visual_page_builder.sql</code> sudah dijalankan di Supabase SQL Editor untuk menyimpan halaman &amp; template. ({dbError})
           </p>
         </div>
       )}
+
+      {/* FEATURED 3 READY-TO-USE PAGE TEMPLATES */}
+      <div className={`mt-5 rounded-[28px] p-5 sm:p-6 ${cardSurface}`}>
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <span className="inline-block rounded-full bg-[#D9F95F] px-2.5 py-0.5 text-[10px] font-bold text-[#111315]">
+              Template Siap Pakai
+            </span>
+            <h2 className={`mt-1.5 text-base font-bold sm:text-lg ${dark ? 'text-white' : 'text-[#111315]'}`}>
+              Pilih Template Halaman &amp; Mulai Edit
+            </h2>
+          </div>
+          <button
+            type="button"
+            onClick={() => setTplLibraryOpen(true)}
+            className={`inline-flex items-center gap-1.5 rounded-full border px-3.5 py-1.5 text-xs font-semibold transition ${
+              dark
+                ? 'border-white/15 bg-white/5 text-zinc-200 hover:bg-white/10'
+                : 'border-neutral-200 bg-[#F6F8FB] text-neutral-700 hover:bg-neutral-100'
+            }`}
+          >
+            <LayoutTemplate size={13} className="text-[#1E7AD2]" />
+            Semua Template ({BUILTIN_PAGE_TEMPLATES.length})
+          </button>
+        </div>
+
+        <div className="mt-4 grid gap-4 md:grid-cols-3">
+          {BUILTIN_PAGE_TEMPLATES.slice(0, 3).map((tpl) => (
+            <div
+              key={tpl.id}
+              className={`flex flex-col justify-between rounded-3xl border p-4 transition hover:-translate-y-0.5 ${
+                dark
+                  ? 'border-white/10 bg-white/[0.03] text-zinc-100'
+                  : 'border-neutral-200/80 bg-[#F9FAFC] text-[#111315]'
+              }`}
+            >
+              <div>
+                <div className="relative h-40 overflow-hidden rounded-2xl border border-black/5 bg-white">
+                  {tpl.thumbnail_url && (
+                    <img
+                      src={tpl.thumbnail_url}
+                      alt={tpl.name}
+                      loading="lazy"
+                      className="h-full w-full object-cover object-top"
+                    />
+                  )}
+                  <span className="absolute top-2.5 left-2.5 rounded-full bg-[#111315]/85 px-2.5 py-0.5 text-[10px] font-bold text-[#D9F95F] backdrop-blur-xs">
+                    {tpl.category}
+                  </span>
+                </div>
+                <h3 className="mt-3 text-sm font-bold">{tpl.name}</h3>
+                <p className={`mt-1 line-clamp-2 text-xs leading-relaxed ${mutedText}`}>{tpl.description}</p>
+              </div>
+
+              <div className="mt-4 flex items-center gap-2 pt-2">
+                <button
+                  type="button"
+                  onClick={() => setQuickPreviewTpl(tpl)}
+                  className={`inline-flex items-center justify-center gap-1.5 rounded-full border px-3.5 py-2 text-xs font-semibold transition ${
+                    dark
+                      ? 'border-white/15 bg-white/5 text-zinc-200 hover:bg-white/10'
+                      : 'border-neutral-200 bg-white text-neutral-700 hover:bg-neutral-50'
+                  }`}
+                >
+                  <Eye size={13} /> Preview
+                </button>
+                <button
+                  type="button"
+                  disabled={creatingTplId === tpl.id}
+                  onClick={() => handleQuickUseTemplate(tpl)}
+                  className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-full bg-[#D9F95F] px-4 py-2 text-xs font-extrabold text-[#111315] transition hover:brightness-95 disabled:opacity-50"
+                >
+                  {creatingTplId === tpl.id ? <Loader2 size={13} className="animate-spin" /> : <Plus size={13} />}
+                  Pakai Template
+                </button>
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
 
       {/* FILTER & SEARCH BAR */}
       <div className={`mt-5 flex flex-col justify-between gap-3 rounded-3xl p-4 sm:flex-row sm:items-center ${cardSurface}`}>
@@ -498,7 +622,7 @@ export default function PagesListPage() {
       {tplLibraryOpen && (
         <TemplateLibraryModal
           initialKind="page"
-          onApplyPage={async (doc, tplName) => {
+          onApplyPage={async (doc, tplName, tplSettings) => {
             const {
               data: { user },
             } = await supabase.auth.getUser()
@@ -513,17 +637,74 @@ export default function PagesListPage() {
                 status: 'draft',
                 draft_data: cloneFreshDoc(doc),
                 seo: { metaTitle: tplName },
-                settings: { showHeader: true, showFooter: true, customCss: '' },
+                settings: {
+                  showHeader: tplSettings?.showHeader ?? true,
+                  showFooter: tplSettings?.showFooter ?? true,
+                  customCss: tplSettings?.customCss ?? '',
+                },
               })
               .select('*')
               .single()
             setTplLibraryOpen(false)
-            if (!error && data) {
+            if (error) {
+              setDbError(error.message)
+              return
+            }
+            if (data) {
               navigate(`/admin/pages/${(data as BuilderPageRow).id}/editor`)
             }
           }}
           onClose={() => setTplLibraryOpen(false)}
         />
+      )}
+
+      {/* MODAL: PRATINJAU PENUH TEMPLATE */}
+      {quickPreviewTpl && 'sections' in quickPreviewTpl.content && (
+        <div className="fixed inset-0 z-[70] flex items-center justify-center bg-black/65 p-3 backdrop-blur-xs sm:p-5">
+          <div className="flex h-[92dvh] w-full max-w-5xl flex-col overflow-hidden rounded-[28px] bg-white text-[#111315] shadow-2xl">
+            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-neutral-200 px-5 py-3.5">
+              <div>
+                <span className="rounded-full bg-[#D9F95F] px-2.5 py-0.5 text-[10px] font-bold text-[#111315]">
+                  {quickPreviewTpl.category}
+                </span>
+                <span className="ml-2 text-sm font-bold">{quickPreviewTpl.name}</span>
+              </div>
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  disabled={creatingTplId === quickPreviewTpl.id}
+                  onClick={() => {
+                    const picked = quickPreviewTpl
+                    setQuickPreviewTpl(null)
+                    handleQuickUseTemplate(picked)
+                  }}
+                  className="inline-flex items-center gap-1.5 rounded-full bg-[#D9F95F] px-4 py-1.5 text-xs font-extrabold text-[#111315] hover:brightness-95"
+                >
+                  Pakai Template Ini
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setQuickPreviewTpl(null)}
+                  className="rounded-full p-1.5 text-neutral-500 hover:bg-neutral-100"
+                >
+                  <X size={18} />
+                </button>
+              </div>
+            </div>
+            <div className="min-h-0 flex-1 overflow-y-auto bg-[#E9EEF5] p-3 sm:p-6">
+              <div className="mx-auto max-w-4xl overflow-hidden rounded-3xl bg-white shadow-xl">
+                <PageRenderer
+                  doc={quickPreviewTpl.content as PageDocument}
+                  settings={{
+                    showHeader: quickPreviewTpl.defaultSettings?.showHeader ?? false,
+                    showFooter: quickPreviewTpl.defaultSettings?.showFooter ?? false,
+                  }}
+                  previewMode
+                />
+              </div>
+            </div>
+          </div>
+        </div>
       )}
 
       {/* MODAL: UBAH NAMA & SLUG */}
@@ -643,16 +824,31 @@ function CreatePageModal({
 
       const finalSlug = await ensureUniquePageSlug(customSlug.trim() || title.trim())
       let initialDoc: PageDocument = { sections: [createEmptySection(1)] }
+      let initialSettings = { showHeader: true, showFooter: true, customCss: '' }
 
       if (mode === 'template') {
         const picked = allTemplates.find((t) => t.id === selectedTplId)
         if (picked && 'sections' in picked.content) {
           initialDoc = cloneFreshDoc(picked.content as PageDocument)
+          if (picked.defaultSettings) {
+            initialSettings = {
+              showHeader: picked.defaultSettings.showHeader ?? true,
+              showFooter: picked.defaultSettings.showFooter ?? true,
+              customCss: picked.defaultSettings.customCss ?? '',
+            }
+          }
         }
       } else if (mode === 'duplicate') {
         const src = existingPages.find((p) => p.id === duplicateFromId)
         if (src?.draft_data) {
           initialDoc = cloneFreshDoc(src.draft_data)
+        }
+        if (src?.settings) {
+          initialSettings = {
+            showHeader: src.settings.showHeader ?? true,
+            showFooter: src.settings.showFooter ?? true,
+            customCss: src.settings.customCss ?? '',
+          }
         }
       }
 
@@ -665,7 +861,7 @@ function CreatePageModal({
           status: 'draft',
           draft_data: initialDoc,
           seo: { metaTitle: title.trim() },
-          settings: { showHeader: true, showFooter: true, customCss: '' },
+          settings: initialSettings,
         })
         .select('*')
         .single()

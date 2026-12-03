@@ -187,7 +187,7 @@ export default function TemplateLibraryModal({
   onClose,
 }: {
   initialKind?: 'page' | 'section'
-  onApplyPage?: (doc: PageDocument, tplName: string) => void
+  onApplyPage?: (doc: PageDocument, tplName: string, defaultSettings?: BuilderTemplateRecord['defaultSettings']) => void
   onInsertSection?: (sec: BuilderSection) => void
   onClose: () => void
 }) {
@@ -407,7 +407,7 @@ export default function TemplateLibraryModal({
                   type="button"
                   onClick={() => {
                     if (previewTpl.kind === 'page' && onApplyPage) {
-                      onApplyPage(previewTpl.content as PageDocument, previewTpl.name)
+                      onApplyPage(previewTpl.content as PageDocument, previewTpl.name, previewTpl.defaultSettings)
                       onClose()
                     } else if (previewTpl.kind === 'section' && onInsertSection) {
                       onInsertSection(previewTpl.content as BuilderSection)
@@ -513,7 +513,7 @@ export default function TemplateLibraryModal({
                           <button
                             type="button"
                             onClick={() => {
-                              onApplyPage(tpl.content as PageDocument, tpl.name)
+                              onApplyPage(tpl.content as PageDocument, tpl.name, tpl.defaultSettings)
                               onClose()
                             }}
                             className="rounded-full bg-[#D9F95F] px-3.5 py-1.5 text-[11px] font-bold text-[#111315] hover:brightness-95"

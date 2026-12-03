@@ -165,6 +165,9 @@ export default function PageRenderer({
                         gap: `${col.gap ?? 16}px`,
                         backgroundColor: col.bgColor,
                         borderRadius: col.borderRadius,
+                        borderWidth: col.borderWidth ? `${col.borderWidth}px` : undefined,
+                        borderStyle: col.borderWidth ? 'solid' : undefined,
+                        borderColor: col.borderColor,
                         padding: col.padding ? `${col.padding}px` : undefined,
                       }}
                     >

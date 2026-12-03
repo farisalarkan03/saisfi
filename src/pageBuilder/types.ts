@@ -38,6 +38,27 @@ export type WidgetType =
   | 'saisfi-navbar'
   | 'saisfi-cta'
   | 'saisfi-footer'
+  | 'page-navbar'
+  | 'button-row'
+  | 'avatar-status'
+  | 'tech-stack'
+  | 'timeline'
+  | 'social-links'
+  | 'creatix-hero'
+  | 'creatix-stats'
+  | 'creatix-showcase'
+  | 'creatix-services'
+  | 'creatix-motto'
+  | 'creatix-team'
+  | 'creatix-reviews'
+  | 'marquee-strip'
+  | 'creatix-footer'
+  | 'ugc-hero'
+  | 'ugc-hello-avatar'
+  | 'ugc-stats-brands'
+  | 'ugc-testimonials'
+  | 'ugc-learn-more'
+  | 'ugc-contact'
 
 export interface ElementStyle {
   textColor?: string
@@ -87,6 +108,8 @@ export interface BuilderColumn {
   gap?: number
   bgColor?: string
   borderRadius?: string
+  borderWidth?: number
+  borderColor?: string
   padding?: number
   widgets: BuilderWidget[]
 }
@@ -170,6 +193,7 @@ export interface BuilderTemplateRecord {
   thumbnail_url: string
   is_shared: boolean
   builtin?: boolean
+  defaultSettings?: Partial<PageSettings>
   content: PageDocument | BuilderSection
   created_at?: string
 }

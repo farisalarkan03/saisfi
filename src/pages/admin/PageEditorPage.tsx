@@ -1143,8 +1143,11 @@ export default function PageEditorPage() {
         {tplModalMode.open && (
           <TemplateLibraryModal
             initialKind={tplModalMode.kind}
-            onApplyPage={(newDoc) => {
+            onApplyPage={(newDoc, _tplName, tplSettings) => {
               replaceDoc({ sections: (newDoc.sections ?? []).map((s) => reIdSection(s)) })
+              if (tplSettings) {
+                patchSettings(tplSettings)
+              }
               setTplModalMode({ open: false, kind: 'page' })
               showToast('Template halaman diterapkan ke kanvas', 'ok')
             }}
@@ -1526,6 +1529,9 @@ function CanvasColumnDropZone({
         gap: `${col.gap ?? 16}px`,
         backgroundColor: col.bgColor,
         borderRadius: col.borderRadius,
+        borderWidth: col.borderWidth ? `${col.borderWidth}px` : undefined,
+        borderStyle: col.borderWidth ? 'solid' : undefined,
+        borderColor: col.borderColor,
         padding: col.padding ? `${col.padding}px` : '4px',
       }}
     >

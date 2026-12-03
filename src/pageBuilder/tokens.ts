@@ -17,6 +17,9 @@ export const SAISFI_DESIGN_TOKENS = {
   ],
   fonts: [
     { label: 'Poppins (Sans Bawaan SAISFI)', value: "'Poppins', system-ui, sans-serif" },
+    { label: 'Inter (Minimalis Developer)', value: "'Inter', system-ui, sans-serif" },
+    { label: 'Plus Jakarta Sans (Agensi Modern)', value: "'Plus Jakarta Sans', system-ui, sans-serif" },
+    { label: 'DynaPuff (Playful Groovy / UGC)', value: "'DynaPuff', cursive, sans-serif" },
     { label: 'Playfair Display (Serif Editorial)', value: "'Playfair Display', Georgia, serif" },
     { label: 'Cormorant Garamond (Serif Klasik)', value: "'Cormorant Garamond', Georgia, serif" },
     { label: 'Lora (Serif Bacaan)', value: "'Lora', Georgia, serif" },

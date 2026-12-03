@@ -1,8 +1,11 @@
 import { useMemo, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
-import { ArrowLeft, Heart, Sparkles } from 'lucide-react'
+import { ArrowLeft, Blocks, Heart, Monitor, Smartphone, Sparkles, Tablet } from 'lucide-react'
 import InvitationRenderer from '@/components/InvitationRenderer'
 import PhoneFrame from '@/components/PhoneFrame'
+import PageRenderer from '@/pageBuilder/PageRenderer'
+import { BUILTIN_PAGE_TEMPLATES } from '@/pageBuilder/presets'
+import type { DeviceMode, PageDocument } from '@/pageBuilder/types'
 import { TEMPLATE_CATALOG, styleOf } from '@/templates'
 import type { Section } from '@/types/sections'
 
@@ -144,14 +147,27 @@ function buildDemoSections(templateId: string): Section[] {
 }
 
 export default function ExamplesPage() {
-  const [searchParams] = useSearchParams()
+  const [searchParams, setSearchParams] = useSearchParams()
+  const initialTab = searchParams.get('tab') === 'halaman' ? 'halaman' : 'undangan'
+  const [modeTab, setModeTab] = useState<'undangan' | 'halaman'>(initialTab)
+
   const initialId = searchParams.get('tema')
   const [selectedId, setSelectedId] = useState<string>(
     TEMPLATE_CATALOG.some((t) => t.id === initialId) ? initialId! : TEMPLATE_CATALOG[0].id,
   )
 
+  const initialPageTplId = searchParams.get('tpl')
+  const [selectedPageTplId, setSelectedPageTplId] = useState<string>(
+    BUILTIN_PAGE_TEMPLATES.some((t) => t.id === initialPageTplId)
+      ? initialPageTplId!
+      : BUILTIN_PAGE_TEMPLATES[0].id,
+  )
+  const [pageDevice, setPageDevice] = useState<DeviceMode>('desktop')
+
   const active = TEMPLATE_CATALOG.find((t) => t.id === selectedId) ?? TEMPLATE_CATALOG[0]
   const previewSections = useMemo(() => buildDemoSections(active.id), [active.id])
+  const activePageTpl =
+    BUILTIN_PAGE_TEMPLATES.find((t) => t.id === selectedPageTplId) ?? BUILTIN_PAGE_TEMPLATES[0]
 
   return (
     <div className="min-h-dvh bg-[#F6F8FB] text-[#111315]">
@@ -167,7 +183,7 @@ export default function ExamplesPage() {
             <span className="text-lg font-extrabold tracking-tight">SAISFI</span>
           </div>
           <Link
-            to="/admin/login"
+            to={modeTab === 'halaman' ? '/admin/pages' : '/admin/login'}
             className="rounded-xl bg-[#111315] px-4 py-2 text-xs font-semibold text-white hover:bg-neutral-800"
           >
             Pakai Template
@@ -177,17 +193,125 @@ export default function ExamplesPage() {
 
       <main className="mx-auto max-w-6xl px-5 py-10">
         <div className="text-center">
-          <span className="inline-flex items-center gap-1.5 rounded-full bg-[#D9F95F] px-3 py-1 text-xs font-bold text-[#111315]">
-            <Sparkles size={13} /> 12 Koleksi Tema Baru
-          </span>
-          <h1 className="mt-3 text-3xl font-bold" style={{ fontFamily: "'Playfair Display', serif" }}>
-            Contoh Desain Undangan SAISFI
+          <div className="mb-4 inline-flex items-center gap-1.5 rounded-full border border-neutral-200 bg-white p-1 shadow-2xs">
+            <button
+              type="button"
+              onClick={() => {
+                setModeTab('undangan')
+                setSearchParams({ tab: 'undangan' })
+              }}
+              className={`inline-flex items-center gap-1.5 rounded-full px-4 py-1.5 text-xs font-bold transition ${
+                modeTab === 'undangan' ? 'bg-[#111315] text-white' : 'text-neutral-600 hover:text-[#111315]'
+              }`}
+            >
+              <Sparkles size={13} /> Tema Undangan (12)
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                setModeTab('halaman')
+                setSearchParams({ tab: 'halaman' })
+              }}
+              className={`inline-flex items-center gap-1.5 rounded-full px-4 py-1.5 text-xs font-bold transition ${
+                modeTab === 'halaman' ? 'bg-[#D9F95F] text-[#111315]' : 'text-neutral-600 hover:text-[#111315]'
+              }`}
+            >
+              <Blocks size={13} /> Template Halaman Web ({BUILTIN_PAGE_TEMPLATES.length})
+            </button>
+          </div>
+
+          <h1 className="mt-1 text-3xl font-bold" style={{ fontFamily: "'Playfair Display', serif" }}>
+            {modeTab === 'halaman' ? 'Koleksi Template Halaman SAISFI' : 'Contoh Desain Undangan SAISFI'}
           </h1>
           <p className="mt-2 text-sm text-neutral-600">
-            Pilih salah satu dari 12 tema di sebelah kiri untuk melihat tampilan interaktif di layar HP.
+            {modeTab === 'halaman'
+              ? 'Pilih salah satu template halaman siap pakai untuk melihat pratinjau penuh di layar Desktop, Tablet, dan HP.'
+              : 'Pilih salah satu dari 12 tema di sebelah kiri untuk melihat tampilan interaktif di layar HP.'}
           </p>
         </div>
 
+        {modeTab === 'halaman' ? (
+          <div className="mt-8 space-y-6">
+            {/* Selector Cards */}
+            <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+              {BUILTIN_PAGE_TEMPLATES.map((tpl) => {
+                const isSelected = tpl.id === activePageTpl.id
+                return (
+                  <button
+                    key={tpl.id}
+                    type="button"
+                    onClick={() => setSelectedPageTplId(tpl.id)}
+                    className={`flex items-center gap-3 rounded-2xl border bg-white p-3.5 text-left transition ${
+                      isSelected
+                        ? 'border-[#111315] ring-2 ring-[#D9F95F]'
+                        : 'border-neutral-200 hover:border-neutral-400'
+                    }`}
+                  >
+                    <div className="h-14 w-16 shrink-0 overflow-hidden rounded-xl border border-black/10 bg-[#F6F8FB]">
+                      {tpl.thumbnail_url && (
+                        <img src={tpl.thumbnail_url} alt={tpl.name} className="h-full w-full object-cover object-top" />
+                      )}
+                    </div>
+                    <div className="min-w-0 flex-1">
+                      <span className="inline-block rounded-full bg-[#D9F95F] px-2 py-0.5 text-[9px] font-bold text-[#111315]">
+                        {tpl.category}
+                      </span>
+                      <p className="mt-1 truncate text-sm font-bold text-neutral-900">{tpl.name}</p>
+                      <p className="line-clamp-1 text-[11px] text-neutral-500">{tpl.description}</p>
+                    </div>
+                  </button>
+                )
+              })}
+            </div>
+
+            {/* Viewport Switcher + Live Full Preview */}
+            <div className="rounded-[28px] border border-neutral-200 bg-[#E9EEF5] p-3 sm:p-6">
+              <div className="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-white px-4 py-2.5 shadow-2xs">
+                <div className="flex items-center gap-2">
+                  <span className="text-xs font-bold text-[#111315]">{activePageTpl.name}</span>
+                  <span className="hidden text-[11px] text-neutral-400 sm:inline">· Pratinjau Interaktif</span>
+                </div>
+                <div className="flex items-center gap-1 rounded-full bg-[#F6F8FB] p-1">
+                  {(
+                    [
+                      { id: 'desktop', label: 'Desktop', icon: Monitor },
+                      { id: 'tablet', label: 'Tablet', icon: Tablet },
+                      { id: 'mobile', label: 'HP', icon: Smartphone },
+                    ] as const
+                  ).map((d) => (
+                    <button
+                      key={d.id}
+                      type="button"
+                      onClick={() => setPageDevice(d.id)}
+                      className={`inline-flex items-center gap-1 rounded-full px-3 py-1 text-xs font-bold transition ${
+                        pageDevice === d.id ? 'bg-[#111315] text-white' : 'text-neutral-600 hover:text-[#111315]'
+                      }`}
+                    >
+                      <d.icon size={13} /> {d.label}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              <div
+                className="mx-auto max-h-[82dvh] overflow-y-auto rounded-3xl bg-white shadow-xl transition-all duration-200"
+                style={{
+                  maxWidth: pageDevice === 'mobile' ? '390px' : pageDevice === 'tablet' ? '768px' : '1040px',
+                }}
+              >
+                <PageRenderer
+                  doc={activePageTpl.content as PageDocument}
+                  settings={{
+                    showHeader: activePageTpl.defaultSettings?.showHeader ?? false,
+                    showFooter: activePageTpl.defaultSettings?.showFooter ?? false,
+                  }}
+                  device={pageDevice}
+                  previewMode
+                />
+              </div>
+            </div>
+          </div>
+        ) : (
         <div className="mt-8 grid gap-8 lg:grid-cols-[340px_1fr]">
           <div className="max-h-[760px] space-y-2.5 overflow-y-auto pr-1">
             {TEMPLATE_CATALOG.map((tpl, idx) => {
@@ -247,6 +371,7 @@ export default function ExamplesPage() {
             </PhoneFrame>
           </div>
         </div>
+        )}
       </main>
     </div>
   )

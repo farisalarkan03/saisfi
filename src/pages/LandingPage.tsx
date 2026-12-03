@@ -1197,10 +1197,10 @@ export default function LandingPage() {
                     Buka Visual Page Builder <ArrowUpRight size={16} />
                   </Link>
                   <Link
-                    to={session ? '/admin/invitations' : '/admin/login'}
+                    to="/contoh?tab=halaman"
                     className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-white/5 px-5 py-3 text-xs font-semibold text-white transition hover:bg-white/10"
                   >
-                    Lihat di Dashboard
+                    Lihat Demo Template Halaman
                   </Link>
                 </div>
               </div>

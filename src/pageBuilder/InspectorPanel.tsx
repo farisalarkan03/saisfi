@@ -821,15 +821,36 @@ function WidgetContentFields({
 
     case 'text':
       return (
-        <label className="block space-y-1">
-          <span className="font-semibold">Isi Paragraf</span>
-          <textarea
-            rows={5}
-            value={p.text ?? ''}
-            onChange={(e) => onPatchProps({ text: e.target.value })}
-            className={inputCls}
-          />
-        </label>
+        <div className="space-y-3">
+          <label className="block space-y-1">
+            <span className="font-semibold">Isi Paragraf</span>
+            <textarea
+              rows={5}
+              value={p.text ?? ''}
+              onChange={(e) => onPatchProps({ text: e.target.value })}
+              className={inputCls}
+            />
+          </label>
+          <label className="block space-y-1">
+            <span className="font-semibold">Foto Profil Kecil di Kanan Teks (opsional)</span>
+            <div className="flex gap-1.5">
+              <input
+                value={p.floatAvatarUrl ?? ''}
+                onChange={(e) => onPatchProps({ floatAvatarUrl: e.target.value })}
+                placeholder="/images/pages/dev-portrait.jpg"
+                className={inputCls}
+              />
+              <button
+                type="button"
+                onClick={() => onOpenMedia((floatAvatarUrl) => onPatchProps({ floatAvatarUrl }))}
+                className="shrink-0 rounded-xl bg-[#D9F95F] px-3 text-[#111315]"
+                title="Pilih dari Pustaka Media"
+              >
+                <ImageIcon size={15} />
+              </button>
+            </div>
+          </label>
+        </div>
       )
 
     case 'image':
@@ -1318,10 +1339,49 @@ function WidgetContentFields({
       return (
         <div className="space-y-3">
           {Object.entries(p).map(([key, val]) => {
+            const humanLabel = key.replace(/([A-Z])/g, ' $1').trim()
+            const isImgKey = /(image|photo|avatar|src)url?$/i.test(key)
+            const isLongText = /(description|subtitle|heading|tagline|quote|badgeText)/i.test(key)
+
             if (typeof val === 'string') {
+              if (isImgKey) {
+                return (
+                  <label key={key} className="block space-y-1">
+                    <span className="font-semibold capitalize">{humanLabel}</span>
+                    <div className="flex gap-1.5">
+                      <input
+                        value={val}
+                        onChange={(e) => onPatchProps({ [key]: e.target.value })}
+                        className={inputCls}
+                      />
+                      <button
+                        type="button"
+                        onClick={() => onOpenMedia((url) => onPatchProps({ [key]: url }))}
+                        className="shrink-0 rounded-xl bg-[#D9F95F] px-3 text-[#111315]"
+                        title="Pilih dari Pustaka Media"
+                      >
+                        <ImageIcon size={15} />
+                      </button>
+                    </div>
+                  </label>
+                )
+              }
+              if (isLongText || val.includes('\n') || val.length > 70) {
+                return (
+                  <label key={key} className="block space-y-1">
+                    <span className="font-semibold capitalize">{humanLabel}</span>
+                    <textarea
+                      rows={3}
+                      value={val}
+                      onChange={(e) => onPatchProps({ [key]: e.target.value })}
+                      className={inputCls}
+                    />
+                  </label>
+                )
+              }
               return (
                 <label key={key} className="block space-y-1">
-                  <span className="font-semibold capitalize">{key}</span>
+                  <span className="font-semibold capitalize">{humanLabel}</span>
                   <input value={val} onChange={(e) => onPatchProps({ [key]: e.target.value })} className={inputCls} />
                 </label>
               )
@@ -1329,7 +1389,7 @@ function WidgetContentFields({
             if (typeof val === 'number') {
               return (
                 <label key={key} className="block space-y-1">
-                  <span className="font-semibold capitalize">{key}</span>
+                  <span className="font-semibold capitalize">{humanLabel}</span>
                   <input
                     type="number"
                     value={val}
@@ -1348,8 +1408,101 @@ function WidgetContentFields({
                     onChange={(e) => onPatchProps({ [key]: e.target.checked })}
                     className="h-4 w-4 rounded accent-[#1E7AD2]"
                   />
-                  <span className="capitalize">{key}</span>
+                  <span className="capitalize">{humanLabel}</span>
                 </label>
+              )
+            }
+            if (Array.isArray(val) && val.every((x) => typeof x === 'string')) {
+              return (
+                <label key={key} className="block space-y-1">
+                  <span className="font-semibold capitalize">{humanLabel} (1 baris = 1 item)</span>
+                  <textarea
+                    rows={4}
+                    value={val.join('\n')}
+                    onChange={(e) =>
+                      onPatchProps({ [key]: e.target.value.split('\n').map((s) => s.trim()).filter(Boolean) })
+                    }
+                    className={inputCls}
+                  />
+                </label>
+              )
+            }
+            if (Array.isArray(val) && val.length > 0 && typeof val[0] === 'object' && val[0] !== null) {
+              const objList = val as Record<string, unknown>[]
+              const templateKeys = Object.keys(objList[0])
+              return (
+                <div key={key} className="space-y-2">
+                  <span className="block font-bold capitalize">{humanLabel}</span>
+                  {objList.map((item, idx) => (
+                    <div key={idx} className="space-y-1.5 rounded-2xl bg-[#F6F8FB] p-2.5">
+                      <div className="flex items-center justify-between">
+                        <span className="text-[11px] font-bold text-neutral-600">Item #{idx + 1}</span>
+                        {objList.length > 1 && (
+                          <button
+                            type="button"
+                            onClick={() => onPatchProps({ [key]: objList.filter((_, i) => i !== idx) })}
+                            className="text-rose-500"
+                          >
+                            <Trash2 size={12} />
+                          </button>
+                        )}
+                      </div>
+                      {templateKeys.map((subKey) => {
+                        const subVal = String(item[subKey] ?? '')
+                        const subIsImg = /(image|photo|avatar|src|url)$/i.test(subKey) && !/href$/i.test(subKey)
+                        return subIsImg ? (
+                          <div key={subKey} className="flex gap-1.5">
+                            <input
+                              value={subVal}
+                              placeholder={subKey}
+                              onChange={(e) =>
+                                onPatchProps({
+                                  [key]: objList.map((x, i) => (i === idx ? { ...x, [subKey]: e.target.value } : x)),
+                                })
+                              }
+                              className={inputCls}
+                            />
+                            <button
+                              type="button"
+                              onClick={() =>
+                                onOpenMedia((picked) =>
+                                  onPatchProps({
+                                    [key]: objList.map((x, i) => (i === idx ? { ...x, [subKey]: picked } : x)),
+                                  }),
+                                )
+                              }
+                              className="shrink-0 rounded-xl bg-[#D9F95F] px-2.5 text-[#111315]"
+                            >
+                              <ImageIcon size={13} />
+                            </button>
+                          </div>
+                        ) : (
+                          <input
+                            key={subKey}
+                            value={subVal}
+                            placeholder={subKey}
+                            onChange={(e) =>
+                              onPatchProps({
+                                [key]: objList.map((x, i) => (i === idx ? { ...x, [subKey]: e.target.value } : x)),
+                              })
+                            }
+                            className={inputCls}
+                          />
+                        )
+                      })}
+                    </div>
+                  ))}
+                  <button
+                    type="button"
+                    onClick={() => {
+                      const blank = Object.fromEntries(templateKeys.map((k) => [k, '']))
+                      onPatchProps({ [key]: [...objList, blank] })
+                    }}
+                    className="inline-flex items-center gap-1 rounded-full bg-[#F6F8FB] px-3 py-1.5 text-[11px] font-bold text-[#1E7AD2]"
+                  >
+                    <Plus size={12} /> Tambah Item
+                  </button>
+                </div>
               )
             }
             return null

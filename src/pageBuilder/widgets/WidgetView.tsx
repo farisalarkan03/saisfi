@@ -20,6 +20,7 @@ import {
 import { isSafeHttpOrRelativeUrl, safeYouTubeEmbedUrl } from '@/lib/safeUrl'
 import { supabase } from '@/lib/supabase'
 import { resolveResponsive, type BuilderWidget, type DeviceMode } from '../types'
+import TemplateWidgetsView from './TemplateWidgetsView'
 
 interface FormFieldItem {
   id: string
@@ -192,7 +193,7 @@ export default function WidgetView({
         const idx = hl ? rawText.toLowerCase().indexOf(hl.toLowerCase()) : -1
         return (
           <Tag
-            className="leading-[1.16] tracking-tight"
+            className="leading-[1.14] tracking-tight whitespace-pre-line"
             style={{ fontSize: fontSize ? `${fontSize}px` : undefined }}
           >
             {idx >= 0 ? (
@@ -219,6 +220,14 @@ export default function WidgetView({
           className="leading-relaxed whitespace-pre-line"
           style={{ fontSize: fontSize ? `${fontSize}px` : undefined }}
         >
+          {p.floatAvatarUrl && isSafeHttpOrRelativeUrl(String(p.floatAvatarUrl)) && (
+            <img
+              src={String(p.floatAvatarUrl)}
+              alt={String(p.floatAvatarAlt || 'Avatar')}
+              loading="lazy"
+              className="float-right mb-1.5 ml-3 h-12 w-12 rounded-full border border-[#E5E3DC] bg-[#EAE7DF] object-cover"
+            />
+          )}
           {String(p.text || '')}
         </p>
       )}
@@ -260,13 +269,15 @@ export default function WidgetView({
       {/* 4. BUTTON */}
       {widget.type === 'button' && (() => {
         const variantCls =
-          p.variant === 'dark'
-            ? 'bg-[#111315] text-white hover:bg-neutral-800'
-            : p.variant === 'blue'
-              ? 'bg-gradient-to-r from-[#1E7AD2] to-[#3DA2EC] text-white hover:brightness-105'
-              : p.variant === 'outline'
-                ? 'border-2 border-[#111315] bg-transparent text-[#111315] hover:bg-[#111315] hover:text-white'
-                : 'bg-[#D9F95F] text-[#111315] hover:brightness-95'
+          p.variant === 'dev-dark'
+            ? 'bg-[#18181B] text-white hover:bg-neutral-800'
+            : p.variant === 'dark'
+              ? 'bg-[#111315] text-white hover:bg-neutral-800'
+              : p.variant === 'blue'
+                ? 'bg-gradient-to-r from-[#1E7AD2] to-[#3DA2EC] text-white hover:brightness-105'
+                : p.variant === 'outline'
+                  ? 'border-2 border-[#111315] bg-transparent text-[#111315] hover:bg-[#111315] hover:text-white'
+                  : 'bg-[#D9F95F] text-[#111315] hover:brightness-95'
         return (
           <div style={{ textAlign: align }}>
             <a
@@ -279,8 +290,14 @@ export default function WidgetView({
               } ${variantCls}`}
               style={{ borderRadius: style.borderRadius || '9999px' }}
             >
+              {p.icon === 'mail' && (
+                <svg viewBox="0 0 20 20" fill="none" className="h-4 w-4 shrink-0 stroke-current" strokeWidth="1.7">
+                  <rect x="2.5" y="4.5" width="15" height="11" rx="2" />
+                  <path d="M3 5.5l7 5 7-5" strokeLinecap="round" strokeLinejoin="round" />
+                </svg>
+              )}
               <span>{String(p.label || 'Klik di Sini')}</span>
-              <ArrowUpRight size={15} />
+              {!p.hideArrow && <ArrowUpRight size={15} />}
             </a>
           </div>
         )
@@ -375,34 +392,70 @@ export default function WidgetView({
 
       {/* 11. CARD */}
       {widget.type === 'card' && (
-        <div className="overflow-hidden p-4 text-left">
-          {p.imageUrl && isSafeHttpOrRelativeUrl(String(p.imageUrl)) && (
-            <img
-              src={String(p.imageUrl)}
-              alt={String(p.title || 'Kartu')}
-              loading="lazy"
-              className="aspect-[16/10] w-full rounded-2xl object-cover"
-            />
-          )}
-          <div className="mt-4 space-y-2 px-1 pb-1">
-            {p.tag && (
-              <span className="inline-block rounded-full bg-[#D9F95F] px-2.5 py-0.5 text-[10px] font-bold text-[#111315]">
-                {String(p.tag)}
-              </span>
+        p.variant === 'dev-project' ? (
+          <div className="overflow-hidden rounded-2xl border border-[#E6E4DD] bg-[#FBFBF9] text-left shadow-[0_1px_3px_rgba(0,0,0,0.03)]">
+            {p.imageUrl && isSafeHttpOrRelativeUrl(String(p.imageUrl)) && (
+              <img
+                src={String(p.imageUrl)}
+                alt={String(p.title || 'Project')}
+                loading="lazy"
+                className="aspect-[3/2] w-full border-b border-[#EAE8E1] object-cover"
+              />
             )}
-            <h3 className="text-base font-bold text-[#111315]">{String(p.title || '')}</h3>
-            <p className="text-xs leading-relaxed text-neutral-500">{String(p.description || '')}</p>
-            {p.buttonLabel && (
-              <a
-                href={previewMode ? undefined : safeHref(p.buttonHref)}
-                onClick={previewMode ? (e) => e.preventDefault() : undefined}
-                className="inline-flex items-center gap-1 pt-1 text-xs font-bold text-[#1E7AD2] hover:underline"
-              >
-                {String(p.buttonLabel)} <ArrowUpRight size={13} />
-              </a>
-            )}
+            <div className="space-y-2.5 p-4">
+              <h3 className="text-[13px] font-extrabold tracking-wide text-[#18181B] uppercase">
+                {String(p.title || '')}
+              </h3>
+              {(p.tag || p.description) && (
+                <div>
+                  <span className="inline-block rounded-md bg-[#F0EEE8] px-2.5 py-1 text-[11px] font-medium text-[#52524E]">
+                    {String(p.tag || p.description || '')}
+                  </span>
+                </div>
+              )}
+              {p.buttonLabel && (
+                <div className="pt-1">
+                  <a
+                    href={previewMode ? undefined : safeHref(p.buttonHref)}
+                    onClick={previewMode ? (e) => e.preventDefault() : undefined}
+                    className="inline-flex items-center gap-1 text-xs font-semibold text-[#18181B] transition hover:opacity-70"
+                  >
+                    {String(p.buttonLabel)} <ArrowUpRight size={13} />
+                  </a>
+                </div>
+              )}
+            </div>
           </div>
-        </div>
+        ) : (
+          <div className="overflow-hidden p-4 text-left">
+            {p.imageUrl && isSafeHttpOrRelativeUrl(String(p.imageUrl)) && (
+              <img
+                src={String(p.imageUrl)}
+                alt={String(p.title || 'Kartu')}
+                loading="lazy"
+                className="aspect-[16/10] w-full rounded-2xl object-cover"
+              />
+            )}
+            <div className="mt-4 space-y-2 px-1 pb-1">
+              {p.tag && (
+                <span className="inline-block rounded-full bg-[#D9F95F] px-2.5 py-0.5 text-[10px] font-bold text-[#111315]">
+                  {String(p.tag)}
+                </span>
+              )}
+              <h3 className="text-base font-bold text-[#111315]">{String(p.title || '')}</h3>
+              <p className="text-xs leading-relaxed text-neutral-500">{String(p.description || '')}</p>
+              {p.buttonLabel && (
+                <a
+                  href={previewMode ? undefined : safeHref(p.buttonHref)}
+                  onClick={previewMode ? (e) => e.preventDefault() : undefined}
+                  className="inline-flex items-center gap-1 pt-1 text-xs font-bold text-[#1E7AD2] hover:underline"
+                >
+                  {String(p.buttonLabel)} <ArrowUpRight size={13} />
+                </a>
+              )}
+            </div>
+          </div>
+        )
       )}
 
       {/* 12. TESTIMONIAL */}
@@ -842,6 +895,9 @@ export default function WidgetView({
           <p>© {new Date().getFullYear()} {String(p.copyrightText || 'SAISFI')}</p>
         </footer>
       )}
+
+      {/* 29+. KOMPONEN TEMPLATE KUSTOM (DEVELOPER, CREATIX, UGC) */}
+      <TemplateWidgetsView widget={widget} device={device} pageSlug={pageSlug} previewMode={previewMode} />
     </div>
   )
 }
