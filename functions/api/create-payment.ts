@@ -37,25 +37,26 @@ const PLAN_NAMES: Record<OrderRecord['plan_code'], string> = {
  * Memverifikasi JWT Supabase milik user agar hanya pemilik order yang dapat membuat pembayaran.
  */
 export const onRequestPost: PagesFunction<Env> = async ({ request, env }) => {
-  if (!env.FINTAR_API_KEY) {
+  const missing: string[] = []
+  if (!env.FINTAR_API_KEY) missing.push('FINTAR_API_KEY')
+  if (!env.SUPABASE_URL) missing.push('SUPABASE_URL')
+  if (!env.SUPABASE_ANON_KEY) missing.push('SUPABASE_ANON_KEY')
+  if (!env.SUPABASE_SERVICE_ROLE_KEY) missing.push('SUPABASE_SERVICE_ROLE_KEY')
+
+  if (missing.length > 0) {
     return Response.json(
       {
         configured: false,
-        message: 'FINTAR_API_KEY belum disetel di Cloudflare Variables & Secrets.',
+        message: `Variabel berikut belum terbaca di Cloudflare Production: ${missing.join(', ')}. Pastikan sudah disimpan di Production lalu deploy ulang.`,
       },
       { status: 501 },
     )
   }
 
-  if (!env.SUPABASE_URL || !env.SUPABASE_ANON_KEY || !env.SUPABASE_SERVICE_ROLE_KEY) {
-    return Response.json(
-      {
-        configured: false,
-        message: 'Konfigurasi SUPABASE_URL / SUPABASE_SERVICE_ROLE_KEY belum lengkap di Cloudflare.',
-      },
-      { status: 501 },
-    )
-  }
+  const supabaseUrl = env.SUPABASE_URL!
+  const supabaseAnonKey = env.SUPABASE_ANON_KEY!
+  const supabaseServiceKey = env.SUPABASE_SERVICE_ROLE_KEY!
+  const fintarApiKey = env.FINTAR_API_KEY!
 
   const authHeader = request.headers.get('Authorization')
   if (!authHeader?.startsWith('Bearer ')) {
@@ -63,9 +64,9 @@ export const onRequestPost: PagesFunction<Env> = async ({ request, env }) => {
   }
 
   // 1. Verifikasi user via Supabase Auth
-  const userRes = await fetch(`${env.SUPABASE_URL}/auth/v1/user`, {
+  const userRes = await fetch(`${supabaseUrl}/auth/v1/user`, {
     headers: {
-      apikey: env.SUPABASE_ANON_KEY,
+      apikey: supabaseAnonKey,
       Authorization: authHeader,
     },
   })
@@ -87,14 +88,14 @@ export const onRequestPost: PagesFunction<Env> = async ({ request, env }) => {
   }
 
   const serviceHeaders = {
-    apikey: env.SUPABASE_SERVICE_ROLE_KEY,
-    Authorization: `Bearer ${env.SUPABASE_SERVICE_ROLE_KEY}`,
+    apikey: supabaseServiceKey,
+    Authorization: `Bearer ${supabaseServiceKey}`,
     'Content-Type': 'application/json',
   }
 
   // 2. Ambil order dari Supabase & validasi kepemilikan
   const ordRes = await fetch(
-    `${env.SUPABASE_URL}/rest/v1/orders?id=eq.${encodeURIComponent(body.orderId)}&select=*`,
+    `${supabaseUrl}/rest/v1/orders?id=eq.${encodeURIComponent(body.orderId)}&select=*`,
     { headers: serviceHeaders },
   )
   if (!ordRes.ok) {
@@ -123,7 +124,7 @@ export const onRequestPost: PagesFunction<Env> = async ({ request, env }) => {
   let invTitle = 'Undangan Digital'
   if (order.invitation_id) {
     const invRes = await fetch(
-      `${env.SUPABASE_URL}/rest/v1/invitations?id=eq.${encodeURIComponent(order.invitation_id)}&select=title`,
+      `${supabaseUrl}/rest/v1/invitations?id=eq.${encodeURIComponent(order.invitation_id)}&select=title`,
       { headers: serviceHeaders },
     )
     if (invRes.ok) {
@@ -167,7 +168,7 @@ export const onRequestPost: PagesFunction<Env> = async ({ request, env }) => {
   const fintarRes = await fetch('https://api.fintar.id/v1/transactions', {
     method: 'POST',
     headers: {
-      Authorization: `Bearer ${env.FINTAR_API_KEY}`,
+      Authorization: `Bearer ${fintarApiKey}`,
       'Idempotency-Key': `saisfi-order-${order.id}`,
       'Content-Type': 'application/json',
     },
@@ -187,7 +188,7 @@ export const onRequestPost: PagesFunction<Env> = async ({ request, env }) => {
   }
 
   // 4. Simpan gateway_ref & checkout_url ke tabel orders
-  await fetch(`${env.SUPABASE_URL}/rest/v1/orders?id=eq.${encodeURIComponent(order.id)}`, {
+  await fetch(`${supabaseUrl}/rest/v1/orders?id=eq.${encodeURIComponent(order.id)}`, {
     method: 'PATCH',
     headers: serviceHeaders,
     body: JSON.stringify({
