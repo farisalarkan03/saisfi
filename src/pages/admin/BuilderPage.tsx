@@ -23,6 +23,7 @@ import {
   Heart,
   Layers,
   Moon,
+  MoreVertical,
   Plus,
   QrCode,
   ShieldCheck,
@@ -30,6 +31,7 @@ import {
   Sun,
   Trash2,
   Users,
+  X,
 } from 'lucide-react'
 import InvitationRenderer from '@/components/InvitationRenderer'
 import PhoneFrame from '@/components/PhoneFrame'
@@ -64,6 +66,7 @@ export default function BuilderPage() {
     dirty,
     saving,
     load,
+    select,
     add,
     patchProps,
     patchTheme,
@@ -82,6 +85,7 @@ export default function BuilderPage() {
   const [rightTab, setRightTab] = useState<RightTab>('section')
   const [mobilePane, setMobilePane] = useState<MobilePane>('preview')
   const [showAddMenu, setShowAddMenu] = useState(false)
+  const [showMobileActions, setShowMobileActions] = useState(false)
   const [showUpgradeModal, setShowUpgradeModal] = useState(false)
   const [publishing, setPublishing] = useState(false)
   const [paymentBanner, setPaymentBanner] = useState<{ kind: 'pending' | 'paid'; text: string } | null>(null)
@@ -335,54 +339,94 @@ export default function BuilderPage() {
   return (
     <div className={`flex h-dvh flex-col transition-colors duration-200 ${shellBg}`}>
       {/* TOP FLOATING FINEXY BAR */}
-      <header className="shrink-0 px-3 pt-3 sm:px-4">
-        <div className={`flex flex-wrap items-center justify-between gap-2.5 rounded-full px-3 py-2 ${pillBg}`}>
-          <div className="flex items-center gap-2.5">
+      <header className="shrink-0 px-2.5 pt-2.5 sm:px-4 sm:pt-3">
+        <div className={`flex items-center justify-between gap-2 rounded-2xl px-2.5 py-2 lg:rounded-full lg:px-3 ${pillBg}`}>
+          {/* Kiri: Tombol kembali + judul + status simpan */}
+          <div className="flex min-w-0 flex-1 items-center gap-2 sm:gap-2.5">
             <Link
               to={backPath}
-              className={`flex h-8 w-8 items-center justify-center rounded-full transition ${subSurface} hover:bg-[#FF5A2C] hover:text-white`}
+              className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full transition lg:h-8 lg:w-8 ${subSurface} hover:bg-[#FF5A2C] hover:text-white`}
               aria-label="Kembali"
             >
-              <ArrowLeft size={15} />
+              <ArrowLeft size={16} />
             </Link>
-            <div className="flex h-8 w-8 items-center justify-center rounded-full bg-gradient-to-br from-[#FF6B3D] to-[#E9451E] text-white">
+            <div className="hidden h-8 w-8 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-[#FF6B3D] to-[#E9451E] text-white sm:flex">
               <Heart size={14} className="fill-white" />
             </div>
-            <div>
-              <div className="flex items-center gap-2">
-                <h1 className="max-w-[160px] truncate text-sm font-bold sm:max-w-[240px]">{draft.title}</h1>
+            <div className="min-w-0 flex-1">
+              <div className="flex items-center gap-1.5">
+                <h1 className="truncate text-sm font-bold leading-tight">{draft.title}</h1>
                 {isEditingOthers && (
-                  <span className="hidden items-center gap-1 rounded-full bg-[#FF5A2C]/15 px-2 py-0.5 text-[10px] font-semibold text-[#FF5A2C] sm:inline-flex">
-                    <ShieldCheck size={11} /> Terima Beres (Super Admin)
+                  <span className="hidden shrink-0 items-center gap-1 rounded-full bg-[#FF5A2C]/15 px-2 py-0.5 text-[10px] font-semibold text-[#FF5A2C] md:inline-flex">
+                    <ShieldCheck size={11} /> Terima Beres
                   </span>
                 )}
               </div>
-              <p className="text-[11px] text-neutral-500">
-                {saveError ? (
-                  <span className="text-rose-600">{saveError}</span>
-                ) : saving ? (
-                  'Menyimpan perubahan…'
-                ) : dirty ? (
-                  'Menunggu simpan…'
-                ) : (
-                  'Tersimpan otomatis'
-                )}
+              <p className="flex items-center gap-1.5 truncate text-[11px] text-neutral-500">
+                <span
+                  className={clsx(
+                    'inline-block h-1.5 w-1.5 shrink-0 rounded-full',
+                    saveError ? 'bg-rose-500' : saving || dirty ? 'bg-amber-500' : 'bg-emerald-500',
+                  )}
+                />
+                <span className="truncate">
+                  {saveError ? (
+                    <span className="text-rose-600">{saveError}</span>
+                  ) : saving ? (
+                    'Menyimpan…'
+                  ) : dirty ? (
+                    'Belum tersimpan…'
+                  ) : (
+                    'Tersimpan otomatis'
+                  )}
+                </span>
               </p>
             </div>
           </div>
 
-          <div className="flex flex-wrap items-center gap-1.5">
-            {/* Light / Dark quick pill */}
+          {/* Kanan Mobile (< lg): 1 tombol utama + menu titik tiga agar tidak bertumpuk */}
+          <div className="flex shrink-0 items-center gap-1.5 lg:hidden">
+            <button
+              type="button"
+              disabled={publishing}
+              onClick={handlePublishClick}
+              className={`inline-flex h-9 items-center gap-1.5 whitespace-nowrap rounded-full px-3.5 text-xs font-semibold text-white shadow-xs transition disabled:opacity-60 ${
+                draft.is_published
+                  ? 'bg-emerald-600 hover:bg-emerald-700'
+                  : 'bg-gradient-to-r from-[#FF6B3D] to-[#E9451E] hover:brightness-105'
+              }`}
+            >
+              <Globe size={13} className="shrink-0" />
+              <span>
+                {draft.plan_code === 'free' && !isSuperAdmin
+                  ? 'Publish'
+                  : draft.is_published
+                    ? 'Publik'
+                    : 'Publish'}
+              </span>
+            </button>
+            <button
+              type="button"
+              onClick={() => setShowMobileActions(true)}
+              className={`flex h-9 w-9 items-center justify-center rounded-full transition ${subSurface}`}
+              aria-label="Menu lainnya"
+              title="Menu lainnya"
+            >
+              <MoreVertical size={16} />
+            </button>
+          </div>
+
+          {/* Kanan Desktop (lg+): Semua aksi dalam 1 baris */}
+          <div className="hidden shrink-0 items-center gap-1.5 lg:flex">
             <button
               type="button"
               onClick={() => setDark(!dark)}
               title={dark ? 'Mode Terang' : 'Mode Gelap'}
-              className={`hidden h-8 w-8 items-center justify-center rounded-full sm:flex ${subSurface}`}
+              className={`flex h-8 w-8 items-center justify-center rounded-full ${subSurface}`}
             >
               {dark ? <Sun size={14} className="text-[#FF7A52]" /> : <Moon size={14} />}
             </button>
 
-            {/* Plan Switcher (SuperAdmin langsung ubah paket, Customer buka modal upgrade) */}
             {isSuperAdmin ? (
               <select
                 value={draft.plan_code}
@@ -420,7 +464,7 @@ export default function BuilderPage() {
 
             <Link
               to={`/admin/invitations/${draft.id}/checkin`}
-              className={`hidden items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-semibold transition sm:inline-flex ${subSurface} hover:opacity-80`}
+              className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-semibold transition ${subSurface} hover:opacity-80`}
               title="QR Code Check-in Tamu"
             >
               <QrCode size={13} /> Check-in
@@ -492,35 +536,8 @@ export default function BuilderPage() {
         </div>
       )}
 
-      {/* Switcher panel untuk layar kecil (< lg) */}
-      <div className="px-3 pt-2.5 lg:hidden">
-        <div className={`grid grid-cols-3 rounded-full p-1 text-xs font-medium ${pillBg}`}>
-          {(
-            [
-              ['sections', 'Section', Layers],
-              ['preview', 'Preview', Eye],
-              ['editor', 'Properti', SlidersHorizontal],
-            ] as const
-          ).map(([key, label, Icon]) => (
-            <button
-              key={key}
-              type="button"
-              onClick={() => setMobilePane(key)}
-              className={clsx(
-                'flex items-center justify-center gap-1.5 rounded-full py-2 transition',
-                mobilePane === key
-                  ? 'bg-[#18181B] text-white'
-                  : 'text-neutral-500',
-              )}
-            >
-              <Icon size={13} /> {label}
-            </button>
-          ))}
-        </div>
-      </div>
-
       {/* Tiga Panel Bento Finexy */}
-      <div className="grid min-h-0 flex-1 gap-4 p-3 sm:p-4 lg:grid-cols-[285px_1fr_360px]">
+      <div className="grid min-h-0 flex-1 gap-3 p-2.5 sm:gap-4 sm:p-4 lg:grid-cols-[285px_1fr_360px]">
         {/* KIRI: Daftar Section */}
         <aside
           className={clsx(
@@ -555,6 +572,7 @@ export default function BuilderPage() {
                         add(def.type)
                         setRightTab('section')
                         setShowAddMenu(false)
+                        if (mobilePane === 'sections') setMobilePane('editor')
                       }}
                       className={`flex items-center justify-between gap-1.5 rounded-xl border px-3 py-2 text-left text-xs transition disabled:opacity-40 ${
                         dark
@@ -588,7 +606,7 @@ export default function BuilderPage() {
         {/* TENGAH: Preview HP */}
         <main
           className={clsx(
-            'min-h-0 overflow-y-auto rounded-[24px] p-4 sm:p-6',
+            'min-h-0 overflow-y-auto rounded-[20px] p-2 sm:rounded-[24px] sm:p-6',
             dark ? 'bg-[#14161B] border border-white/[0.05]' : 'bg-[#EAECEF]/70 border border-black/[0.03]',
             mobilePane === 'preview' ? 'block' : 'hidden lg:block',
           )}
@@ -617,8 +635,8 @@ export default function BuilderPage() {
             mobilePane === 'editor' ? 'flex' : 'hidden lg:flex',
           )}
         >
-          <div className={`border-b p-2.5 ${dark ? 'border-white/10' : 'border-neutral-100'}`}>
-            <div className={`grid grid-cols-4 gap-1 rounded-full p-1 text-xs font-medium ${subSurface}`}>
+          <div className={`border-b p-2 sm:p-2.5 ${dark ? 'border-white/10' : 'border-neutral-100'}`}>
+            <div className={`grid grid-cols-4 gap-1 rounded-full p-1 text-[11px] font-medium sm:text-xs ${subSurface}`}>
               {(
                 [
                   ['section', 'Section'],
@@ -632,7 +650,7 @@ export default function BuilderPage() {
                   type="button"
                   onClick={() => setRightTab(key)}
                   className={clsx(
-                    'rounded-full py-1.5 text-center transition',
+                    'truncate rounded-full px-1 py-2 text-center transition sm:py-1.5',
                     rightTab === key
                       ? dark
                         ? 'bg-white font-semibold text-neutral-900 shadow-xs'
@@ -644,6 +662,35 @@ export default function BuilderPage() {
                 </button>
               ))}
             </div>
+
+            {/* Quick Section Switcher khusus Mobile agar mudah pindah section tanpa bolak-balik tab */}
+            {rightTab === 'section' && draft.sections.length > 0 && (
+              <div className="mt-2 flex items-center gap-1.5 overflow-x-auto pb-0.5 lg:hidden">
+                {draft.sections.map((s) => {
+                  const def = sectionRegistry[s.type]
+                  if (!def) return null
+                  const isActive = s.id === selectedId
+                  return (
+                    <button
+                      key={s.id}
+                      type="button"
+                      onClick={() => select(s.id)}
+                      className={clsx(
+                        'inline-flex shrink-0 items-center gap-1.5 rounded-full border px-3 py-1.5 text-[11px] font-medium whitespace-nowrap transition',
+                        isActive
+                          ? 'border-[#FF5A2C] bg-[#FF5A2C] text-white'
+                          : dark
+                            ? 'border-white/10 bg-[#111217] text-zinc-300'
+                            : 'border-neutral-200 bg-[#F8F8FA] text-neutral-700',
+                      )}
+                    >
+                      <def.icon size={12} className="shrink-0" />
+                      <span>{def.label}</span>
+                    </button>
+                  )
+                })}
+              </div>
+            )}
           </div>
 
           <div className="min-h-0 flex-1 overflow-y-auto bg-white p-4 text-neutral-900">
@@ -896,6 +943,162 @@ export default function BuilderPage() {
         </aside>
       </div>
 
+      {/* Bottom Navigation Bar ergonomis khusus Mobile (< lg) */}
+      <nav
+        className={`shrink-0 border-t px-2.5 pt-1.5 pb-[max(0.5rem,env(safe-area-inset-bottom))] lg:hidden ${
+          dark ? 'border-white/10 bg-[#181A20]' : 'border-neutral-200/80 bg-white'
+        }`}
+      >
+        <div className="grid grid-cols-3 gap-1.5">
+          {(
+            [
+              ['sections', `Section (${draft.sections.length})`, Layers],
+              ['editor', 'Edit', SlidersHorizontal],
+              ['preview', 'Preview', Eye],
+            ] as const
+          ).map(([key, label, Icon]) => {
+            const active = mobilePane === key
+            return (
+              <button
+                key={key}
+                type="button"
+                onClick={() => setMobilePane(key)}
+                className={clsx(
+                  'flex flex-col items-center justify-center gap-1 rounded-2xl py-2 text-[11px] font-semibold transition',
+                  active
+                    ? 'bg-[#FF5A2C] text-white shadow-xs'
+                    : dark
+                      ? 'text-zinc-400 hover:bg-white/5'
+                      : 'text-neutral-500 hover:bg-neutral-100',
+                )}
+              >
+                <Icon size={16} />
+                <span className="truncate">{label}</span>
+              </button>
+            )
+          })}
+        </div>
+      </nav>
+
+      {/* Bottom Sheet Menu Aksi Mobile (< lg) */}
+      {showMobileActions && (
+        <div
+          className="fixed inset-0 z-50 flex items-end bg-black/50 lg:hidden"
+          onClick={() => setShowMobileActions(false)}
+        >
+          <div
+            className={`w-full rounded-t-[24px] p-4 pb-[max(1.25rem,env(safe-area-inset-bottom))] shadow-xl ${
+              dark ? 'bg-[#181A20] text-zinc-100' : 'bg-white text-neutral-900'
+            }`}
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="mb-3 flex items-center justify-between">
+              <p className="text-sm font-bold">Menu Undangan</p>
+              <button
+                type="button"
+                onClick={() => setShowMobileActions(false)}
+                className={`flex h-8 w-8 items-center justify-center rounded-full ${subSurface}`}
+                aria-label="Tutup menu"
+              >
+                <X size={16} />
+              </button>
+            </div>
+
+            <div className="space-y-2">
+              {isSuperAdmin ? (
+                <label className={`flex items-center justify-between gap-3 rounded-2xl px-3.5 py-3 text-xs font-semibold ${subSurface}`}>
+                  <span className="flex items-center gap-2 text-[#FF5A2C]">
+                    <Crown size={15} /> Paket Undangan
+                  </span>
+                  <select
+                    value={draft.plan_code}
+                    onChange={(e) => {
+                      handleSuperAdminPlanChange(e.target.value as PlanCode)
+                      setShowMobileActions(false)
+                    }}
+                    className="rounded-lg bg-white px-2.5 py-1.5 text-xs font-semibold text-neutral-900"
+                  >
+                    <option value="free">Free (Uji Coba)</option>
+                    <option value="silver">Silver (50k)</option>
+                    <option value="gold">Gold (100k)</option>
+                    <option value="platinum">Platinum (150k)</option>
+                  </select>
+                </label>
+              ) : (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setShowMobileActions(false)
+                    setShowUpgradeModal(true)
+                  }}
+                  className="flex w-full items-center justify-between rounded-2xl bg-[#FF5A2C]/12 px-3.5 py-3 text-xs font-semibold text-[#FF5A2C]"
+                >
+                  <span className="flex items-center gap-2">
+                    <Crown size={15} />
+                    Paket: {currentPlan.name}
+                    {draft.revision_limit !== null && ` (${draft.revision_used}/${draft.revision_limit} revisi)`}
+                  </span>
+                  <span className="underline">Upgrade</span>
+                </button>
+              )}
+
+              <Link
+                to={`/admin/invitations/${draft.id}/guests`}
+                onClick={() => setShowMobileActions(false)}
+                className={`flex w-full items-center gap-2.5 rounded-2xl px-3.5 py-3 text-xs font-semibold ${subSurface}`}
+              >
+                <Users size={15} className="text-[#FF5A2C]" /> Kelola Daftar Tamu &amp; Sebar WA
+              </Link>
+
+              <Link
+                to={`/admin/invitations/${draft.id}/checkin`}
+                onClick={() => setShowMobileActions(false)}
+                className={`flex w-full items-center gap-2.5 rounded-2xl px-3.5 py-3 text-xs font-semibold ${subSurface}`}
+              >
+                <QrCode size={15} className="text-[#FF5A2C]" /> QR Code Check-in Tamu
+              </Link>
+
+              {draft.is_published && (
+                <a
+                  href={`/${draft.slug}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  onClick={() => setShowMobileActions(false)}
+                  className={`flex w-full items-center gap-2.5 rounded-2xl px-3.5 py-3 text-xs font-semibold ${subSurface}`}
+                >
+                  <ExternalLink size={15} className="text-emerald-600" /> Buka Halaman Undangan Publik
+                </a>
+              )}
+
+              <button
+                type="button"
+                onClick={() => {
+                  setDark(!dark)
+                  setShowMobileActions(false)
+                }}
+                className={`flex w-full items-center gap-2.5 rounded-2xl px-3.5 py-3 text-xs font-semibold ${subSurface}`}
+              >
+                {dark ? <Sun size={15} className="text-[#FF7A52]" /> : <Moon size={15} />}
+                {dark ? 'Ganti ke Mode Terang' : 'Ganti ke Mode Gelap'}
+              </button>
+
+              {isSuperAdmin && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setShowMobileActions(false)
+                    handleDeleteInvitation()
+                  }}
+                  className="flex w-full items-center gap-2.5 rounded-2xl bg-rose-500/12 px-3.5 py-3 text-xs font-semibold text-rose-600"
+                >
+                  <Trash2 size={15} /> Hapus Undangan (Super Admin)
+                </button>
+              )}
+            </div>
+          </div>
+        </div>
+      )}
+
       {showUpgradeModal && (
         <UpgradePlanModal
           invitationId={draft.id}
@@ -986,36 +1189,36 @@ function SortableRow({
         type="button"
         {...attributes}
         {...listeners}
-        className="cursor-grab touch-none rounded p-1 text-neutral-400 hover:text-neutral-700"
+        className="cursor-grab touch-none rounded-lg p-2 text-neutral-400 hover:text-neutral-700 lg:p-1"
         aria-label="Geser urutan"
       >
-        <GripVertical size={14} />
+        <GripVertical size={15} />
       </button>
       <button
         type="button"
-        className="flex min-w-0 flex-1 items-center gap-2 text-left"
+        className="flex min-w-0 flex-1 items-center gap-2 py-1 text-left lg:py-0"
         onClick={onSelect}
       >
-        <def.icon size={14} className={active ? 'shrink-0 text-[#FF5A2C]' : 'shrink-0 text-neutral-500'} />
+        <def.icon size={15} className={active ? 'shrink-0 text-[#FF5A2C]' : 'shrink-0 text-neutral-500'} />
         <span className="truncate">{def.label}</span>
       </button>
       <button
         type="button"
         onClick={onToggle}
-        className="rounded-full p-1 text-neutral-500 hover:bg-black/5"
+        className="rounded-full p-2 text-neutral-500 hover:bg-black/5 lg:p-1"
         title={section.visible ? 'Sembunyikan' : 'Tampilkan'}
         aria-label={section.visible ? 'Sembunyikan' : 'Tampilkan'}
       >
-        {section.visible ? <Eye size={13} /> : <EyeOff size={13} />}
+        {section.visible ? <Eye size={14} /> : <EyeOff size={14} />}
       </button>
       <button
         type="button"
         onClick={onRemove}
-        className="rounded-full p-1 text-rose-500 hover:bg-rose-500/10"
+        className="rounded-full p-2 text-rose-500 hover:bg-rose-500/10 lg:p-1"
         title="Hapus section"
         aria-label="Hapus"
       >
-        <Trash2 size={13} />
+        <Trash2 size={14} />
       </button>
     </div>
   )
