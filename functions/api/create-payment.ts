@@ -64,6 +64,25 @@ function cleanEnv(val?: string): string {
   return (val ?? '').replace(/[\r\n]/g, '').trim().replace(/^["']|["']$/g, '').trim()
 }
 
+interface ReferralCodeRow {
+  code: string
+  is_active: boolean
+  max_uses: number | null
+  used_count: number
+  expires_at: string | null
+}
+
+function isAllowedFintarUrl(rawUrl: string | null): boolean {
+  if (!rawUrl) return false
+  try {
+    const parsed = new URL(rawUrl)
+    const host = parsed.hostname.toLowerCase()
+    return parsed.protocol === 'https:' && (host === 'fintar.id' || host.endsWith('.fintar.id'))
+  } catch {
+    return false
+  }
+}
+
 function findInvalidHeaderVar(vars: Record<string, string>): string | null {
   for (const [name, val] of Object.entries(vars)) {
     // HTTP header value hanya boleh karakter ASCII yang valid (tanpa karakter non-ASCII seperti ••• atau …)
@@ -126,6 +145,7 @@ export const onRequestPost: PagesFunction<Env> = async ({ request, env }) => {
         apikey: supabaseAnonKey,
         Authorization: authHeader,
       },
+      signal: AbortSignal.timeout(10000),
     })
     if (!userRes.ok) {
       return Response.json(
@@ -158,7 +178,7 @@ export const onRequestPost: PagesFunction<Env> = async ({ request, env }) => {
     // 2. Ambil order dari Supabase & validasi kepemilikan
     const ordRes = await fetch(
       `${supabaseUrl}/rest/v1/orders?id=eq.${encodeURIComponent(body.orderId)}&select=*`,
-      { headers: serviceHeaders },
+      { headers: serviceHeaders, signal: AbortSignal.timeout(10000) },
     )
     if (!ordRes.ok) {
       const ordErr = await ordRes.text().catch(() => '')
@@ -200,7 +220,7 @@ export const onRequestPost: PagesFunction<Env> = async ({ request, env }) => {
     if (order.payment_status === 'paid') {
       return Response.json({ ok: true, alreadyPaid: true })
     }
-    if (order.checkout_url && order.payment_status === 'pending') {
+    if (order.checkout_url && order.payment_status === 'pending' && isAllowedFintarUrl(order.checkout_url)) {
       return Response.json({
         ok: true,
         checkoutUrl: order.checkout_url,
@@ -208,12 +228,33 @@ export const onRequestPost: PagesFunction<Env> = async ({ request, env }) => {
       })
     }
 
+    // SAISFI-02: Validasi ulang ketersediaan kuota kode referral tepat sebelum membuka sesi pembayaran Fintar
+    if (order.referral_code) {
+      const refRes = await fetch(
+        `${supabaseUrl}/rest/v1/referral_codes?code=eq.${encodeURIComponent(order.referral_code)}&select=code,is_active,max_uses,used_count,expires_at`,
+        { headers: serviceHeaders, signal: AbortSignal.timeout(8000) },
+      )
+      if (!refRes.ok) {
+        return Response.json({ error: 'Gagal memverifikasi kuota kode referral. Silakan coba lagi.' }, { status: 500 })
+      }
+      const refs = await refRes.json<ReferralCodeRow[]>()
+      const refRow = refs[0]
+      const isExpired = Boolean(refRow?.expires_at && new Date(refRow.expires_at).getTime() < Date.now())
+      const isQuotaFull = Boolean(refRow && refRow.max_uses !== null && refRow.used_count >= refRow.max_uses)
+      if (!refRow || !refRow.is_active || isExpired || isQuotaFull) {
+        return Response.json(
+          { error: 'Kuota promo kode referral pada pesanan ini sudah habis atau tidak berlaku lagi. Silakan buat pesanan baru.' },
+          { status: 409 },
+        )
+      }
+    }
+
     // Ambil judul undangan untuk deskripsi item Fintar
     let invTitle = 'Undangan Digital'
     if (order.invitation_id) {
       const invRes = await fetch(
         `${supabaseUrl}/rest/v1/invitations?id=eq.${encodeURIComponent(order.invitation_id)}&select=title`,
-        { headers: serviceHeaders },
+        { headers: serviceHeaders, signal: AbortSignal.timeout(8000) },
       )
       if (invRes.ok) {
         const invs = await invRes.json<{ title: string }[]>()
@@ -258,6 +299,7 @@ export const onRequestPost: PagesFunction<Env> = async ({ request, env }) => {
         'Content-Type': 'application/json',
       },
       body: JSON.stringify(fintarPayload),
+      signal: AbortSignal.timeout(12000),
     })
 
     const rawText = await fintarRes.text()
@@ -269,8 +311,9 @@ export const onRequestPost: PagesFunction<Env> = async ({ request, env }) => {
     }
 
     const inner = fintarData.data ?? fintarData
-    const checkoutUrl =
+    const rawCheckoutUrl =
       inner.checkout_url || inner.payment_url || inner.url || fintarData.checkout_url || null
+    const checkoutUrl = isAllowedFintarUrl(rawCheckoutUrl) ? rawCheckoutUrl : null
     const qrString = inner.qr_string || inner.qris_string || inner.qr_code || null
     const gatewayId = inner.id || fintarData.id || null
 
@@ -291,6 +334,7 @@ export const onRequestPost: PagesFunction<Env> = async ({ request, env }) => {
         gateway_ref: gatewayId,
         checkout_url: checkoutUrl,
       }),
+      signal: AbortSignal.timeout(8000),
     })
 
     return Response.json({

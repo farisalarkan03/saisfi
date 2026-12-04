@@ -309,6 +309,30 @@ export default function BuilderPage() {
     markSaved()
   }
 
+  async function handleRepublishRevision() {
+    if (!draft) return
+    setPublishing(true)
+    setSaveError(null)
+    const { data: res, error } = await supabase.rpc('publish_invitation_revision', {
+      p_invitation_id: draft.id,
+    })
+    setPublishing(false)
+    if (error) return setSaveError(error.message)
+    const row = res as {
+      is_published: boolean
+      revision_used: number
+      revision_limit: number | null
+      has_published_once: boolean
+    }
+    patchDraft({
+      is_published: row.is_published,
+      revision_used: row.revision_used,
+      revision_limit: row.revision_limit,
+      has_published_once: row.has_published_once,
+    })
+    markSaved()
+  }
+
   async function handleSuperAdminPlanChange(nextPlan: PlanCode) {
     if (!draft) return
     setSaveError(null)
@@ -495,6 +519,18 @@ export default function BuilderPage() {
                   ? 'Publik'
                   : 'Publikasikan'}
             </button>
+
+            {draft.is_published && draft.plan_code === 'silver' && !isSuperAdmin && (
+              <button
+                type="button"
+                disabled={publishing || (draft.revision_limit !== null && draft.revision_used >= draft.revision_limit)}
+                onClick={handleRepublishRevision}
+                className="inline-flex items-center gap-1.5 rounded-full bg-[#1E7AD2] px-3.5 py-1.5 text-xs font-semibold text-white shadow-xs transition hover:brightness-95 disabled:opacity-50"
+                title="Terapkan perubahan terbaru ke link publik (menggunakan 1 kuota revisi)"
+              >
+                Update Tayang ({draft.revision_used}/{draft.revision_limit ?? 3})
+              </button>
+            )}
 
             {draft.is_published && (
               <a

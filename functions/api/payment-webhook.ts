@@ -41,6 +41,7 @@ interface FintarWebhookPayload {
 }
 
 const MAX_TOLERANCE_SECONDS = 300 // 5 menit proteksi replay
+const MAX_WEBHOOK_BYTES = 65536 // 64 KB batas ukuran payload webhook
 
 function toHex(buf: ArrayBuffer): string {
   return Array.from(new Uint8Array(buf))
@@ -49,10 +50,10 @@ function toHex(buf: ArrayBuffer): string {
 }
 
 function timingSafeEqual(a: string, b: string): boolean {
-  if (a.length !== b.length) return false
-  let diff = 0
-  for (let i = 0; i < a.length; i++) {
-    diff |= a.charCodeAt(i) ^ b.charCodeAt(i)
+  const maxLen = Math.max(a.length, b.length)
+  let diff = a.length ^ b.length
+  for (let i = 0; i < maxLen; i++) {
+    diff |= (a.charCodeAt(i % Math.max(a.length, 1)) || 0) ^ (b.charCodeAt(i % Math.max(b.length, 1)) || 0)
   }
   return diff === 0
 }
@@ -121,7 +122,16 @@ export const onRequestPost: PagesFunction<Env> = async ({ request, env }) => {
     )
   }
 
+  const contentLength = Number(request.headers.get('content-length') || '0')
+  if (contentLength > MAX_WEBHOOK_BYTES) {
+    return Response.json({ error: 'Payload terlalu besar' }, { status: 413 })
+  }
+
   const rawBody = await request.text()
+  if (rawBody.length > MAX_WEBHOOK_BYTES) {
+    return Response.json({ error: 'Payload terlalu besar' }, { status: 413 })
+  }
+
   const valid = await verifyFintarSignature(request, rawBody, webhookSecret)
   if (!valid) {
     return Response.json({ error: 'Signature webhook Fintar tidak valid' }, { status: 401 })
@@ -163,7 +173,7 @@ export const onRequestPost: PagesFunction<Env> = async ({ request, env }) => {
 
   const ordRes = await fetch(
     `${supabaseUrl}/rest/v1/orders?${query}&select=id,invitation_id,plan_code,amount_idr,base_amount_idr,discount_idr,payment_status`,
-    { headers: serviceHeaders },
+    { headers: serviceHeaders, signal: AbortSignal.timeout(8000) },
   )
   if (!ordRes.ok) {
     return Response.json({ error: 'Gagal membaca order dari Supabase' }, { status: 500 })
@@ -228,6 +238,7 @@ export const onRequestPost: PagesFunction<Env> = async ({ request, env }) => {
         gateway_ref: gatewayId ?? undefined,
         paid_at: new Date().toISOString(),
       }),
+      signal: AbortSignal.timeout(8000),
     })
 
     // 2. Aktifkan paket undangan terkait secara otomatis & bersihkan order pending duplikat
@@ -242,6 +253,7 @@ export const onRequestPost: PagesFunction<Env> = async ({ request, env }) => {
             plan_code: order.plan_code,
             revision_limit: revisionLimit,
           }),
+          signal: AbortSignal.timeout(8000),
         },
       )
       await fetch(
@@ -249,6 +261,7 @@ export const onRequestPost: PagesFunction<Env> = async ({ request, env }) => {
         {
           method: 'DELETE',
           headers: serviceHeaders,
+          signal: AbortSignal.timeout(8000),
         },
       )
     }
@@ -263,6 +276,7 @@ export const onRequestPost: PagesFunction<Env> = async ({ request, env }) => {
       body: JSON.stringify({
         payment_status: isExpired ? 'expired' : 'failed',
       }),
+      signal: AbortSignal.timeout(8000),
     })
     return Response.json({ received: true, status: isExpired ? 'expired' : 'failed', orderId: order.id })
   }

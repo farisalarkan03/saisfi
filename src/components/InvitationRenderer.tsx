@@ -4,6 +4,7 @@ import { ChevronsDown, Pause } from 'lucide-react'
 import { InvitationCtx } from '@/components/InvitationContext'
 import QrPassCard from '@/components/QrPassCard'
 import { getPlan, type PlanCode } from '@/lib/plans'
+import { MUSIC_PRESETS } from '@/lib/musicPresets'
 import { themeToCssVars } from '@/lib/theme'
 import { sectionRegistry, type SectionDef } from '@/sections/registry'
 import { styleOf } from '@/templates'
@@ -44,9 +45,24 @@ export default function InvitationRenderer({
 }: Props) {
   const [opened, setOpened] = useState(preview)
   const [scrolling, setScrolling] = useState(false)
-  const style = useMemo(() => themeToCssVars(theme), [theme])
-  const { rootClass } = styleOf(templateId)
+  const templateStyle = styleOf(templateId)
+  const { rootClass } = templateStyle
   const entitlement = getPlan(planCode)
+  const effectiveTheme = useMemo<Theme>(
+    () => ({
+      primary: preview || entitlement.customColor ? theme.primary : templateStyle.defaultTheme.primary,
+      secondary: preview || entitlement.customColor ? theme.secondary : templateStyle.defaultTheme.secondary,
+      background: preview || entitlement.customColor ? theme.background : templateStyle.defaultTheme.background,
+      surface: preview || entitlement.customColor ? theme.surface : templateStyle.defaultTheme.surface,
+      text: preview || entitlement.customColor ? theme.text : templateStyle.defaultTheme.text,
+      fontHeading: preview || entitlement.customFont ? theme.fontHeading : templateStyle.defaultTheme.fontHeading,
+      fontBody: preview || entitlement.customFont ? theme.fontBody : templateStyle.defaultTheme.fontBody,
+      radius: preview || entitlement.customColor ? theme.radius : templateStyle.defaultTheme.radius,
+      ornament: preview || entitlement.customColor ? theme.ornament : templateStyle.defaultTheme.ornament,
+    }),
+    [preview, entitlement.customColor, entitlement.customFont, theme, templateStyle.defaultTheme],
+  )
+  const style = useMemo(() => themeToCssVars(effectiveTheme), [effectiveTheme])
 
   const hasVisibleCover = sections.some((s) => s.visible && s.type === 'cover')
   const effectiveOpened = opened || !hasVisibleCover
@@ -126,6 +142,10 @@ export default function InvitationRenderer({
     if (section.type === 'gift' && !entitlement.giftAccount) {
       return { ...section.props, accounts: [], qrisUrl: '' }
     }
+    if (section.type === 'music' && !entitlement.customMusic) {
+      const isPreset = MUSIC_PRESETS.some((p) => p.url === section.props.url)
+      return isPreset ? section.props : { ...section.props, url: '' }
+    }
     return section.props
   }
 
@@ -139,7 +159,7 @@ export default function InvitationRenderer({
         open: () => setOpened(true),
         preview,
         templateId,
-        ornament: theme.ornament ?? 'none',
+        ornament: effectiveTheme.ornament ?? 'none',
         coupleTitle: resolvedCoupleTitle,
         planCode,
       }}

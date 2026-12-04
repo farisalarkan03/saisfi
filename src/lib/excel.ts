@@ -28,19 +28,26 @@ const pick = (row: Record<string, unknown>, keys: string[]) => {
   return ''
 }
 
+const MAX_EXCEL_BYTES = 2 * 1024 * 1024 // 2 MB batas ukuran file spreadsheet
+const MAX_EXCEL_ROWS = 2000 // Maksimal 2.000 baris tamu per impor
+
 export function parseGuestsBuffer(buf: ArrayBuffer): ParseResult {
-  const wb = XLSX.read(buf)
+  if (buf.byteLength > MAX_EXCEL_BYTES) {
+    throw new Error('Ukuran file Excel/CSV terlalu besar (maksimal 2 MB).')
+  }
+  const wb = XLSX.read(buf, { sheetRows: MAX_EXCEL_ROWS + 1 })
   const ws = wb.Sheets[wb.SheetNames[0]]
   const rows = XLSX.utils.sheet_to_json<Record<string, unknown>>(ws, { defval: '', raw: false })
 
   const res: ParseResult = { valid: [], warnings: [], errors: [] }
   const seen = new Set<string>()
 
-  rows.forEach((r, i) => {
+  rows.slice(0, MAX_EXCEL_ROWS).forEach((r, i) => {
     const row = i + 2 // baris 1 = header
-    const name = pick(r, KEYS.name)
-    const rawPhone = pick(r, KEYS.phone)
-    const group = pick(r, KEYS.group) || null
+    const name = pick(r, KEYS.name).slice(0, 120)
+    const rawPhone = pick(r, KEYS.phone).slice(0, 40)
+    const groupRaw = pick(r, KEYS.group).slice(0, 80)
+    const group = groupRaw || null
 
     if (!name) return void res.errors.push({ row, reason: 'Nama kosong' })
 
@@ -63,6 +70,9 @@ export function parseGuestsBuffer(buf: ArrayBuffer): ParseResult {
 }
 
 export async function parseGuestsFile(file: File): Promise<ParseResult> {
+  if (file.size > MAX_EXCEL_BYTES) {
+    throw new Error('Ukuran file Excel/CSV terlalu besar (maksimal 2 MB).')
+  }
   return parseGuestsBuffer(await file.arrayBuffer())
 }
 

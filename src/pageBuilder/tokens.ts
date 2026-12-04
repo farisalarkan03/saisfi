@@ -56,17 +56,24 @@ export const BUILDER_ROOT_CSS_VARS: CSSProperties = {
 } as CSSProperties
 
 /**
- * Sanitasi CSS kustom agar bebas dari vektor injeksi / eksfiltrasi berbahaya
- * (menolak penutup tag </style>, @import eksternal, expression(), dan url(javascript:/data:)).
+ * Sanitasi CSS kustom agar bebas dari vektor injeksi / eksfiltrasi / UI overlay berbahaya
+ * (menolak penutup tag </style> berulang, @import eksternal, expression(), behavior:, url(), dan position: fixed).
  */
 export function sanitizeCustomCss(raw?: string | null): string {
   if (!raw) return ''
-  return raw
-    .replace(/<\/?style[^>]*>/gi, '')
+  let clean = raw
+  // Loop sampai tidak ada lagi tag <style> / </style> bersarang (mis. "</sty</style>le>")
+  while (/<\/?style/i.test(clean)) {
+    clean = clean.replace(/<\/?style[^>]*>/gi, '')
+  }
+  return clean
     .replace(/@import\b[^;]*;?/gi, '')
     .replace(/expression\s*\([^)]*\)/gi, '')
+    .replace(/-moz-binding\s*:[^;]*;?/gi, '')
+    .replace(/behavior\s*:[^;]*;?/gi, '')
     .replace(/javascript\s*:/gi, '')
     .replace(/vbscript\s*:/gi, '')
-    .replace(/url\s*\(\s*['"]?\s*data:/gi, 'url(about:blank')
+    .replace(/url\s*\([^)]*\)/gi, 'none')
+    .replace(/position\s*:\s*fixed\b/gi, 'position: relative')
     .slice(0, 12000)
 }

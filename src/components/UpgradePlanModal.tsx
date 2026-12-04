@@ -19,6 +19,17 @@ import { supabase } from '@/lib/supabase'
 // Nomor WA admin SAISFI untuk opsi konfirmasi manual / Terima Beres
 const ADMIN_WA_NUMBER = '6281234567890'
 
+function isAllowedFintarUrl(rawUrl?: string | null): boolean {
+  if (!rawUrl) return false
+  try {
+    const parsed = new URL(rawUrl)
+    const host = parsed.hostname.toLowerCase()
+    return parsed.protocol === 'https:' && (host === 'fintar.id' || host.endsWith('.fintar.id'))
+  } catch {
+    return false
+  }
+}
+
 type Step = 'form' | 'pay' | 'manual'
 type Method = 'qris' | 'manual'
 
@@ -243,9 +254,11 @@ export default function UpgradePlanModal({
     }
 
     if (json.qrString) setQrString(json.qrString)
-    if (json.checkoutUrl && json.checkoutUrl.startsWith('https://')) {
+    if (json.checkoutUrl && isAllowedFintarUrl(json.checkoutUrl)) {
       setCheckoutUrl(json.checkoutUrl)
       window.location.assign(json.checkoutUrl)
+    } else if (json.checkoutUrl) {
+      throw new Error('URL halaman pembayaran tidak berasal dari domain resmi Fintar.')
     }
   }
 
@@ -666,9 +679,10 @@ export default function UpgradePlanModal({
                 <div className="flex items-center justify-center gap-2 rounded-full bg-[#F6F8FB] py-3.5 text-xs font-semibold text-neutral-600">
                   <Loader2 size={15} className="animate-spin text-[#1E7AD2]" /> Menyiapkan halaman pembayaran…
                 </div>
-              ) : checkoutUrl ? (
+              ) : checkoutUrl && isAllowedFintarUrl(checkoutUrl) ? (
                 <a
                   href={checkoutUrl}
+                  rel="noopener noreferrer"
                   className="flex w-full items-center justify-center gap-2 rounded-full bg-[#D9F95F] py-3.5 text-sm font-bold text-[#111315] shadow-md hover:brightness-95"
                 >
                   <ExternalLink size={15} /> Buka Halaman Pembayaran

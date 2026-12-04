@@ -15,12 +15,15 @@ describe('SAISFI Visual Page Builder', () => {
     expect(resolveResponsive(undefined, 'mobile', 20)).toBe(20)
   })
 
-  it('menyanitasi Custom CSS dari vektor XSS berbahaya', () => {
-    const dirty = '.hero { color: red; background: url(javascript:alert(1)); } </style><script>alert(1)</script> @import "https://evil.test";'
+  it('menyanitasi Custom CSS dari vektor XSS, tag bersarang, url(), & position fixed', () => {
+    const dirty =
+      '.hero { color: red; position: fixed; background: url(https://evil.test/track); } </sty</style>le><script>alert(1)</script> @import "https://evil.test";'
     const clean = sanitizeCustomCss(dirty)
-    expect(clean).not.toContain('</style>')
+    expect(clean).not.toMatch(/<\/?style/i)
     expect(clean).not.toContain('javascript:')
     expect(clean).not.toContain('@import')
+    expect(clean).not.toContain('https://evil.test')
+    expect(clean).not.toMatch(/position\s*:\s*fixed/i)
     expect(clean).toContain('.hero')
   })
 

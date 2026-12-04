@@ -107,9 +107,10 @@ export const onRequestGet: PagesFunction<Env> = async ({ request, env, params })
         'Content-Type': 'application/json',
       },
       body: JSON.stringify({ p_slug: segs[1].toLowerCase() }),
-    })
+      signal: AbortSignal.timeout(5000),
+    }).catch(() => null)
 
-    const pb = rpc.ok ? await rpc.json<PublicBuilderPageOgResponse | null>() : null
+    const pb = rpc?.ok ? await rpc.json<PublicBuilderPageOgResponse | null>().catch(() => null) : null
     if (!pb) return env.ASSETS.fetch(request)
 
     const shell = await env.ASSETS.fetch(new Request(new URL('/', request.url).toString()))
@@ -142,9 +143,10 @@ export const onRequestGet: PagesFunction<Env> = async ({ request, env, params })
       'Content-Type': 'application/json',
     },
     body: JSON.stringify({ p_slug: invSlug, p_guest_slug: guestSlug ?? null }),
-  })
+    signal: AbortSignal.timeout(5000),
+  }).catch(() => null)
 
-  const inv = rpc.ok ? await rpc.json<PublicInvitationOgResponse | null>() : null
+  const inv = rpc?.ok ? await rpc.json<PublicInvitationOgResponse | null>().catch(() => null) : null
   if (!inv) return env.ASSETS.fetch(request) // slug tidak dikenal → SPA menampilkan 404
 
   const title: string = inv.meta?.ogTitle || `Undangan Pernikahan ${inv.title}`

@@ -26,6 +26,7 @@ import AdminLayout from '@/components/AdminLayout'
 import { useDashboardTheme } from '@/hooks/useDashboardTheme'
 import { useProfile } from '@/hooks/useProfile'
 import { slugifyText } from '@/lib/slug'
+import { neutralizeSpreadsheetCell } from '@/lib/safeUrl'
 import { supabase } from '@/lib/supabase'
 import { BUILTIN_PAGE_TEMPLATES } from '@/pageBuilder/presets'
 import PageRenderer from '@/pageBuilder/PageRenderer'
@@ -299,7 +300,7 @@ export default function PagesListPage() {
         <div className="mt-5 rounded-2xl border border-amber-300 bg-amber-50 p-4 text-xs text-amber-900">
           <p className="font-bold">Perhatian Penyimpanan Database Page Builder</p>
           <p className="mt-1">
-            Pastikan file migrasi <code className="rounded bg-amber-100 px-1.5 py-0.5 font-mono">supabase/migrations/0017_visual_page_builder.sql</code> sudah dijalankan di Supabase SQL Editor untuk menyimpan halaman &amp; template. ({dbError})
+            Pastikan file migrasi <code className="rounded bg-amber-100 px-1.5 py-0.5 font-mono">supabase/migrations/0017_visual_page_builder.sql</code> sudah dijalankan di Supabase SQL Editor untuk menyimpan halaman &amp; template.
           </p>
         </div>
       )}
@@ -1129,7 +1130,8 @@ function FormSubmissionsModal({ page, onClose }: { page: BuilderPageRow; onClose
       new Set(rows.flatMap((r) => Object.keys(r.payload ?? {}))),
     )
     const header = ['Waktu', 'Form', ...allKeys]
-    const escapeCell = (v: unknown) => `"${String(v ?? '').replace(/"/g, '""')}"`
+    const escapeCell = (v: unknown) =>
+      `"${neutralizeSpreadsheetCell(String(v ?? '')).replace(/"/g, '""')}"`
     const csvLines = [
       header.map(escapeCell).join(','),
       ...rows.map((r) =>

@@ -65,21 +65,44 @@ export default function InvitationsPage() {
     setItems(list)
     setLoading(false)
 
-    const entries = await Promise.all(
-      list.map(async (inv) => {
-        const { data: st } = await supabase.rpc('get_guest_stats', { p_invitation_id: inv.id })
-        const row = Array.isArray(st) ? st[0] : st
-        return [
-          inv.id,
-          {
-            total: Number(row?.total ?? 0),
-            sent: Number(row?.sent ?? 0),
-            opened: Number(row?.opened ?? 0),
-          },
-        ] as const
-      }),
-    )
-    setStats(Object.fromEntries(entries))
+    if (list.length === 0) {
+      setStats({})
+      return
+    }
+
+    const ids = list.map((inv) => inv.id)
+    const { data: batchData, error: batchErr } = await supabase.rpc('get_guest_stats_batch', {
+      p_invitation_ids: ids,
+    })
+
+    if (!batchErr && Array.isArray(batchData)) {
+      const nextStats: Record<string, GuestStats> = {}
+      for (const row of batchData as { invitation_id: string; total: number; sent: number; opened: number }[]) {
+        nextStats[row.invitation_id] = {
+          total: Number(row.total ?? 0),
+          sent: Number(row.sent ?? 0),
+          opened: Number(row.opened ?? 0),
+        }
+      }
+      setStats(nextStats)
+      return
+    }
+
+    // Fallback single batched query jika migrasi 0018 belum dijalankan
+    const { data: guestRows } = await supabase
+      .from('guests')
+      .select('invitation_id, wa_sent_at, opened_at')
+      .in('invitation_id', ids)
+
+    const fallbackStats: Record<string, GuestStats> = {}
+    for (const g of (guestRows ?? []) as { invitation_id: string; wa_sent_at: string | null; opened_at: string | null }[]) {
+      const cur = fallbackStats[g.invitation_id] ?? { total: 0, sent: 0, opened: 0 }
+      cur.total += 1
+      if (g.wa_sent_at) cur.sent += 1
+      if (g.opened_at) cur.opened += 1
+      fallbackStats[g.invitation_id] = cur
+    }
+    setStats(fallbackStats)
   }
 
   useEffect(() => {

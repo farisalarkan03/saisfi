@@ -728,7 +728,7 @@ export default function GuestsPage() {
                     disabled={updatingShare}
                     onClick={() => {
                       if (window.confirm('Buat ulang link? Link yang lama tidak akan bisa dipakai lagi.')) {
-                        setShareToken(nanoid(16))
+                        setShareToken(nanoid(24))
                       }
                     }}
                     className="inline-flex items-center gap-1 text-[11px] text-neutral-500 hover:text-neutral-800"
@@ -737,13 +737,19 @@ export default function GuestsPage() {
                   </button>
                 </div>
               </div>
+            ) : inv.plan_code === 'free' ? (
+              <div className="rounded-xl border border-dashed border-amber-300 bg-amber-50 p-5 text-center">
+                <p className="text-xs font-medium text-amber-900">
+                  Fitur Link Berbagi (/share) tersedia mulai paket <strong>Silver</strong> ke atas.
+                </p>
+              </div>
             ) : (
               <div className="rounded-xl border border-dashed border-neutral-300 bg-[#F6F8FB] p-5 text-center">
                 <p className="text-xs text-neutral-500">Link berbagi belum diaktifkan untuk proyek ini.</p>
                 <button
                   type="button"
                   disabled={updatingShare}
-                  onClick={() => setShareToken(nanoid(16))}
+                  onClick={() => setShareToken(nanoid(24))}
                   className="mt-3 inline-flex items-center gap-2 rounded-lg bg-[#111315] px-4 py-2 text-xs font-medium text-white hover:bg-emerald-600 disabled:opacity-50"
                 >
                   <Share2 size={14} />

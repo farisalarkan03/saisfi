@@ -27,6 +27,8 @@ const ALLOWED_AUDIO_TYPES: Record<string, string> = {
 
 const MAX_IMAGE_BYTES = 2 * 1024 * 1024 // 2 MB batas keras setelah kompresi client (umumnya ~60-180 KB)
 const MAX_AUDIO_BYTES = 12 * 1024 * 1024 // 12 MB batas musik latar
+const MAX_ACCOUNT_FILES = 200 // Maksimal 200 file tersimpan per akun
+const MAX_ACCOUNT_BYTES = 100 * 1024 * 1024 // Maksimal 100 MB total penyimpanan R2 per akun
 
 function cleanEnv(val?: string): string {
   return (val ?? '').replace(/[\r\n]/g, '').trim().replace(/^["']|["']$/g, '').trim()
@@ -83,12 +85,23 @@ async function verifySupabaseUser(
     }
   }
 
-  const userRes = await fetch(`${supabaseUrl}/auth/v1/user`, {
-    headers: {
-      apikey: supabaseAnonKey,
-      Authorization: authHeader,
-    },
-  })
+  let userRes: Response
+  try {
+    userRes = await fetch(`${supabaseUrl}/auth/v1/user`, {
+      headers: {
+        apikey: supabaseAnonKey,
+        Authorization: authHeader,
+      },
+      signal: AbortSignal.timeout(8000),
+    })
+  } catch {
+    return {
+      errorResponse: Response.json(
+        { error: 'Server autentikasi sedang sibuk. Silakan coba lagi sesaat.' },
+        { status: 503 },
+      ),
+    }
+  }
 
   if (!userRes.ok) {
     return {
@@ -179,6 +192,32 @@ export const onRequestPost: PagesFunction<Env> = async ({ request, env }) => {
 
   const kindParam = String(formData.get('kind') || 'image').toLowerCase()
   const isAudio = kindParam === 'audio'
+
+  // SAISFI-04: Penegakan kuota penyimpanan Cloudflare R2 per akun (mencegah Denial-of-Wallet)
+  const existingAccountObjects = await env.MEDIA_BUCKET!.list({
+    prefix: `users/${auth.userId}/`,
+    limit: MAX_ACCOUNT_FILES + 5,
+  })
+  const activeFiles = existingAccountObjects.objects.filter((obj) => obj.size > 0)
+  const totalBytesUsed = activeFiles.reduce((acc, obj) => acc + obj.size, 0)
+
+  if (activeFiles.length >= MAX_ACCOUNT_FILES) {
+    return Response.json(
+      {
+        error: `Kuota jumlah file akun penuh (maksimal ${MAX_ACCOUNT_FILES} file). Hapus beberapa foto/musik lama terlebih dahulu.`,
+      },
+      { status: 413 },
+    )
+  }
+
+  if (totalBytesUsed + rawFile.size > MAX_ACCOUNT_BYTES) {
+    return Response.json(
+      {
+        error: 'Kuota penyimpanan akun penuh (maksimal 100 MB per akun). Hapus file lama terlebih dahulu.',
+      },
+      { status: 413 },
+    )
+  }
 
   if (isAudio) {
     if (rawFile.size <= 0 || rawFile.size > MAX_AUDIO_BYTES) {
