@@ -16,6 +16,7 @@ import {
 } from 'lucide-react'
 import { useDashboardTheme } from '@/hooks/useDashboardTheme'
 import { useProfile } from '@/hooks/useProfile'
+import { getAppRoutes, isSplitDomainMode, publicUrl, superAdminUrl } from '@/lib/domains'
 import { supabase } from '@/lib/supabase'
 
 export default function AdminLayout({
@@ -32,21 +33,37 @@ export default function AdminLayout({
   const { profile, isSuperAdmin } = useProfile()
   const { dark, setDark } = useDashboardTheme()
   const [menuOpen, setMenuOpen] = useState(false)
+  const routes = getAppRoutes()
+  const splitMode = isSplitDomainMode()
 
   async function handleLogout() {
     await supabase.auth.signOut()
-    navigate('/admin/login', { replace: true })
+    navigate(routes.login, { replace: true })
   }
 
   const firstName = (profile?.full_name || profile?.email || 'Member').split(' ')[0]
 
-  const navLinks = [
-    { to: '/admin/invitations', label: 'Undangan', icon: LayoutGrid, match: location.pathname === '/admin/invitations' },
-    { to: '/admin/invitations/new', label: 'Buat Baru', icon: Plus, match: location.pathname === '/admin/invitations/new' },
-    { to: '/admin/pages', label: 'Page Builder', icon: Blocks, match: location.pathname.startsWith('/admin/pages') },
-    { to: '/contoh', label: 'Demo Tema', icon: Eye, match: location.pathname === '/contoh' },
+  const navLinks: { to: string; label: string; icon: typeof LayoutGrid; match: boolean; external?: boolean }[] = [
+    { to: routes.invitations, label: 'Undangan', icon: LayoutGrid, match: location.pathname === routes.invitations },
+    { to: routes.newInvitation, label: 'Buat Baru', icon: Plus, match: location.pathname === routes.newInvitation },
+    { to: routes.pages, label: 'Page Builder', icon: Blocks, match: location.pathname.startsWith(routes.pages) },
+    {
+      to: splitMode ? publicUrl('/contoh') : '/contoh',
+      label: 'Demo Tema',
+      icon: Eye,
+      match: !splitMode && location.pathname === '/contoh',
+      external: splitMode,
+    },
     ...(isSuperAdmin
-      ? [{ to: '/superadmin', label: 'Super Admin', icon: ShieldCheck, match: location.pathname === '/superadmin' }]
+      ? [
+          {
+            to: splitMode ? superAdminUrl('/') : routes.superadmin,
+            label: 'Super Admin',
+            icon: ShieldCheck,
+            match: !splitMode && location.pathname === routes.superadmin,
+            external: splitMode,
+          },
+        ]
       : []),
   ]
 
@@ -65,7 +82,7 @@ export default function AdminLayout({
         {/* TOP FLOATING FINEXY BAR */}
         <header className="flex items-center justify-between gap-2 sm:gap-3">
           {/* Brand */}
-          <Link to="/admin/invitations" className="flex min-w-0 items-center gap-2 sm:gap-2.5">
+          <Link to={routes.invitations} className="flex min-w-0 items-center gap-2 sm:gap-2.5">
             <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#D9F95F] text-[#111315] shadow-sm sm:h-10 sm:w-10">
               <Heart size={16} className="fill-[#111315] sm:h-[18px] sm:w-[18px]" />
             </div>
@@ -79,22 +96,33 @@ export default function AdminLayout({
 
           {/* Center Floating Pill Nav */}
           <nav className={`hidden items-center gap-1 rounded-full p-1.5 lg:flex ${pillBg}`}>
-            {navLinks.map((item) => (
-              <Link
-                key={item.to}
-                to={item.to}
-                className={`inline-flex items-center gap-1.5 rounded-full px-4 py-1.5 text-xs font-medium transition ${
-                  item.match
-                    ? dark
-                      ? 'bg-white text-neutral-900 shadow-xs'
-                      : 'bg-[#111315] text-white shadow-xs'
-                    : `${mutedText} hover:text-emerald-600`
-                }`}
-              >
-                <item.icon size={13} />
-                {item.label}
-              </Link>
-            ))}
+            {navLinks.map((item) =>
+              item.external ? (
+                <a
+                  key={item.to}
+                  href={item.to}
+                  className={`inline-flex items-center gap-1.5 rounded-full px-4 py-1.5 text-xs font-medium transition ${mutedText} hover:text-emerald-600`}
+                >
+                  <item.icon size={13} />
+                  {item.label}
+                </a>
+              ) : (
+                <Link
+                  key={item.to}
+                  to={item.to}
+                  className={`inline-flex items-center gap-1.5 rounded-full px-4 py-1.5 text-xs font-medium transition ${
+                    item.match
+                      ? dark
+                        ? 'bg-white text-neutral-900 shadow-xs'
+                        : 'bg-[#111315] text-white shadow-xs'
+                      : `${mutedText} hover:text-emerald-600`
+                  }`}
+                >
+                  <item.icon size={13} />
+                  {item.label}
+                </Link>
+              ),
+            )}
           </nav>
 
           {/* Right Actions + Profile Pill */}
@@ -128,22 +156,41 @@ export default function AdminLayout({
 
               {menuOpen && (
                 <div className={`absolute right-0 z-30 mt-2 w-52 rounded-2xl p-2 shadow-xl ${cardBg}`}>
-                  {isSuperAdmin && (
-                    <Link
-                      to="/superadmin"
+                  {isSuperAdmin &&
+                    (splitMode ? (
+                      <a
+                        href={superAdminUrl('/')}
+                        onClick={() => setMenuOpen(false)}
+                        className="flex items-center gap-2 rounded-xl px-3 py-2 text-xs font-semibold text-emerald-600 hover:bg-emerald-500/10"
+                      >
+                        <ShieldCheck size={14} /> Panel Super Admin
+                      </a>
+                    ) : (
+                      <Link
+                        to={routes.superadmin}
+                        onClick={() => setMenuOpen(false)}
+                        className="flex items-center gap-2 rounded-xl px-3 py-2 text-xs font-semibold text-emerald-600 hover:bg-emerald-500/10"
+                      >
+                        <ShieldCheck size={14} /> Panel Super Admin
+                      </Link>
+                    ))}
+                  {splitMode ? (
+                    <a
+                      href={publicUrl('/')}
                       onClick={() => setMenuOpen(false)}
-                      className="flex items-center gap-2 rounded-xl px-3 py-2 text-xs font-semibold text-emerald-600 hover:bg-emerald-500/10"
+                      className={`flex items-center gap-2 rounded-xl px-3 py-2 text-xs font-medium ${dark ? 'hover:bg-white/10' : 'hover:bg-neutral-100'}`}
                     >
-                      <ShieldCheck size={14} /> Panel Super Admin
+                      <Globe size={14} /> Landing Page
+                    </a>
+                  ) : (
+                    <Link
+                      to="/"
+                      onClick={() => setMenuOpen(false)}
+                      className={`flex items-center gap-2 rounded-xl px-3 py-2 text-xs font-medium ${dark ? 'hover:bg-white/10' : 'hover:bg-neutral-100'}`}
+                    >
+                      <Globe size={14} /> Landing Page
                     </Link>
                   )}
-                  <Link
-                    to="/"
-                    onClick={() => setMenuOpen(false)}
-                    className={`flex items-center gap-2 rounded-xl px-3 py-2 text-xs font-medium ${dark ? 'hover:bg-white/10' : 'hover:bg-neutral-100'}`}
-                  >
-                    <Globe size={14} /> Landing Page
-                  </Link>
                   <button
                     type="button"
                     onClick={() => {
@@ -198,19 +245,19 @@ export default function AdminLayout({
               <div className={`flex flex-col items-center gap-1.5 rounded-full p-1.5 ${pillBg}`}>
                 {navLinks.map((item) => {
                   const Icon = item.icon
-                  return (
-                    <Link
-                      key={item.to}
-                      to={item.to}
-                      title={item.label}
-                      className={`flex h-10 w-10 items-center justify-center rounded-full transition ${
-                        item.match
-                          ? dark
-                            ? 'bg-white text-neutral-900 shadow-sm'
-                            : 'bg-[#111315] text-white shadow-sm'
-                          : `${mutedText} hover:bg-black/5`
-                      }`}
-                    >
+                  const cls = `flex h-10 w-10 items-center justify-center rounded-full transition ${
+                    item.match
+                      ? dark
+                        ? 'bg-white text-neutral-900 shadow-sm'
+                        : 'bg-[#111315] text-white shadow-sm'
+                      : `${mutedText} hover:bg-black/5`
+                  }`
+                  return item.external ? (
+                    <a key={item.to} href={item.to} title={item.label} className={cls}>
+                      <Icon size={17} />
+                    </a>
+                  ) : (
+                    <Link key={item.to} to={item.to} title={item.label} className={cls}>
                       <Icon size={17} />
                     </Link>
                   )
@@ -220,13 +267,23 @@ export default function AdminLayout({
 
             {/* Bottom pill */}
             <div className={`mt-6 flex flex-col items-center gap-1.5 rounded-full p-1.5 ${pillBg}`}>
-              <Link
-                to="/contoh"
-                title="Contoh Desain"
-                className={`flex h-10 w-10 items-center justify-center rounded-full ${mutedText} hover:text-emerald-600`}
-              >
-                <HelpCircle size={17} />
-              </Link>
+              {splitMode ? (
+                <a
+                  href={publicUrl('/contoh')}
+                  title="Contoh Desain"
+                  className={`flex h-10 w-10 items-center justify-center rounded-full ${mutedText} hover:text-emerald-600`}
+                >
+                  <HelpCircle size={17} />
+                </a>
+              ) : (
+                <Link
+                  to="/contoh"
+                  title="Contoh Desain"
+                  className={`flex h-10 w-10 items-center justify-center rounded-full ${mutedText} hover:text-emerald-600`}
+                >
+                  <HelpCircle size={17} />
+                </Link>
+              )}
               <button
                 type="button"
                 onClick={handleLogout}
@@ -257,20 +314,19 @@ export default function AdminLayout({
         <div className="flex items-center gap-1.5">
           {navLinks.map((item) => {
             const Icon = item.icon
-            return (
-              <Link
-                key={item.to}
-                to={item.to}
-                title={item.label}
-                aria-label={item.label}
-                className={`flex h-11 w-11 items-center justify-center rounded-full transition ${
-                  item.match
-                    ? dark
-                      ? 'bg-white text-neutral-900 shadow-sm'
-                      : 'bg-[#111315] text-white shadow-sm'
-                    : `${mutedText} hover:bg-black/5`
-                }`}
-              >
+            const cls = `flex h-11 w-11 items-center justify-center rounded-full transition ${
+              item.match
+                ? dark
+                  ? 'bg-white text-neutral-900 shadow-sm'
+                  : 'bg-[#111315] text-white shadow-sm'
+                : `${mutedText} hover:bg-black/5`
+            }`
+            return item.external ? (
+              <a key={item.to} href={item.to} title={item.label} aria-label={item.label} className={cls}>
+                <Icon size={18} />
+              </a>
+            ) : (
+              <Link key={item.to} to={item.to} title={item.label} aria-label={item.label} className={cls}>
                 <Icon size={18} />
               </Link>
             )

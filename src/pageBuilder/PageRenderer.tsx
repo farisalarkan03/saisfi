@@ -1,6 +1,7 @@
 import type { CSSProperties } from 'react'
 import { Link } from 'react-router-dom'
 import { Heart } from 'lucide-react'
+import { appUrl, isSplitDomainMode } from '@/lib/domains'
 import { isSafeHttpOrRelativeUrl } from '@/lib/safeUrl'
 import { BUILDER_ROOT_CSS_VARS, sanitizeCustomCss } from './tokens'
 import { resolveResponsive, type BuilderSection, type DeviceMode, type PageDocument, type PageSettings } from './types'
@@ -85,12 +86,21 @@ export default function PageRenderer({
               >
                 Contoh Tema
               </Link>
-              <Link
-                to="/admin"
-                className="rounded-xl bg-[#111315] px-4 py-1.5 text-xs font-semibold text-white hover:bg-neutral-800"
-              >
-                Dashboard
-              </Link>
+              {isSplitDomainMode() ? (
+                <a
+                  href={appUrl('/')}
+                  className="rounded-xl bg-[#111315] px-4 py-1.5 text-xs font-semibold text-white hover:bg-neutral-800"
+                >
+                  Dashboard
+                </a>
+              ) : (
+                <Link
+                  to="/admin"
+                  className="rounded-xl bg-[#111315] px-4 py-1.5 text-xs font-semibold text-white hover:bg-neutral-800"
+                >
+                  Dashboard
+                </Link>
+              )}
             </div>
           </div>
         </header>

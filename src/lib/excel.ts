@@ -1,4 +1,5 @@
 import * as XLSX from 'xlsx'
+import { publicUrl } from './domains'
 import { normalizePhone } from './phone'
 import { neutralizeSpreadsheetCell } from './safeUrl'
 import type { GuestRow } from '@/types/db'
@@ -94,7 +95,7 @@ export function exportGuestsToExcel(guests: GuestRow[], invSlug: string) {
     neutralizeSpreadsheetCell(g.name),
     neutralizeSpreadsheetCell(g.phone ?? ''),
     neutralizeSpreadsheetCell(g.group_name ?? ''),
-    `${window.location.origin}/${invSlug}/${g.slug}`,
+    publicUrl(`/${invSlug}/${g.slug}`),
     g.wa_sent_at ? new Date(g.wa_sent_at).toLocaleString('id-ID') : 'Belum',
     g.opened_at ? new Date(g.opened_at).toLocaleString('id-ID') : 'Belum',
     g.open_count,

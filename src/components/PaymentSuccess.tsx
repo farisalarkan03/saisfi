@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom'
 import { Check, Copy, Home, Share2, Users } from 'lucide-react'
 import { useState } from 'react'
+import { getPublicOrigin } from '@/lib/domains'
 import { formatRupiah } from '@/lib/plans'
 
 export interface PaymentReceipt {
@@ -27,13 +28,14 @@ export function PaymentSuccessCard({
   const shortId = `INV-${receipt.orderId.slice(0, 8).toUpperCase()}`
 
   async function handleShare() {
+    const publicOrigin = getPublicOrigin()
     const text = `Alhamdulillah, undangan digital pernikahan kami${receipt.invitationTitle ? ` (${receipt.invitationTitle})` : ''} kini aktif dengan paket ${receipt.planName} di SAISFI \u2728`
     try {
       if (navigator.share) {
-        await navigator.share({ title: 'SAISFI', text, url: window.location.origin })
+        await navigator.share({ title: 'SAISFI', text, url: publicOrigin })
         return
       }
-      await navigator.clipboard.writeText(`${text} ${window.location.origin}`)
+      await navigator.clipboard.writeText(`${text} ${publicOrigin}`)
       setCopied(true)
       setTimeout(() => setCopied(false), 2000)
     } catch {

@@ -35,6 +35,7 @@ import {
 } from 'lucide-react'
 import { useDashboardTheme } from '@/hooks/useDashboardTheme'
 import { useProfile } from '@/hooks/useProfile'
+import { getAppRoutes, isSplitDomainMode, publicUrl } from '@/lib/domains'
 import { neutralizeSpreadsheetCell } from '@/lib/safeUrl'
 import { PAID_PLAN_LIST, formatRupiah, type PlanCode } from '@/lib/plans'
 import { supabase } from '@/lib/supabase'
@@ -177,7 +178,7 @@ export default function SuperAdminPage() {
 
   async function handleSignOut() {
     await supabase.auth.signOut()
-    navigate('/admin/login', { replace: true })
+    navigate(getAppRoutes().login, { replace: true })
   }
 
   async function activateOrder(ord: AdminOrderRow) {
@@ -410,7 +411,7 @@ export default function SuperAdminPage() {
         {/* TOP FLOATING NAVIGATION BAR */}
         <header className="flex items-center justify-between gap-2 sm:gap-3">
           {/* Brand */}
-          <Link to="/superadmin" onClick={() => setTab('overview')} className="flex min-w-0 items-center gap-2 sm:gap-2.5">
+          <Link to={getAppRoutes().superadmin} onClick={() => setTab('overview')} className="flex min-w-0 items-center gap-2 sm:gap-2.5">
             <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#D9F95F] text-[#111315] shadow-sm sm:h-10 sm:w-10">
               <Heart size={16} className="fill-[#111315] sm:h-[18px] sm:w-[18px]" />
             </div>
@@ -476,14 +477,14 @@ export default function SuperAdminPage() {
                 )}
               </button>
               <Link
-                to="/admin/pages"
+                to={getAppRoutes().pages}
                 title="Visual Page Builder"
                 className={`hidden rounded-full p-2 transition sm:inline-flex ${dark ? 'hover:bg-white/10' : 'hover:bg-neutral-100'}`}
               >
                 <Blocks size={15} />
               </Link>
               <Link
-                to="/admin/invitations"
+                to={getAppRoutes().invitations}
                 title="Kelola Undangan Saya"
                 className={`hidden rounded-full p-2 transition sm:inline-flex ${dark ? 'hover:bg-white/10' : 'hover:bg-neutral-100'}`}
               >
@@ -522,26 +523,36 @@ export default function SuperAdminPage() {
                   className={`absolute right-0 z-30 mt-2 w-52 rounded-2xl p-2 shadow-xl ${cardBg}`}
                 >
                   <Link
-                    to="/admin/pages"
+                    to={getAppRoutes().pages}
                     onClick={() => setProfileMenuOpen(false)}
                     className={`flex items-center gap-2 rounded-xl px-3 py-2 text-xs font-semibold ${dark ? 'text-[#D9F95F] hover:bg-white/10' : 'text-[#1E7AD2] hover:bg-neutral-100'}`}
                   >
                     <Blocks size={14} /> Visual Page Builder
                   </Link>
                   <Link
-                    to="/admin/invitations"
+                    to={getAppRoutes().invitations}
                     onClick={() => setProfileMenuOpen(false)}
                     className={`flex items-center gap-2 rounded-xl px-3 py-2 text-xs font-medium ${dark ? 'hover:bg-white/10' : 'hover:bg-neutral-100'}`}
                   >
                     <Mail size={14} /> Dashboard Undangan Saya
                   </Link>
-                  <Link
-                    to="/"
-                    onClick={() => setProfileMenuOpen(false)}
-                    className={`flex items-center gap-2 rounded-xl px-3 py-2 text-xs font-medium ${dark ? 'hover:bg-white/10' : 'hover:bg-neutral-100'}`}
-                  >
-                    <Globe size={14} /> Lihat Landing Page
-                  </Link>
+                  {isSplitDomainMode() ? (
+                    <a
+                      href={publicUrl('/')}
+                      onClick={() => setProfileMenuOpen(false)}
+                      className={`flex items-center gap-2 rounded-xl px-3 py-2 text-xs font-medium ${dark ? 'hover:bg-white/10' : 'hover:bg-neutral-100'}`}
+                    >
+                      <Globe size={14} /> Lihat Landing Page
+                    </a>
+                  ) : (
+                    <Link
+                      to="/"
+                      onClick={() => setProfileMenuOpen(false)}
+                      className={`flex items-center gap-2 rounded-xl px-3 py-2 text-xs font-medium ${dark ? 'hover:bg-white/10' : 'hover:bg-neutral-100'}`}
+                    >
+                      <Globe size={14} /> Lihat Landing Page
+                    </Link>
+                  )}
                   <button
                     type="button"
                     onClick={() => {
@@ -1004,7 +1015,7 @@ export default function SuperAdminPage() {
                                     <div className="flex items-center gap-1.5">
                                       {ord.invitation_id && (
                                         <Link
-                                          to={`/admin/invitations/${ord.invitation_id}/builder`}
+                                          to={getAppRoutes().invitationBuilder(ord.invitation_id)}
                                           className={`rounded-full px-2.5 py-1 text-[11px] font-semibold ${dark ? 'bg-white/10' : 'bg-white'}`}
                                         >
                                           Edit
@@ -1094,7 +1105,7 @@ export default function SuperAdminPage() {
                                         <div className="inline-flex items-center justify-end gap-1.5">
                                           {ord.invitation_id && (
                                             <Link
-                                              to={`/admin/invitations/${ord.invitation_id}/builder`}
+                                              to={getAppRoutes().invitationBuilder(ord.invitation_id)}
                                               className={`rounded-full px-2.5 py-1 text-[11px] font-semibold transition ${subSurface} hover:text-emerald-600`}
                                               title="Edit undangan di Builder"
                                             >
@@ -1203,7 +1214,7 @@ export default function SuperAdminPage() {
                               <div className="mt-3 flex flex-wrap items-center gap-2">
                                 {ord.invitation_id && (
                                   <Link
-                                    to={`/admin/invitations/${ord.invitation_id}/builder`}
+                                    to={getAppRoutes().invitationBuilder(ord.invitation_id)}
                                     className={`inline-flex items-center gap-1 rounded-full px-3 py-1.5 text-[11px] font-semibold ${dark ? 'bg-white/10' : 'bg-white'}`}
                                   >
                                     <Pencil size={11} /> Edit Builder
@@ -1285,7 +1296,7 @@ export default function SuperAdminPage() {
                                   <div className="inline-flex items-center justify-end gap-1.5">
                                     {ord.invitation_id && (
                                       <Link
-                                        to={`/admin/invitations/${ord.invitation_id}/builder`}
+                                        to={getAppRoutes().invitationBuilder(ord.invitation_id)}
                                         className={`inline-flex items-center gap-1 rounded-full px-3 py-1.5 text-[11px] font-semibold transition ${subSurface} hover:text-emerald-600`}
                                       >
                                         <Pencil size={11} /> Edit Builder
@@ -1348,7 +1359,7 @@ export default function SuperAdminPage() {
                           />
                         </div>
                         <Link
-                          to="/admin/invitations/new"
+                          to={getAppRoutes().newInvitation}
                           className="inline-flex shrink-0 items-center justify-center gap-1.5 rounded-full bg-[#111315] px-4 py-2 text-xs font-semibold text-white shadow-xs hover:bg-neutral-800"
                         >
                           <Plus size={14} /> Buat Undangan
@@ -1364,7 +1375,7 @@ export default function SuperAdminPage() {
                             <div className="min-w-0 flex-1">
                               <p className="truncate font-bold">{inv.title}</p>
                               <a
-                                href={`/${inv.slug}`}
+                                href={publicUrl(`/${inv.slug}`)}
                                 target="_blank"
                                 rel="noopener noreferrer"
                                 className="block truncate font-mono text-[11px] text-emerald-600 hover:underline"
@@ -1403,13 +1414,13 @@ export default function SuperAdminPage() {
 
                           <div className="mt-3 flex flex-wrap items-center gap-1.5">
                             <Link
-                              to={`/admin/invitations/${inv.id}/builder`}
+                              to={getAppRoutes().invitationBuilder(inv.id)}
                               className="inline-flex items-center gap-1 rounded-full bg-[#D9F95F] px-3 py-1.5 text-[11px] font-bold text-[#111315]"
                             >
                               <Pencil size={11} /> Edit
                             </Link>
                             <Link
-                              to={`/admin/invitations/${inv.id}/guests`}
+                              to={getAppRoutes().invitationGuests(inv.id)}
                               className={`inline-flex items-center gap-1 rounded-full px-3 py-1.5 text-[11px] font-semibold ${dark ? 'bg-white/10' : 'bg-white'}`}
                             >
                               <Users size={11} /> Tamu
@@ -1456,7 +1467,7 @@ export default function SuperAdminPage() {
                               <td className="py-3 pr-3">
                                 <p className="font-semibold">{inv.title}</p>
                                 <a
-                                  href={`/${inv.slug}`}
+                                  href={publicUrl(`/${inv.slug}`)}
                                   target="_blank"
                                   rel="noopener noreferrer"
                                   className="font-mono text-[11px] text-emerald-600 hover:underline"
@@ -1495,14 +1506,14 @@ export default function SuperAdminPage() {
                               <td className="py-3 text-right">
                                 <div className="inline-flex items-center justify-end gap-1.5">
                                   <Link
-                                    to={`/admin/invitations/${inv.id}/builder`}
+                                    to={getAppRoutes().invitationBuilder(inv.id)}
                                     className="inline-flex items-center gap-1 rounded-full bg-[#D9F95F] px-3 py-1.5 text-[11px] font-bold text-[#111315] hover:bg-emerald-700"
                                     title="Edit undangan di Page Builder"
                                   >
                                     <Pencil size={11} /> Edit
                                   </Link>
                                   <Link
-                                    to={`/admin/invitations/${inv.id}/guests`}
+                                    to={getAppRoutes().invitationGuests(inv.id)}
                                     className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1.5 text-[11px] font-semibold ${subSurface} hover:opacity-80`}
                                     title="Kelola daftar tamu"
                                   >

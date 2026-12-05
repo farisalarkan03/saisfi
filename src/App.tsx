@@ -1,9 +1,10 @@
-import { Suspense, lazy } from 'react'
-import { BrowserRouter, Route, Routes } from 'react-router-dom'
+import { Suspense, lazy, useEffect } from 'react'
+import { BrowserRouter, Navigate, Route, Routes, useLocation } from 'react-router-dom'
 import { Loader2 } from 'lucide-react'
 import RequireAuth from '@/components/RequireAuth'
 import RequireSuperAdmin from '@/components/RequireSuperAdmin'
 import RoleRedirect from '@/components/RoleRedirect'
+import { appUrl, getHostSurface, stripAdminPrefix, superAdminUrl } from '@/lib/domains'
 import LandingPage from '@/pages/LandingPage'
 import BuilderPage from '@/pages/admin/BuilderPage'
 import CheckInPage from '@/pages/admin/CheckInPage'
@@ -22,7 +23,95 @@ import SharedGuestsPage from '@/pages/public/SharedGuestsPage'
 
 const PageEditorPage = lazy(() => import('@/pages/admin/PageEditorPage'))
 
+const PageEditorSuspense = (
+  <RequireAuth>
+    <Suspense
+      fallback={
+        <div className="flex min-h-dvh items-center justify-center bg-[#F6F8FB]">
+          <Loader2 size={28} className="animate-spin text-[#1E7AD2]" />
+        </div>
+      }
+    >
+      <PageEditorPage />
+    </Suspense>
+  </RequireAuth>
+)
+
+function ExternalRedirect({ to }: { to: string }) {
+  useEffect(() => {
+    window.location.replace(to)
+  }, [to])
+  return (
+    <div className="flex min-h-dvh items-center justify-center bg-[#F6F8FB] text-sm text-neutral-500">
+      Mengalihkan ke halaman tujuan…
+    </div>
+  )
+}
+
+function LegacyAdminToAppRedirect() {
+  const location = useLocation()
+  const nextPath = stripAdminPrefix(location.pathname)
+  return <ExternalRedirect to={appUrl(`${nextPath}${location.search}`)} />
+}
+
+function LegacyAdminLocalRedirect() {
+  const location = useLocation()
+  const nextPath = stripAdminPrefix(location.pathname)
+  return <Navigate to={`${nextPath}${location.search}`} replace />
+}
+
 export default function App() {
+  const surface = getHostSurface()
+
+  // 1. app.saisfi.my.id — Dashboard Customer
+  if (surface === 'app') {
+    return (
+      <BrowserRouter>
+        <Routes>
+          <Route path="/" element={<RoleRedirect />} />
+          <Route path="/login" element={<LoginPage />} />
+          <Route path="/invitations" element={<RequireAuth><InvitationsPage /></RequireAuth>} />
+          <Route path="/invitations/new" element={<RequireAuth><NewInvitationPage /></RequireAuth>} />
+          <Route path="/invitations/:id/builder" element={<RequireAuth><BuilderPage /></RequireAuth>} />
+          <Route path="/invitations/:id/guests" element={<RequireAuth><GuestsPage /></RequireAuth>} />
+          <Route path="/invitations/:id/checkin" element={<RequireAuth><CheckInPage /></RequireAuth>} />
+          <Route path="/pages" element={<RequireAuth><PagesListPage /></RequireAuth>} />
+          <Route path="/pages/:id/editor" element={PageEditorSuspense} />
+
+          {/* Kompatibilitas URL lama /admin/* */}
+          <Route path="/admin" element={<Navigate to="/" replace />} />
+          <Route path="/admin/*" element={<LegacyAdminLocalRedirect />} />
+          <Route path="/superadmin" element={<ExternalRedirect to={superAdminUrl('/')} />} />
+          <Route path="*" element={<NotFound />} />
+        </Routes>
+      </BrowserRouter>
+    )
+  }
+
+  // 2. admin.saisfi.my.id — Portal Super Admin
+  if (surface === 'superadmin') {
+    return (
+      <BrowserRouter>
+        <Routes>
+          <Route path="/" element={<RequireSuperAdmin><SuperAdminPage /></RequireSuperAdmin>} />
+          <Route path="/login" element={<LoginPage />} />
+          <Route path="/superadmin" element={<Navigate to="/" replace />} />
+          {/* Akses langsung builder/pages bagi Super Admin di origin yang sama */}
+          <Route path="/invitations" element={<RequireAuth><InvitationsPage /></RequireAuth>} />
+          <Route path="/invitations/new" element={<RequireAuth><NewInvitationPage /></RequireAuth>} />
+          <Route path="/invitations/:id/builder" element={<RequireAuth><BuilderPage /></RequireAuth>} />
+          <Route path="/invitations/:id/guests" element={<RequireAuth><GuestsPage /></RequireAuth>} />
+          <Route path="/invitations/:id/checkin" element={<RequireAuth><CheckInPage /></RequireAuth>} />
+          <Route path="/pages" element={<RequireAuth><PagesListPage /></RequireAuth>} />
+          <Route path="/pages/:id/editor" element={PageEditorSuspense} />
+          <Route path="/admin/*" element={<LegacyAdminLocalRedirect />} />
+          <Route path="*" element={<NotFound />} />
+        </Routes>
+      </BrowserRouter>
+    )
+  }
+
+  // 3. saisfi.my.id (public) atau localhost / *.pages.dev (unified)
   return (
     <BrowserRouter>
       <Routes>
@@ -33,83 +122,28 @@ export default function App() {
         <Route path="/syarat-ketentuan" element={<LegalPage kind="terms" />} />
         <Route path="/kebijakan-privasi" element={<LegalPage kind="privacy" />} />
 
-        {/* Super Admin */}
-        <Route
-          path="/superadmin"
-          element={
-            <RequireSuperAdmin>
-              <SuperAdminPage />
-            </RequireSuperAdmin>
-          }
-        />
-
-        {/* Admin / Customer */}
-        <Route path="/admin/login" element={<LoginPage />} />
-        <Route path="/admin" element={<RoleRedirect />} />
-        <Route
-          path="/admin/invitations"
-          element={
-            <RequireAuth>
-              <InvitationsPage />
-            </RequireAuth>
-          }
-        />
-        <Route
-          path="/admin/invitations/new"
-          element={
-            <RequireAuth>
-              <NewInvitationPage />
-            </RequireAuth>
-          }
-        />
-        <Route
-          path="/admin/invitations/:id/builder"
-          element={
-            <RequireAuth>
-              <BuilderPage />
-            </RequireAuth>
-          }
-        />
-        <Route
-          path="/admin/invitations/:id/guests"
-          element={
-            <RequireAuth>
-              <GuestsPage />
-            </RequireAuth>
-          }
-        />
-        <Route
-          path="/admin/invitations/:id/checkin"
-          element={
-            <RequireAuth>
-              <CheckInPage />
-            </RequireAuth>
-          }
-        />
-        <Route
-          path="/admin/pages"
-          element={
-            <RequireAuth>
-              <PagesListPage />
-            </RequireAuth>
-          }
-        />
-        <Route
-          path="/admin/pages/:id/editor"
-          element={
-            <RequireAuth>
-              <Suspense
-                fallback={
-                  <div className="flex min-h-dvh items-center justify-center bg-[#F6F8FB]">
-                    <Loader2 size={28} className="animate-spin text-[#1E7AD2]" />
-                  </div>
-                }
-              >
-                <PageEditorPage />
-              </Suspense>
-            </RequireAuth>
-          }
-        />
+        {surface === 'public' ? (
+          <>
+            {/* Redirect domain utama saisfi.my.id/admin & /superadmin ke subdomain masing-masing */}
+            <Route path="/superadmin" element={<ExternalRedirect to={superAdminUrl('/')} />} />
+            <Route path="/admin" element={<ExternalRedirect to={appUrl('/')} />} />
+            <Route path="/admin/*" element={<LegacyAdminToAppRedirect />} />
+          </>
+        ) : (
+          <>
+            {/* Unified mode (localhost & *.pages.dev preview) */}
+            <Route path="/superadmin" element={<RequireSuperAdmin><SuperAdminPage /></RequireSuperAdmin>} />
+            <Route path="/admin/login" element={<LoginPage />} />
+            <Route path="/admin" element={<RoleRedirect />} />
+            <Route path="/admin/invitations" element={<RequireAuth><InvitationsPage /></RequireAuth>} />
+            <Route path="/admin/invitations/new" element={<RequireAuth><NewInvitationPage /></RequireAuth>} />
+            <Route path="/admin/invitations/:id/builder" element={<RequireAuth><BuilderPage /></RequireAuth>} />
+            <Route path="/admin/invitations/:id/guests" element={<RequireAuth><GuestsPage /></RequireAuth>} />
+            <Route path="/admin/invitations/:id/checkin" element={<RequireAuth><CheckInPage /></RequireAuth>} />
+            <Route path="/admin/pages" element={<RequireAuth><PagesListPage /></RequireAuth>} />
+            <Route path="/admin/pages/:id/editor" element={PageEditorSuspense} />
+          </>
+        )}
 
         {/* Publik (Halaman Page Builder, Undangan & Tamu & Berbagi Daftar) */}
         <Route path="/p/:pageSlug" element={<CustomPageView />} />

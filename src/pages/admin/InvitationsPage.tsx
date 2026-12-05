@@ -16,6 +16,7 @@ import {
 import AdminLayout from '@/components/AdminLayout'
 import UpgradePlanModal from '@/components/UpgradePlanModal'
 import { useProfile } from '@/hooks/useProfile'
+import { getAppRoutes, publicUrl } from '@/lib/domains'
 import { getPlan } from '@/lib/plans'
 import { supabase } from '@/lib/supabase'
 import type { InvitationRow } from '@/types/db'
@@ -147,7 +148,7 @@ export default function InvitationsPage() {
     <AdminLayout
       actions={
         <Link
-          to="/admin/invitations/new"
+          to={getAppRoutes().newInvitation}
           className="inline-flex items-center gap-1.5 rounded-full bg-[#D9F95F] px-3.5 py-2 text-xs font-bold text-[#111315] shadow-xs transition hover:brightness-95 sm:px-4"
         >
           <Plus size={14} /> <span className="hidden sm:inline">Buat Undangan</span><span className="sm:hidden">Buat</span>
@@ -223,7 +224,7 @@ export default function InvitationsPage() {
             Mulai buat undangan pernikahan digital pertama Anda secara gratis di Builder.
           </p>
           <Link
-            to="/admin/invitations/new"
+            to={getAppRoutes().newInvitation}
             className="mt-5 inline-flex items-center gap-1.5 rounded-full bg-[#111315] px-5 py-2.5 text-xs font-semibold text-white hover:bg-emerald-600"
           >
             <Plus size={14} /> Buat Undangan Baru
@@ -292,19 +293,19 @@ export default function InvitationsPage() {
 
                 <div className="mt-5 flex flex-wrap items-center gap-2 border-t border-neutral-100 pt-4">
                   <Link
-                    to={`/admin/invitations/${inv.id}/builder`}
+                    to={getAppRoutes().invitationBuilder(inv.id)}
                     className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-full bg-[#111315] px-3.5 py-2 text-xs font-semibold text-white transition hover:bg-emerald-600"
                   >
                     <Pencil size={13} /> Builder
                   </Link>
                   <Link
-                    to={`/admin/invitations/${inv.id}/guests`}
+                    to={getAppRoutes().invitationGuests(inv.id)}
                     className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-full bg-[#F6F8FB] px-3.5 py-2 text-xs font-semibold text-neutral-800 transition hover:bg-neutral-200"
                   >
                     <Users size={13} /> Tamu
                   </Link>
                   <Link
-                    to={`/admin/invitations/${inv.id}/checkin`}
+                    to={getAppRoutes().invitationCheckin(inv.id)}
                     className="rounded-full bg-[#F6F8FB] p-2 text-neutral-700 hover:bg-neutral-200"
                     title="QR Code Check-in Tamu"
                   >
@@ -312,7 +313,7 @@ export default function InvitationsPage() {
                   </Link>
                   {inv.is_published && (
                     <a
-                      href={`/${inv.slug}`}
+                      href={publicUrl(`/${inv.slug}`)}
                       target="_blank"
                       rel="noopener noreferrer"
                       className="rounded-full bg-[#F6F8FB] p-2 text-neutral-700 hover:bg-neutral-200"

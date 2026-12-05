@@ -13,6 +13,7 @@ import {
 } from 'lucide-react'
 import AdminLayout from '@/components/AdminLayout'
 import { PlanLockBanner } from '@/components/PlanGateNotice'
+import { getAppRoutes } from '@/lib/domains'
 import { getPlan } from '@/lib/plans'
 import { supabase } from '@/lib/supabase'
 import type { GuestRow, InvitationRow } from '@/types/db'
@@ -147,13 +148,13 @@ export default function CheckInPage() {
       actions={
         <div className="flex items-center gap-2">
           <Link
-            to={`/admin/invitations/${id}/builder`}
+            to={getAppRoutes().invitationBuilder(id ?? '')}
             className="inline-flex items-center gap-1 rounded-lg border border-neutral-200 px-3 py-1.5 text-xs font-medium text-neutral-700 hover:bg-neutral-100"
           >
             <ArrowLeft size={14} /> Builder
           </Link>
           <Link
-            to={`/admin/invitations/${id}/guests`}
+            to={getAppRoutes().invitationGuests(id ?? '')}
             className="inline-flex items-center gap-1 rounded-lg border border-neutral-200 px-3 py-1.5 text-xs font-medium text-neutral-700 hover:bg-neutral-100"
           >
             <Users size={14} /> Daftar Tamu

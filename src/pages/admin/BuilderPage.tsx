@@ -40,6 +40,7 @@ import UpgradePlanModal from '@/components/UpgradePlanModal'
 import PaymentSuccessModal, { type PaymentReceipt } from '@/components/PaymentSuccess'
 import { useDashboardTheme } from '@/hooks/useDashboardTheme'
 import { useProfile } from '@/hooks/useProfile'
+import { getAppRoutes, publicUrl } from '@/lib/domains'
 import { getPlan, type PlanCode } from '@/lib/plans'
 import { supabase } from '@/lib/supabase'
 import { buildSlugSuggestions, validateInvitationSlug, withShortCode } from '@/lib/slug'
@@ -249,12 +250,13 @@ export default function BuilderPage() {
       </div>
     )
   }
+  const routes = getAppRoutes()
   if (loadError || !draft) {
     return (
       <div className="flex min-h-dvh flex-col items-center justify-center bg-[#F6F8FB] p-8 text-center">
         <p className="text-sm text-rose-600">{loadError || 'Gagal memuat undangan'}</p>
         <Link
-          to={isSuperAdmin ? '/superadmin' : '/admin/invitations'}
+          to={isSuperAdmin ? routes.superadmin : routes.invitations}
           className="mt-4 rounded-full bg-[#111315] px-4 py-2 text-xs font-semibold text-white"
         >
           Kembali ke Dashboard
@@ -264,7 +266,7 @@ export default function BuilderPage() {
   }
 
   const isEditingOthers = Boolean(isSuperAdmin && profile?.id && ownerId && ownerId !== profile.id)
-  const backPath = isEditingOthers ? '/superadmin' : '/admin/invitations'
+  const backPath = isEditingOthers ? routes.superadmin : routes.invitations
 
   const selectedSection = draft.sections.find((s) => s.id === selectedId) ?? null
   const SelectedDef = selectedSection ? sectionRegistry[selectedSection.type] : null
@@ -488,14 +490,14 @@ export default function BuilderPage() {
             )}
 
             <Link
-              to={`/admin/invitations/${draft.id}/guests`}
+              to={routes.invitationGuests(draft.id)}
               className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-semibold transition ${subSurface} hover:opacity-80`}
             >
               <Users size={13} /> Tamu
             </Link>
 
             <Link
-              to={`/admin/invitations/${draft.id}/checkin`}
+              to={routes.invitationCheckin(draft.id)}
               className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-semibold transition ${subSurface} hover:opacity-80`}
               title="QR Code Check-in Tamu"
             >
@@ -534,7 +536,7 @@ export default function BuilderPage() {
 
             {draft.is_published && (
               <a
-                href={`/${draft.slug}`}
+                href={publicUrl(`/${draft.slug}`)}
                 target="_blank"
                 rel="noopener noreferrer"
                 className={`flex h-8 w-8 items-center justify-center rounded-full ${subSurface}`}
@@ -943,7 +945,7 @@ export default function BuilderPage() {
                     label="Slug URL"
                     value={draft.slug}
                     onChange={(slug) => patchDraft({ slug: slug.toLowerCase().replace(/[^a-z0-9-]/g, '') })}
-                    hint={`URL publik: ${window.location.origin}/${draft.slug}`}
+                    hint={`URL publik: ${publicUrl(`/${draft.slug}`)}`}
                   />
                   {saveError?.includes('sudah digunakan') && (
                     <div className="rounded-xl border border-rose-200 bg-rose-50 p-2.5 text-[11px] text-rose-800">
@@ -1131,7 +1133,7 @@ export default function BuilderPage() {
 
               {draft.is_published && (
                 <a
-                  href={`/${draft.slug}`}
+                  href={publicUrl(`/${draft.slug}`)}
                   target="_blank"
                   rel="noopener noreferrer"
                   onClick={() => setShowMobileActions(false)}

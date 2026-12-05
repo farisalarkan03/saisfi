@@ -262,10 +262,15 @@ export const onRequestPost: PagesFunction<Env> = async ({ request, env }) => {
       }
     }
 
-    const origin = new URL(request.url).origin
+    const parsedOrigin = new URL(request.url)
+    const origin = parsedOrigin.origin
+    const isSubdomainDashboard =
+      parsedOrigin.hostname.toLowerCase() === 'app.saisfi.my.id' ||
+      parsedOrigin.hostname.toLowerCase() === 'admin.saisfi.my.id'
+    const baseInvPath = isSubdomainDashboard ? '/invitations' : '/admin/invitations'
     const returnUrl = order.invitation_id
-      ? `${origin}/admin/invitations/${order.invitation_id}/builder?payment=return&order=${order.id}`
-      : `${origin}/admin/invitations?payment=return&order=${order.id}`
+      ? `${origin}${baseInvPath}/${order.invitation_id}/builder?payment=return&order=${order.id}`
+      : `${origin}${baseInvPath}?payment=return&order=${order.id}`
 
     const customerName =
       authUser.user_metadata?.full_name ||

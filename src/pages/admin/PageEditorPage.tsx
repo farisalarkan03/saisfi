@@ -55,6 +55,7 @@ import {
   X,
 } from 'lucide-react'
 import { nanoid } from 'nanoid'
+import { getAppRoutes, publicUrl } from '@/lib/domains'
 import { supabase } from '@/lib/supabase'
 import InspectorPanel from '@/pageBuilder/InspectorPanel'
 import MediaLibraryModal from '@/pageBuilder/MediaLibraryModal'
@@ -559,7 +560,7 @@ export default function PageEditorPage() {
           <h2 className="mt-3 text-base font-bold text-[#111315]">Tidak Dapat Membuka Editor</h2>
           <p className="mt-1.5 text-xs text-neutral-600">{loadError}</p>
           <Link
-            to="/admin/pages"
+            to={getAppRoutes().pages}
             className="mt-5 inline-flex items-center gap-1.5 rounded-full bg-[#111315] px-5 py-2 text-xs font-bold text-white"
           >
             <ArrowLeft size={14} /> Kembali ke Daftar Halaman
@@ -586,7 +587,7 @@ export default function PageEditorPage() {
           {/* Left: Back + Title + Status */}
           <div className="flex min-w-0 items-center gap-2">
             <Link
-              to="/admin/pages"
+              to={getAppRoutes().pages}
               title="Kembali ke Daftar Halaman"
               className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-neutral-200 text-neutral-700 transition hover:bg-neutral-100"
             >
@@ -742,7 +743,7 @@ export default function PageEditorPage() {
             </button>
 
             <a
-              href={`/p/${slug}?preview=1`}
+              href={publicUrl(`/p/${slug}?preview=1`)}
               target="_blank"
               rel="noreferrer"
               title="Pratinjau di tab baru"

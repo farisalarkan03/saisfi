@@ -1,5 +1,6 @@
 import { Navigate } from 'react-router-dom'
 import { useSession } from '@/hooks/useSession'
+import { getAppRoutes } from '@/lib/domains'
 import { isSupabaseConfigured } from '@/lib/supabase'
 
 export default function RequireAuth({ children }: { children: React.ReactNode }) {
@@ -20,6 +21,6 @@ export default function RequireAuth({ children }: { children: React.ReactNode })
   }
 
   if (loading) return <div className="p-8 text-sm text-neutral-500">Memuat…</div>
-  if (!session) return <Navigate to="/admin/login" replace />
+  if (!session) return <Navigate to={getAppRoutes().login} replace />
   return <>{children}</>
 }

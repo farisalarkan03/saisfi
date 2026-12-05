@@ -25,6 +25,7 @@ import {
 import AdminLayout from '@/components/AdminLayout'
 import { useDashboardTheme } from '@/hooks/useDashboardTheme'
 import { useProfile } from '@/hooks/useProfile'
+import { getAppRoutes, publicUrl } from '@/lib/domains'
 import { slugifyText } from '@/lib/slug'
 import { neutralizeSpreadsheetCell } from '@/lib/safeUrl'
 import { supabase } from '@/lib/supabase'
@@ -198,7 +199,7 @@ export default function PagesListPage() {
   }
 
   function copyPublicUrl(page: BuilderPageRow) {
-    const url = `${window.location.origin}/p/${page.slug}`
+    const url = publicUrl(`/p/${page.slug}`)
     navigator.clipboard.writeText(url)
     setCopiedId(page.id)
     setTimeout(() => setCopiedId(null), 1800)
@@ -235,7 +236,7 @@ export default function PagesListPage() {
 
       if (error) throw error
       if (data) {
-        navigate(`/admin/pages/${(data as BuilderPageRow).id}/editor`)
+        navigate(getAppRoutes().pageEditor((data as BuilderPageRow).id))
       }
     } catch (err) {
       setDbError(err instanceof Error ? err.message : 'Gagal membuat halaman dari template')
@@ -516,7 +517,7 @@ export default function PagesListPage() {
                       {copiedId === page.id ? <Check size={13} className="text-emerald-600" /> : <Copy size={13} />}
                     </button>
                     <a
-                      href={page.status === 'published' ? `/p/${page.slug}` : `/p/${page.slug}?preview=1`}
+                      href={publicUrl(page.status === 'published' ? `/p/${page.slug}` : `/p/${page.slug}?preview=1`)}
                       target="_blank"
                       rel="noreferrer"
                       title={page.status === 'published' ? 'Buka halaman publik' : 'Pratinjau draf'}
@@ -613,7 +614,7 @@ export default function PagesListPage() {
           isSuperAdmin={isSuperAdmin}
           onCreated={(newPageId) => {
             setCreateOpen(false)
-            navigate(`/admin/pages/${newPageId}/editor`)
+            navigate(getAppRoutes().pageEditor(newPageId))
           }}
           onClose={() => setCreateOpen(false)}
         />
@@ -652,7 +653,7 @@ export default function PagesListPage() {
               return
             }
             if (data) {
-              navigate(`/admin/pages/${(data as BuilderPageRow).id}/editor`)
+              navigate(getAppRoutes().pageEditor((data as BuilderPageRow).id))
             }
           }}
           onClose={() => setTplLibraryOpen(false)}

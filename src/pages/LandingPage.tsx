@@ -29,9 +29,35 @@ import {
   X,
   XCircle,
 } from 'lucide-react'
+import type { ReactNode } from 'react'
 import { getRoleRedirectPath } from '@/hooks/useProfile'
 import { useSession } from '@/hooks/useSession'
+import { appUrl, isSplitDomainMode } from '@/lib/domains'
 import { PAID_PLAN_LIST } from '@/lib/plans'
+
+function AppLink({
+  to,
+  className,
+  children,
+}: {
+  to: '/' | '/login' | '/pages'
+  className?: string
+  children: ReactNode
+}) {
+  if (isSplitDomainMode()) {
+    return (
+      <a href={appUrl(to)} className={className}>
+        {children}
+      </a>
+    )
+  }
+  const legacy = to === '/' ? '/admin' : `/admin${to}`
+  return (
+    <Link to={legacy} className={className}>
+      {children}
+    </Link>
+  )
+}
 import { FEATURED_TEMPLATES, TEMPLATE_CATALOG } from '@/templates'
 
 const ADMIN_WA = '6281234567890'
@@ -101,7 +127,7 @@ export default function LandingPage() {
       setRedirecting(true)
       return
     }
-    if (session?.user) {
+    if (session?.user && !isSplitDomainMode()) {
       setRedirecting(true)
       getRoleRedirectPath(session.user.id).then((dest) => {
         navigate(dest, { replace: true })
@@ -168,18 +194,18 @@ export default function LandingPage() {
 
               {/* Desktop Actions */}
               <div className="hidden items-center gap-2.5 md:flex">
-                <Link
-                  to={session ? '/admin' : '/admin/login'}
+                <AppLink
+                  to={session ? '/' : '/login'}
                   className="rounded-xl px-3.5 py-2 text-xs font-semibold text-neutral-700 transition hover:bg-black/5"
                 >
                   {session ? 'Dashboard' : 'Masuk'}
-                </Link>
-                <Link
-                  to={session ? '/admin' : '/admin/login'}
+                </AppLink>
+                <AppLink
+                  to={session ? '/' : '/login'}
                   className="rounded-xl bg-[#111315] px-4 py-2 text-xs font-semibold text-white transition hover:bg-neutral-800"
                 >
                   Mulai Gratis
-                </Link>
+                </AppLink>
               </div>
 
               {/* Mobile Menu Button */}
@@ -204,18 +230,18 @@ export default function LandingPage() {
                   <a href="#faq" onClick={() => setMobileMenu(false)} className="py-1.5">FAQ</a>
                 </div>
                 <div className="mt-3 grid grid-cols-2 gap-2 border-t border-neutral-100 pt-3">
-                  <Link
-                    to={session ? '/admin' : '/admin/login'}
+                  <AppLink
+                    to={session ? '/' : '/login'}
                     className="rounded-xl border border-neutral-300 py-2 text-center text-xs font-semibold"
                   >
                     Masuk
-                  </Link>
-                  <Link
-                    to={session ? '/admin' : '/admin/login'}
+                  </AppLink>
+                  <AppLink
+                    to={session ? '/' : '/login'}
                     className="rounded-xl bg-[#111315] py-2 text-center text-xs font-semibold text-white"
                   >
                     Mulai Gratis
-                  </Link>
+                  </AppLink>
                 </div>
               </div>
             )}
@@ -242,12 +268,12 @@ export default function LandingPage() {
 
             {/* Hero CTA Pills (Acid-Lime + White) */}
             <div className="mt-7 flex flex-wrap items-center justify-center gap-3">
-              <Link
-                to={session ? '/admin' : '/admin/login'}
+              <AppLink
+                to={session ? '/' : '/login'}
                 className="inline-flex items-center gap-1.5 rounded-xl bg-[#D9F95F] px-5 py-3 text-xs font-bold text-[#111315] shadow-md transition hover:brightness-95 sm:text-sm"
               >
                 Buat Undangan Gratis <ArrowUpRight size={15} />
-              </Link>
+              </AppLink>
               <Link
                 to="/contoh"
                 className="inline-flex items-center gap-1.5 rounded-xl bg-white/95 px-5 py-3 text-xs font-semibold text-[#111315] shadow-sm transition hover:bg-white sm:text-sm"
@@ -457,12 +483,12 @@ export default function LandingPage() {
                 <p className="text-[10px] text-neutral-400">Mulai dari</p>
                 <p className="text-base font-bold">Rp 50.000</p>
               </div>
-              <Link
-                to="/admin/login"
+              <AppLink
+                to="/login"
                 className="inline-flex items-center gap-1 rounded-xl bg-[#D9F95F] px-3.5 py-2 text-xs font-bold text-[#111315] hover:brightness-95"
               >
                 Coba Gratis <ArrowUpRight size={13} />
-              </Link>
+              </AppLink>
             </div>
           </div>
         </div>
@@ -512,12 +538,12 @@ export default function LandingPage() {
               })}
             </div>
 
-            <Link
-              to="/admin/login"
+            <AppLink
+              to="/login"
               className="mt-6 inline-flex items-center gap-1.5 rounded-xl bg-[#111315] px-5 py-2.5 text-xs font-semibold text-white hover:bg-neutral-800"
             >
               Coba Builder Sekarang <ArrowUpRight size={14} />
-            </Link>
+            </AppLink>
           </div>
 
           {/* Right Sky-Blue Framed Showcase + Acid-Lime Floating Insight Card */}
@@ -616,12 +642,12 @@ export default function LandingPage() {
                   </p>
                 </div>
 
-                <Link
-                  to="/admin/login"
+                <AppLink
+                  to="/login"
                   className="flex w-full items-center justify-center gap-1.5 rounded-xl bg-[#111315] py-2.5 text-xs font-semibold text-white hover:bg-neutral-800"
                 >
                   <Send size={13} /> Buat Daftar Tamu Kamu
-                </Link>
+                </AppLink>
               </div>
             </div>
 
@@ -1039,8 +1065,8 @@ export default function LandingPage() {
                         <MessageCircle size={14} /> Pesan Terima Beres ({plan.name})
                       </a>
                     ) : (
-                      <Link
-                        to="/admin/login"
+                      <AppLink
+                        to="/login"
                         className={`block w-full rounded-xl py-3 text-center text-xs font-bold transition ${
                           plan.popular
                             ? 'bg-[#D9F95F] text-[#111315] hover:brightness-95'
@@ -1048,7 +1074,7 @@ export default function LandingPage() {
                         }`}
                       >
                         Pilih Paket {plan.name}
-                      </Link>
+                      </AppLink>
                     )}
                   </div>
                 </div>
@@ -1190,12 +1216,12 @@ export default function LandingPage() {
                 </div>
 
                 <div className="mt-7 flex flex-wrap items-center gap-3">
-                  <Link
-                    to={session ? '/admin/pages' : '/admin/login'}
+                  <AppLink
+                    to={session ? '/pages' : '/login'}
                     className="inline-flex items-center gap-2 rounded-full bg-[#D9F95F] px-6 py-3 text-xs font-extrabold text-[#111315] shadow-sm transition hover:brightness-95 sm:text-sm"
                   >
                     Buka Visual Page Builder <ArrowUpRight size={16} />
-                  </Link>
+                  </AppLink>
                   <Link
                     to="/contoh?tab=halaman"
                     className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-white/5 px-5 py-3 text-xs font-semibold text-white transition hover:bg-white/10"
@@ -1390,7 +1416,7 @@ export default function LandingPage() {
               <a href="#page-builder" className="hover:text-[#111315]">Page Builder</a>
               <Link to="/syarat-ketentuan" className="hover:text-[#111315]">Syarat &amp; Ketentuan</Link>
               <Link to="/kebijakan-privasi" className="hover:text-[#111315]">Kebijakan Privasi</Link>
-              <Link to="/admin/login" className="hover:text-[#111315]">Masuk</Link>
+              <AppLink to="/login" className="hover:text-[#111315]">Masuk</AppLink>
             </div>
           </div>
 

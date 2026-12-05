@@ -1,5 +1,6 @@
 import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { ArrowLeft, ArrowUpRight, Compass, Heart, Home, Sparkles } from 'lucide-react'
+import { appUrl, isSplitDomainMode } from '@/lib/domains'
 
 const EDITORIAL_SERIF = { fontFamily: "'Playfair Display', Georgia, serif" }
 
@@ -40,12 +41,21 @@ export default function NotFound({
             >
               Contoh Tema
             </Link>
-            <Link
-              to="/admin"
-              className="rounded-xl bg-[#111315] px-3.5 py-1.5 text-xs font-semibold text-white transition hover:bg-neutral-800"
-            >
-              Dashboard
-            </Link>
+            {isSplitDomainMode() ? (
+              <a
+                href={appUrl('/')}
+                className="rounded-xl bg-[#111315] px-3.5 py-1.5 text-xs font-semibold text-white transition hover:bg-neutral-800"
+              >
+                Dashboard
+              </a>
+            ) : (
+              <Link
+                to="/admin"
+                className="rounded-xl bg-[#111315] px-3.5 py-1.5 text-xs font-semibold text-white transition hover:bg-neutral-800"
+              >
+                Dashboard
+              </Link>
+            )}
           </div>
         </div>
       </header>
@@ -111,12 +121,21 @@ export default function NotFound({
           {/* Bantuan untuk pemilik undangan */}
           <div className="mt-7 border-t border-neutral-100 pt-5 text-xs text-neutral-500">
             Pemilik undangan ini? Pastikan paket sudah aktif &amp; tombol <strong>Publish</strong> sudah ditekan di{' '}
-            <Link
-              to="/admin"
-              className="inline-flex items-center gap-0.5 font-bold text-[#1E7AD2] hover:underline"
-            >
-              Dashboard SAISFI <ArrowUpRight size={12} />
-            </Link>
+            {isSplitDomainMode() ? (
+              <a
+                href={appUrl('/')}
+                className="inline-flex items-center gap-0.5 font-bold text-[#1E7AD2] hover:underline"
+              >
+                Dashboard SAISFI <ArrowUpRight size={12} />
+              </a>
+            ) : (
+              <Link
+                to="/admin"
+                className="inline-flex items-center gap-0.5 font-bold text-[#1E7AD2] hover:underline"
+              >
+                Dashboard SAISFI <ArrowUpRight size={12} />
+              </Link>
+            )}
           </div>
         </div>
       </main>

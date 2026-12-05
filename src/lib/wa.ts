@@ -1,3 +1,4 @@
+import { publicUrl } from './domains'
 import type { GuestRow } from '@/types/db'
 
 export const DEFAULT_WA_TEMPLATE =
@@ -7,7 +8,7 @@ export const fillTemplate = (tpl: string, vars: Record<string, string>) =>
   tpl.replace(/\{(\w+)\}/g, (_, k: string) => vars[k] ?? `{${k}}`)
 
 export const guestUrl = (invSlug: string, guestSlug: string) =>
-  `${window.location.origin}/${invSlug}/${guestSlug}`
+  publicUrl(`/${invSlug}/${guestSlug}`)
 
 export const waLink = (phone: string, text: string) =>
   `https://wa.me/${phone}?text=${encodeURIComponent(text)}`

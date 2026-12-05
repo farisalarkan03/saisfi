@@ -20,6 +20,7 @@ import {
 } from 'lucide-react'
 import { nanoid } from 'nanoid'
 import AdminLayout from '@/components/AdminLayout'
+import { getAppRoutes, publicUrl } from '@/lib/domains'
 import {
   downloadGuestTemplate,
   exportGuestsToExcel,
@@ -236,7 +237,7 @@ export default function GuestsPage() {
     setInv({ ...inv, share_token: token })
   }
 
-  const shareUrl = inv?.share_token ? `${window.location.origin}/share/${inv.share_token}` : ''
+  const shareUrl = inv?.share_token ? publicUrl(`/share/${inv.share_token}`) : ''
 
   async function copyShareUrl() {
     if (!shareUrl) return
@@ -383,7 +384,7 @@ export default function GuestsPage() {
       actions={
         <div className="flex items-center gap-2">
           <Link
-            to="/admin/invitations"
+            to={getAppRoutes().invitations}
             className="inline-flex items-center gap-1 rounded-lg border border-neutral-200 px-3 py-1.5 text-xs font-medium text-neutral-700 hover:bg-neutral-100"
           >
             <ArrowLeft size={14} /> Daftar

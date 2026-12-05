@@ -2,14 +2,16 @@ import { Link, Navigate } from 'react-router-dom'
 import { ShieldAlert } from 'lucide-react'
 import { useProfile } from '@/hooks/useProfile'
 import { useSession } from '@/hooks/useSession'
+import { appUrl, getAppRoutes, isSplitDomainMode } from '@/lib/domains'
 import { isSupabaseConfigured } from '@/lib/supabase'
 
 export default function RequireSuperAdmin({ children }: { children: React.ReactNode }) {
   const { session, loading: sessionLoading } = useSession()
   const { isSuperAdmin, loading: profileLoading } = useProfile()
+  const routes = getAppRoutes()
 
   if (!isSupabaseConfigured) {
-    return <Navigate to="/admin/login" replace />
+    return <Navigate to={routes.login} replace />
   }
 
   if (sessionLoading || profileLoading) {
@@ -17,7 +19,7 @@ export default function RequireSuperAdmin({ children }: { children: React.ReactN
   }
 
   if (!session) {
-    return <Navigate to="/admin/login" replace />
+    return <Navigate to={routes.login} replace />
   }
 
   if (!isSuperAdmin) {
@@ -30,12 +32,21 @@ export default function RequireSuperAdmin({ children }: { children: React.ReactN
         <p className="mt-1 max-w-sm text-xs text-neutral-500">
           Halaman ini khusus untuk Super Admin SAISFI.
         </p>
-        <Link
-          to="/admin/invitations"
-          className="mt-6 rounded-lg bg-neutral-900 px-4 py-2 text-xs font-medium text-white hover:bg-neutral-800"
-        >
-          Kembali ke Dashboard
-        </Link>
+        {isSplitDomainMode() ? (
+          <a
+            href={appUrl('/invitations')}
+            className="mt-6 rounded-lg bg-neutral-900 px-4 py-2 text-xs font-medium text-white hover:bg-neutral-800"
+          >
+            Kembali ke Dashboard
+          </a>
+        ) : (
+          <Link
+            to={routes.invitations}
+            className="mt-6 rounded-lg bg-neutral-900 px-4 py-2 text-xs font-medium text-white hover:bg-neutral-800"
+          >
+            Kembali ke Dashboard
+          </Link>
+        )}
       </div>
     )
   }

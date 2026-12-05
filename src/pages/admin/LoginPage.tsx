@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from 'react'
-import { Link, Navigate, useNavigate } from 'react-router-dom'
+import { Navigate, useNavigate } from 'react-router-dom'
 import { Heart, Loader2 } from 'lucide-react'
+import { getAppRoutes, getHostSurface, publicUrl } from '@/lib/domains'
 import { isSupabaseConfigured, supabase } from '@/lib/supabase'
 import { getRoleRedirectPath, useProfile } from '@/hooks/useProfile'
 import { useSession } from '@/hooks/useSession'
@@ -9,6 +10,8 @@ export default function LoginPage() {
   const { session, loading } = useSession()
   const { isSuperAdmin, loading: profileLoading } = useProfile()
   const navigate = useNavigate()
+  const surface = getHostSurface()
+  const routes = getAppRoutes(surface)
   const [mode, setMode] = useState<'login' | 'register'>('login')
   const [fullName, setFullName] = useState('')
   const [email, setEmail] = useState('')
@@ -26,7 +29,15 @@ export default function LoginPage() {
         </div>
       )
     }
-    return <Navigate to={isSuperAdmin ? '/superadmin' : '/admin/invitations'} replace />
+    const dest =
+      surface === 'superadmin'
+        ? routes.superadmin
+        : surface === 'app'
+          ? routes.invitations
+          : isSuperAdmin
+            ? routes.superadmin
+            : routes.invitations
+    return <Navigate to={dest} replace />
   }
 
   async function handleGoogleLogin() {
@@ -39,7 +50,7 @@ export default function LoginPage() {
     const { error: err } = await supabase.auth.signInWithOAuth({
       provider: 'google',
       options: {
-        redirectTo: `${window.location.origin}/admin`,
+        redirectTo: `${window.location.origin}${routes.adminHome}`,
       },
     })
     if (err) {
@@ -64,7 +75,7 @@ export default function LoginPage() {
         setSubmitting(false)
         setError(err.message)
       } else {
-        const dest = data.user ? await getRoleRedirectPath(data.user.id) : '/admin/invitations'
+        const dest = data.user ? await getRoleRedirectPath(data.user.id) : routes.invitations
         setSubmitting(false)
         navigate(dest, { replace: true })
       }
@@ -74,7 +85,7 @@ export default function LoginPage() {
         password,
         options: {
           data: { full_name: fullName.trim() || email.split('@')[0] },
-          emailRedirectTo: `${window.location.origin}/admin`,
+          emailRedirectTo: `${window.location.origin}${routes.adminHome}`,
         },
       })
       if (err) {
@@ -95,9 +106,9 @@ export default function LoginPage() {
     <div className="flex min-h-dvh items-center justify-center bg-[#F6F8FB] px-4 py-10">
       <div className="w-full max-w-sm rounded-[24px] border border-black/[0.04] bg-white p-7 shadow-[0_2px_14px_rgba(0,0,0,0.04)]">
         <div className="mb-6 flex flex-col items-center text-center">
-          <Link to="/" className="flex h-11 w-11 items-center justify-center rounded-full bg-[#D9F95F] text-[#111315] shadow-sm">
+          <a href={publicUrl('/')} className="flex h-11 w-11 items-center justify-center rounded-full bg-[#D9F95F] text-[#111315] shadow-sm">
             <Heart size={20} className="fill-[#111315]" />
-          </Link>
+          </a>
           <h1 className="mt-3 text-xl font-semibold text-neutral-900">
             {mode === 'login' ? 'Masuk ke SAISFI' : 'Daftar Akun SAISFI'}
           </h1>

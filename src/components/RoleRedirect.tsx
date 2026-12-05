@@ -1,15 +1,18 @@
 import { Navigate } from 'react-router-dom'
 import { useProfile } from '@/hooks/useProfile'
 import { useSession } from '@/hooks/useSession'
+import { getAppRoutes, getHostSurface, superAdminUrl } from '@/lib/domains'
 import { isSupabaseConfigured } from '@/lib/supabase'
 
-/** Mengarahkan user langsung ke dashboard sesuai role (superadmin -> /superadmin, customer -> /admin/invitations) */
+/** Mengarahkan user langsung ke dashboard sesuai role & subdomain aktif */
 export default function RoleRedirect() {
   const { session, loading: sessionLoading } = useSession()
   const { isSuperAdmin, loading: profileLoading } = useProfile()
+  const surface = getHostSurface()
+  const routes = getAppRoutes(surface)
 
-  if (!isSupabaseConfigured) {
-    return <Navigate to="/admin/login" replace />
+  if (!isSupabaseConfigured || (!sessionLoading && !session)) {
+    return <Navigate to={routes.login} replace />
   }
 
   if (sessionLoading || (session && profileLoading)) {
@@ -20,9 +23,10 @@ export default function RoleRedirect() {
     )
   }
 
-  if (!session) {
-    return <Navigate to="/admin/login" replace />
+  if (surface === 'app' && isSuperAdmin) {
+    window.location.replace(superAdminUrl('/'))
+    return null
   }
 
-  return <Navigate to={isSuperAdmin ? '/superadmin' : '/admin/invitations'} replace />
+  return <Navigate to={isSuperAdmin ? routes.superadmin : routes.invitations} replace />
 }

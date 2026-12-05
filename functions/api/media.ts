@@ -34,6 +34,15 @@ function cleanEnv(val?: string): string {
   return (val ?? '').replace(/[\r\n]/g, '').trim().replace(/^["']|["']$/g, '').trim()
 }
 
+function getMediaPublicOrigin(requestUrl: string): string {
+  const url = new URL(requestUrl)
+  const host = url.hostname.toLowerCase()
+  if (host === 'app.saisfi.my.id' || host === 'admin.saisfi.my.id' || host === 'www.saisfi.my.id') {
+    return 'https://saisfi.my.id'
+  }
+  return url.origin
+}
+
 function randomHex(bytes = 6): string {
   const arr = new Uint8Array(bytes)
   crypto.getRandomValues(arr)
@@ -136,7 +145,7 @@ export const onRequestGet: PagesFunction<Env> = async ({ request, env }) => {
     limit: 200,
   })
 
-  const origin = url.origin
+  const origin = getMediaPublicOrigin(request.url)
   const items = listed.objects
     .filter((obj) => obj.key.startsWith(prefix) && obj.size > 0)
     .sort((a, b) => b.uploaded.getTime() - a.uploaded.getTime())
@@ -253,7 +262,7 @@ export const onRequestPost: PagesFunction<Env> = async ({ request, env }) => {
       },
     })
 
-    const origin = new URL(request.url).origin
+    const origin = getMediaPublicOrigin(request.url)
     return Response.json({
       ok: true,
       key,

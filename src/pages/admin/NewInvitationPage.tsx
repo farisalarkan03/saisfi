@@ -3,6 +3,7 @@ import { Link, useNavigate } from 'react-router-dom'
 import { ArrowLeft, Check, CheckCircle2, Loader2, Shuffle, Sparkles } from 'lucide-react'
 import { nanoid } from 'nanoid'
 import AdminLayout from '@/components/AdminLayout'
+import { getAppRoutes } from '@/lib/domains'
 import {
   buildSlugSuggestions,
   checkInvitationSlugAvailability,
@@ -167,7 +168,7 @@ export default function NewInvitationPage() {
         throw lastErr ?? new Error('Gagal menemukan slug unik, silakan coba lagi.')
       }
 
-      navigate(`/admin/invitations/${createdId}/builder`)
+      navigate(getAppRoutes().invitationBuilder(createdId))
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Gagal membuat undangan')
     } finally {
@@ -180,7 +181,7 @@ export default function NewInvitationPage() {
       title="Buat Undangan Baru"
       actions={
         <Link
-          to="/admin/invitations"
+          to={getAppRoutes().invitations}
           className="inline-flex items-center gap-1 rounded-full border border-neutral-200 bg-white px-3.5 py-1.5 text-xs font-semibold text-neutral-700 hover:bg-neutral-100"
         >
           <ArrowLeft size={14} /> Kembali
