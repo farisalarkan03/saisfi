@@ -32,8 +32,9 @@ import {
 import type { ReactNode } from 'react'
 import { getRoleRedirectPath } from '@/hooks/useProfile'
 import { useSession } from '@/hooks/useSession'
-import { appUrl, isSplitDomainMode } from '@/lib/domains'
+import { appUrl, isSplitDomainMode, superAdminUrl } from '@/lib/domains'
 import { PAID_PLAN_LIST } from '@/lib/plans'
+import { supabase } from '@/lib/supabase'
 
 function AppLink({
   to,
@@ -127,12 +128,25 @@ export default function LandingPage() {
       setRedirecting(true)
       return
     }
-    if (session?.user && !isSplitDomainMode()) {
-      setRedirecting(true)
-      getRoleRedirectPath(session.user.id).then((dest) => {
-        navigate(dest, { replace: true })
-      })
+    if (!session?.user) {
+      setRedirecting(false)
+      return
     }
+    setRedirecting(true)
+    if (isSplitDomainMode()) {
+      supabase
+        .from('profiles')
+        .select('role')
+        .eq('id', session.user.id)
+        .maybeSingle()
+        .then(({ data }) => {
+          window.location.replace(data?.role === 'superadmin' ? superAdminUrl('/') : appUrl('/'))
+        })
+      return
+    }
+    getRoleRedirectPath(session.user.id).then((dest) => {
+      navigate(dest, { replace: true })
+    })
   }, [session, loading, navigate])
 
   if (redirecting) {
