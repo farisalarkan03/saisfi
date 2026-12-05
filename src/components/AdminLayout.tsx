@@ -4,6 +4,7 @@ import {
   Blocks,
   ChevronDown,
   Eye,
+  FileSpreadsheet,
   Globe,
   Heart,
   HelpCircle,
@@ -66,6 +67,7 @@ export default function AdminLayout({
     { to: routes.invitations, label: 'Undangan', icon: LayoutGrid, match: location.pathname === routes.invitations },
     { to: routes.newInvitation, label: 'Buat Baru', icon: Plus, match: location.pathname === routes.newInvitation },
     { to: routes.pages, label: 'Page Builder', icon: Blocks, match: location.pathname.startsWith(routes.pages) },
+    { to: routes.forms, label: 'Form Builder', icon: FileSpreadsheet, match: location.pathname.startsWith(routes.forms) },
     {
       to: splitMode ? publicUrl('/contoh') : '/contoh',
       label: 'Demo Tema',

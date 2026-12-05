@@ -13,12 +13,15 @@ import InvitationsPage from '@/pages/admin/InvitationsPage'
 import LoginPage from '@/pages/admin/LoginPage'
 import NewInvitationPage from '@/pages/admin/NewInvitationPage'
 import PagesListPage from '@/pages/admin/PagesListPage'
+import FormsListPage from '@/pages/admin/FormsListPage'
+import FormWorkspacePage from '@/pages/admin/FormWorkspacePage'
 import SuperAdminPage from '@/pages/superadmin/SuperAdminPage'
 import NotFound from '@/pages/NotFound'
 import CustomPageView from '@/pages/public/CustomPageView'
 import ExamplesPage from '@/pages/public/ExamplesPage'
 import InvitationPage from '@/pages/public/InvitationPage'
 import LegalPage from '@/pages/public/LegalPage'
+import PublicFormPage from '@/pages/public/PublicFormPage'
 import SharedGuestsPage from '@/pages/public/SharedGuestsPage'
 
 const PageEditorPage = lazy(() => import('@/pages/admin/PageEditorPage'))
@@ -77,6 +80,8 @@ export default function App() {
           <Route path="/invitations/:id/checkin" element={<RequireAuth><CheckInPage /></RequireAuth>} />
           <Route path="/pages" element={<RequireAuth><PagesListPage /></RequireAuth>} />
           <Route path="/pages/:id/editor" element={PageEditorSuspense} />
+          <Route path="/forms" element={<RequireAuth><FormsListPage /></RequireAuth>} />
+          <Route path="/forms/:id" element={<RequireAuth><FormWorkspacePage /></RequireAuth>} />
 
           {/* Kompatibilitas URL lama /admin/* */}
           <Route path="/admin" element={<Navigate to="/" replace />} />
@@ -104,6 +109,8 @@ export default function App() {
           <Route path="/invitations/:id/checkin" element={<RequireAuth><CheckInPage /></RequireAuth>} />
           <Route path="/pages" element={<RequireAuth><PagesListPage /></RequireAuth>} />
           <Route path="/pages/:id/editor" element={PageEditorSuspense} />
+          <Route path="/forms" element={<RequireAuth><FormsListPage /></RequireAuth>} />
+          <Route path="/forms/:id" element={<RequireAuth><FormWorkspacePage /></RequireAuth>} />
           <Route path="/admin/*" element={<LegacyAdminLocalRedirect />} />
           <Route path="*" element={<NotFound />} />
         </Routes>
@@ -142,11 +149,14 @@ export default function App() {
             <Route path="/admin/invitations/:id/checkin" element={<RequireAuth><CheckInPage /></RequireAuth>} />
             <Route path="/admin/pages" element={<RequireAuth><PagesListPage /></RequireAuth>} />
             <Route path="/admin/pages/:id/editor" element={PageEditorSuspense} />
+            <Route path="/admin/forms" element={<RequireAuth><FormsListPage /></RequireAuth>} />
+            <Route path="/admin/forms/:id" element={<RequireAuth><FormWorkspacePage /></RequireAuth>} />
           </>
         )}
 
-        {/* Publik (Halaman Page Builder, Undangan & Tamu & Berbagi Daftar) */}
+        {/* Publik (Halaman Page Builder, Form Builder, Undangan & Tamu & Berbagi Daftar) */}
         <Route path="/p/:pageSlug" element={<CustomPageView />} />
+        <Route path="/f/:formSlug" element={<PublicFormPage />} />
         <Route path="/share/:shareToken" element={<SharedGuestsPage />} />
         <Route path="/:invSlug" element={<InvitationPage />} />
         <Route path="/:invSlug/:guestSlug" element={<InvitationPage />} />

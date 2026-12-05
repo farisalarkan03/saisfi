@@ -71,6 +71,9 @@ export function getAppRoutes(surface: HostSurface = getHostSurface()) {
     pages: clean ? '/pages' : '/admin/pages',
     pageEditor: (id: string) =>
       clean ? `/pages/${id}/editor` : `/admin/pages/${id}/editor`,
+    forms: clean ? '/forms' : '/admin/forms',
+    formWorkspace: (id: string) =>
+      clean ? `/forms/${id}` : `/admin/forms/${id}`,
     superadmin: surface === 'superadmin' ? '/' : '/superadmin',
   }
 }
