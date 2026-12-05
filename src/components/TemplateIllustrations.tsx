@@ -30,6 +30,24 @@ export function MonogramCrest({
   const tpl = styleOf(templateId)
   const [a, b] = extractInitials(title)
 
+  if (tpl.motif === 'saas-minimal') {
+    return (
+      <div
+        className={`inline-flex items-center gap-1.5 rounded-2xl border px-3.5 py-2 text-sm font-extrabold tracking-tight ${className}`}
+        style={{
+          borderColor: `color-mix(in srgb, ${color} 30%, transparent)`,
+          color,
+          fontFamily: "'Plus Jakarta Sans', sans-serif",
+        }}
+        aria-hidden="true"
+      >
+        <span>{a}</span>
+        <span style={{ color: accent }}>&amp;</span>
+        <span>{b}</span>
+      </div>
+    )
+  }
+
   if (tpl.motif === 'chateau-garden' || tpl.motif === 'editorial') {
     return (
       <svg viewBox="0 0 110 110" className={className} aria-hidden="true">
@@ -93,6 +111,7 @@ export function CornerIllustration({ position }: { position: 'tl' | 'br' }) {
   if (ornament === 'none') return null
 
   const tpl = styleOf(templateId)
+  if (tpl.motif === 'saas-minimal') return null
 
   if (position === 'tl') {
     return (
@@ -121,6 +140,21 @@ export function CoverDecorations() {
   if (ornament === 'none') return null
 
   const tpl = styleOf(templateId)
+
+  if (tpl.motif === 'saas-minimal') {
+    return (
+      <>
+        <div
+          className="pointer-events-none absolute inset-4 z-[1] rounded-[24px]"
+          style={{ border: '1px solid color-mix(in srgb, var(--c-primary) 18%, transparent)' }}
+        />
+        <div
+          className="pointer-events-none absolute -top-24 -right-24 z-[0] h-64 w-64 rounded-full opacity-20 blur-3xl"
+          style={{ backgroundColor: 'var(--c-primary)' }}
+        />
+      </>
+    )
+  }
 
   return (
     <>

@@ -48,7 +48,9 @@ function splitCoupleNames(title: string): [string, string] | null {
 
 export default function Cover({ props }: { props: PropsOf<'cover'> }) {
   const { guestName, open, opened, preview, templateId } = useInvitation()
-  const variant = props.variant ?? styleOf(templateId).variants.cover ?? 'center'
+  const tplStyle = styleOf(templateId)
+  const isSaasMinimal = tplStyle.motif === 'saas-minimal'
+  const variant = props.variant ?? tplStyle.variants.cover ?? 'center'
   const hasPhoto = Boolean(props.photoUrl)
   const isFullbleedPhoto = hasPhoto && variant === 'fullbleed'
   const [curtainGone, setCurtainGone] = useState(opened)
@@ -183,17 +185,23 @@ export default function Cover({ props }: { props: PropsOf<'cover'> }) {
             isFullbleedPhoto ? 'justify-end' : 'justify-center'
           } ${opened ? 'is-open' : ''}`}
           style={
-            isFullbleedPhoto
+            isSaasMinimal
               ? {
-                  backgroundImage: `linear-gradient(to top, rgba(12,10,12,0.92) 0%, rgba(12,10,12,0.68) 45%, rgba(12,10,12,0.12) 78%, rgba(12,10,12,0.25) 100%), url(${props.photoUrl})`,
-                  backgroundSize: 'cover',
-                  backgroundPosition: 'center 20%',
+                  backgroundColor: '#0B0D1D',
+                  color: '#FFFFFF',
+                  boxShadow: '0 12px 40px rgba(0,0,0,0.28)',
                 }
-              : {
-                  backgroundColor: 'var(--c-background, #F4EFE4)',
-                  color: 'var(--c-text)',
-                  boxShadow: '0 12px 40px rgba(0,0,0,0.18)',
-                }
+              : isFullbleedPhoto
+                ? {
+                    backgroundImage: `linear-gradient(to top, rgba(12,10,12,0.92) 0%, rgba(12,10,12,0.68) 45%, rgba(12,10,12,0.12) 78%, rgba(12,10,12,0.25) 100%), url(${props.photoUrl})`,
+                    backgroundSize: 'cover',
+                    backgroundPosition: 'center 20%',
+                  }
+                : {
+                    backgroundColor: 'var(--c-background, #F4EFE4)',
+                    color: 'var(--c-text)',
+                    boxShadow: '0 12px 40px rgba(0,0,0,0.18)',
+                  }
           }
           data-variant={variant}
         >
@@ -205,12 +213,138 @@ export default function Cover({ props }: { props: PropsOf<'cover'> }) {
             </>
           )}
           <div className={`transition-opacity duration-500 ${opened ? 'opacity-0' : 'opacity-100'}`}>
-            {coverGateContent}
+            {isSaasMinimal ? (
+              <div className="relative z-[3] flex w-full max-w-[330px] flex-col items-center text-center text-white">
+                <span className="mb-4 inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-white/10 px-3 py-1 text-[10px] font-semibold tracking-wider text-violet-200 uppercase">
+                  <span className="h-1.5 w-1.5 rounded-full bg-violet-400" />
+                  {props.subtitle || 'The Wedding of'}
+                </span>
+                {hasPhoto && (
+                  <div className="mb-5 h-44 w-44 overflow-hidden rounded-[22px] border border-white/15 bg-white/5 p-1 shadow-xl">
+                    <img
+                      src={props.photoUrl}
+                      alt={props.title}
+                      className="h-full w-full rounded-[18px] object-cover object-top"
+                    />
+                  </div>
+                )}
+                <h1 className="inv-heading text-3xl font-extrabold tracking-tight text-white sm:text-4xl">
+                  {names ? (
+                    <>
+                      {names[0]} <span className="text-violet-400">&amp;</span> {names[1]}
+                    </>
+                  ) : (
+                    props.title
+                  )}
+                </h1>
+                <p className="mt-2 text-xs font-medium text-slate-300">{formatFullDate(props.date)}</p>
+                {guestName && (
+                  <div className="mt-4 w-full rounded-2xl border border-white/15 bg-white/10 px-4 py-2.5 backdrop-blur-sm">
+                    <p className="text-[10px] font-medium text-violet-200 uppercase tracking-wider">Kepada Yth.</p>
+                    <p className="mt-0.5 truncate text-sm font-bold text-white">{guestName}</p>
+                  </div>
+                )}
+                <button
+                  type="button"
+                  onClick={open}
+                  className="inv-btn mt-5 inline-flex items-center gap-2 px-6 py-3 text-xs font-semibold shadow-lg"
+                >
+                  <MailOpen size={14} />
+                  Buka Undangan
+                </button>
+              </div>
+            ) : (
+              coverGateContent
+            )}
           </div>
         </div>
       )}
 
       {/* 2. HERO SECTION (terlihat di preview builder & setelah tirai cover terbuka) */}
+      {isSaasMinimal ? (
+        <section className="px-4 pt-5 pb-8" data-variant={variant}>
+          {/* Top mini-nav pill echoing SaaS header */}
+          <div className="mb-3 flex items-center justify-between rounded-full border border-black/[0.06] bg-white px-4 py-2 shadow-2xs">
+            <span className="inv-heading text-xs font-extrabold tracking-tight text-[#0F111A]">
+              {names ? `${names[0]} & ${names[1]}` : props.title}
+            </span>
+            <span
+              className="rounded-full px-2.5 py-0.5 text-[10px] font-bold text-white"
+              style={{ backgroundColor: 'var(--c-primary)' }}
+            >
+              {dateParts.day} {dateParts.month.slice(0, 3)} {dateParts.year}
+            </span>
+          </div>
+
+          {/* Dark Obsidian Hero Bento Card */}
+          <div className="relative overflow-hidden rounded-[26px] bg-[#0B0D1D] px-6 py-9 text-center text-white shadow-xl">
+            <div
+              className="pointer-events-none absolute -top-20 -right-20 h-56 w-56 rounded-full opacity-25 blur-3xl"
+              style={{ backgroundColor: 'var(--c-primary)' }}
+            />
+            <div className="relative z-[2] flex flex-col items-center">
+              <p className="inv-arabic mb-2 text-lg leading-relaxed text-violet-200">
+                بِسْمِ اللهِ الرَّحْمٰنِ الرَّحِيْمِ
+              </p>
+
+              <span className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-white/10 px-3 py-1 text-[10px] font-semibold tracking-wider text-violet-200 uppercase">
+                <span className="h-1.5 w-1.5 rounded-full bg-violet-400" />
+                {props.subtitle || 'The Wedding of'}
+              </span>
+
+              {hasPhoto && (
+                <div className="my-5 h-52 w-44 overflow-hidden rounded-[22px] border border-white/15 bg-white/5 p-1 shadow-lg">
+                  <img
+                    src={props.photoUrl}
+                    alt={props.title}
+                    className="h-full w-full rounded-[18px] object-cover object-top"
+                  />
+                </div>
+              )}
+
+              <h2 className="inv-heading mt-1 text-3xl leading-tight font-extrabold tracking-tight text-white sm:text-4xl">
+                {names ? (
+                  <>
+                    {names[0]} <span style={{ color: '#A78BFA' }}>&amp;</span> {names[1]}
+                  </>
+                ) : (
+                  props.title
+                )}
+              </h2>
+
+              <div className="mt-5 grid w-full max-w-[300px] grid-cols-3 gap-2">
+                <div className="rounded-2xl border border-white/10 bg-white/[0.06] px-2 py-2.5">
+                  <span className="block text-[9px] font-semibold tracking-wider text-slate-400 uppercase">Hari</span>
+                  <span className="mt-0.5 block text-xs font-bold text-white">{dateParts.weekday}</span>
+                </div>
+                <div className="rounded-2xl border border-violet-400/30 bg-violet-500/20 px-2 py-2.5">
+                  <span className="block text-[9px] font-semibold tracking-wider text-violet-200 uppercase">
+                    {dateParts.month}
+                  </span>
+                  <span className="mt-0.5 block text-lg leading-none font-extrabold text-white">
+                    {dateParts.day}
+                  </span>
+                </div>
+                <div className="rounded-2xl border border-white/10 bg-white/[0.06] px-2 py-2.5">
+                  <span className="block text-[9px] font-semibold tracking-wider text-slate-400 uppercase">Akad</span>
+                  <span className="mt-0.5 block text-xs font-bold text-white">{dateParts.time}</span>
+                </div>
+              </div>
+
+              {guestName && preview && (
+                <div className="mt-4 w-full max-w-[260px] rounded-2xl border border-white/15 bg-white/10 px-4 py-2 text-xs text-white">
+                  <span className="text-slate-300">Kepada Yth. </span>
+                  <strong className="font-semibold">{guestName}</strong>
+                </div>
+              )}
+
+              <span className="inv-bob mt-4 inline-block text-lg text-violet-300" aria-hidden="true">
+                ⌄
+              </span>
+            </div>
+          </div>
+        </section>
+      ) : (
       <section
         className={`relative flex min-h-[680px] flex-col items-center overflow-hidden px-7 text-center ${
           isFullbleedPhoto ? 'justify-end pt-48 pb-14 text-white' : 'justify-center pt-28 pb-28'
@@ -377,6 +511,7 @@ export default function Cover({ props }: { props: PropsOf<'cover'> }) {
           </span>
         </div>
       </section>
+      )}
     </>
   )
 }

@@ -13,6 +13,7 @@ export type TemplateMotif =
   | 'chateau-garden'
   | 'sage-peach'
   | 'terracotta-seal'
+  | 'saas-minimal'
 
 export interface TemplateStyle {
   id: string
@@ -305,6 +306,29 @@ export const TEMPLATE_CATALOG: TemplateStyle[] = [
     },
     variants: { cover: 'center', event: 'timeline', gallery: 'carousel' },
     rootClass: 'tpl-terracotta-amber',
+  },
+  {
+    id: 'saas-minimal',
+    name: 'Obsidian Violet Minimal',
+    tag: 'Clean Minimalist',
+    description:
+      'Minimalis modern berlatar putih-lavender bersih, kartu obsidian kontras, aksen ungu elektrik, dan tipografi sans-serif tajam.',
+    motif: 'saas-minimal',
+    floralPng: '/images/couple-ivory.jpg',
+    defaultCouplePhoto: '/images/couple-ivory.jpg',
+    defaultTheme: {
+      primary: '#6D28D9',
+      secondary: '#0F1123',
+      background: '#F7F6FB',
+      surface: '#FFFFFF',
+      text: '#0F111A',
+      fontHeading: 'Plus Jakarta Sans',
+      fontBody: 'Inter',
+      radius: 'lg',
+      ornament: 'geometric',
+    },
+    variants: { cover: 'split', event: 'cards', gallery: 'grid' },
+    rootClass: 'tpl-saas-minimal',
   },
 ]
 

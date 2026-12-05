@@ -4,6 +4,8 @@ import type { Theme } from '@/types/sections'
 const RADIUS = { none: '0px', sm: '0.25rem', md: '0.75rem', lg: '1.25rem', full: '9999px' } as const
 
 export const FONT_HEADING_OPTIONS = [
+  'Plus Jakarta Sans',
+  'Inter',
   'Parisienne',
   'Playfair Display',
   'Cormorant Garamond',
@@ -12,7 +14,14 @@ export const FONT_HEADING_OPTIONS = [
   'Poppins',
 ] as const
 
-export const FONT_BODY_OPTIONS = ['Cormorant Garamond', 'Lora', 'Poppins', 'Playfair Display'] as const
+export const FONT_BODY_OPTIONS = [
+  'Inter',
+  'Plus Jakarta Sans',
+  'Cormorant Garamond',
+  'Lora',
+  'Poppins',
+  'Playfair Display',
+] as const
 
 /** Hitung warna teks paling kontras (#FFFFFF atau #1C1512) untuk latar warna hex apa pun (WCAG) */
 export function getContrastTextColor(hex: string): string {
@@ -36,6 +45,8 @@ export function getContrastTextColor(hex: string): string {
   return luminance > 0.36 ? '#1C1512' : '#FFFFFF'
 }
 
+const SANS_FONTS = new Set(['Plus Jakarta Sans', 'Inter', 'Poppins'])
+
 export const themeToCssVars = (t: Theme): CSSProperties =>
   ({
     '--c-primary': t.primary,
@@ -44,7 +55,7 @@ export const themeToCssVars = (t: Theme): CSSProperties =>
     '--c-background': t.background,
     '--c-surface': t.surface,
     '--c-text': t.text,
-    '--font-heading': `'${t.fontHeading}', serif`,
-    '--font-body': `'${t.fontBody}', serif`,
+    '--font-heading': `'${t.fontHeading}', ${SANS_FONTS.has(t.fontHeading) ? 'sans-serif' : 'serif'}`,
+    '--font-body': `'${t.fontBody}', ${SANS_FONTS.has(t.fontBody) ? 'sans-serif' : 'serif'}`,
     '--radius': RADIUS[t.radius],
   }) as CSSProperties
