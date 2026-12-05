@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from 'react'
+import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
 import {
   Blocks,
@@ -33,8 +33,27 @@ export default function AdminLayout({
   const { profile, isSuperAdmin } = useProfile()
   const { dark, setDark } = useDashboardTheme()
   const [menuOpen, setMenuOpen] = useState(false)
+  const menuRef = useRef<HTMLDivElement>(null)
   const routes = getAppRoutes()
   const splitMode = isSplitDomainMode()
+
+  useEffect(() => {
+    if (!menuOpen) return
+    function onPointerDown(e: PointerEvent) {
+      if (menuRef.current && !menuRef.current.contains(e.target as Node)) {
+        setMenuOpen(false)
+      }
+    }
+    function onKeyDown(e: KeyboardEvent) {
+      if (e.key === 'Escape') setMenuOpen(false)
+    }
+    document.addEventListener('pointerdown', onPointerDown)
+    document.addEventListener('keydown', onKeyDown)
+    return () => {
+      document.removeEventListener('pointerdown', onPointerDown)
+      document.removeEventListener('keydown', onKeyDown)
+    }
+  }, [menuOpen])
 
   async function handleLogout() {
     await supabase.auth.signOut()
@@ -129,7 +148,7 @@ export default function AdminLayout({
           <div className="flex shrink-0 items-center gap-1.5 sm:gap-2.5">
             {actions && <div className="flex items-center gap-1.5">{actions}</div>}
 
-            <div className="relative">
+            <div className="relative" ref={menuRef}>
               <button
                 type="button"
                 onClick={() => setMenuOpen((v) => !v)}
