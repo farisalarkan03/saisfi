@@ -9,6 +9,8 @@ export type FormFieldType =
   | 'select'
   | 'radio'
   | 'checkbox'
+  | 'image'
+  | 'file'
 
 export type FormStatusTag = 'Baru' | 'Diproses' | 'Selesai' | 'Ditolak'
 
@@ -74,6 +76,8 @@ export const FIELD_TYPE_LABELS: Record<FormFieldType, string> = {
   select: 'Dropdown Pilihan',
   radio: 'Pilihan Tunggal',
   checkbox: 'Centang (Ya/Tidak)',
+  image: 'Upload Gambar (R2)',
+  file: 'Upload File / PDF (R2)',
 }
 
 export const DEFAULT_FIELD_WIDTH: Record<FormFieldType, 'half' | 'full'> = {
@@ -87,6 +91,8 @@ export const DEFAULT_FIELD_WIDTH: Record<FormFieldType, 'half' | 'full'> = {
   select: 'half',
   radio: 'half',
   checkbox: 'half',
+  image: 'half',
+  file: 'half',
 }
 
 export interface FormPreset {

@@ -1,6 +1,6 @@
 import { useEffect, useState, type FormEvent } from 'react'
 import { useParams } from 'react-router-dom'
-import { CheckCircle2, Heart, Loader2, Lock } from 'lucide-react'
+import { CheckCircle2, Heart, Image as ImageIcon, Loader2, Lock, Paperclip, X } from 'lucide-react'
 import type { FormFieldDef, FormSettings } from '@/formBuilder/types'
 import { supabase } from '@/lib/supabase'
 
@@ -19,6 +19,8 @@ export default function PublicFormPage() {
   const [form, setForm] = useState<PublicCustomForm | null>(null)
   const [loading, setLoading] = useState(true)
   const [values, setValues] = useState<Record<string, string>>({})
+  const [uploadingFields, setUploadingFields] = useState<Record<string, boolean>>({})
+  const [uploadNames, setUploadNames] = useState<Record<string, string>>({})
   const [submitting, setSubmitting] = useState(false)
   const [submitted, setSubmitted] = useState(false)
   const [error, setError] = useState<string | null>(null)
@@ -49,6 +51,39 @@ export default function PublicFormPage() {
       active = false
     }
   }, [formSlug])
+
+  async function handleFileUpload(field: FormFieldDef, file: File) {
+    if (!form) return
+    if (file.size > 5 * 1024 * 1024) {
+      setError(`Ukuran file "${file.name}" melebihi batas maksimal 5 MB.`)
+      return
+    }
+    setError(null)
+    setUploadingFields((p) => ({ ...p, [field.id]: true }))
+    try {
+      const fd = new FormData()
+      fd.append('file', file)
+      fd.append('formSlug', form.slug)
+      fd.append('fieldId', field.id)
+      const res = await fetch('/api/form-upload', { method: 'POST', body: fd })
+      const payload = (await res.json().catch(() => ({}))) as {
+        ok?: boolean
+        url?: string
+        name?: string
+        error?: string
+      }
+      if (!res.ok || !payload.ok || !payload.url) {
+        setError(payload.error || 'Gagal mengunggah file ke server.')
+        return
+      }
+      setValues((p) => ({ ...p, [field.label]: payload.url! }))
+      setUploadNames((p) => ({ ...p, [field.id]: payload.name || file.name }))
+    } catch {
+      setError('Gagal mengunggah file. Periksa koneksi internet Anda.')
+    } finally {
+      setUploadingFields((p) => ({ ...p, [field.id]: false }))
+    }
+  }
 
   async function handleSubmit(e: FormEvent) {
     e.preventDefault()
@@ -237,6 +272,88 @@ export default function PublicFormPage() {
                           />
                           Ya, saya setuju / konfirmasi
                         </label>
+                      ) : field.type === 'image' || field.type === 'file' ? (
+                        <div className="space-y-2">
+                          {val ? (
+                            <div className="flex items-center justify-between gap-2 rounded-xl border border-emerald-200 bg-emerald-50/70 p-2.5">
+                              <div className="flex min-w-0 items-center gap-2.5">
+                                {field.type === 'image' ? (
+                                  <img
+                                    src={val}
+                                    alt={field.label}
+                                    className="h-11 w-11 shrink-0 rounded-lg object-cover"
+                                  />
+                                ) : (
+                                  <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-white text-[#1E7AD2] shadow-2xs">
+                                    <Paperclip size={15} />
+                                  </span>
+                                )}
+                                <div className="min-w-0">
+                                  <p className="truncate text-xs font-semibold text-emerald-950">
+                                    {uploadNames[field.id] || 'File terunggah'}
+                                  </p>
+                                  <a
+                                    href={val}
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    className="text-[11px] font-medium text-[#1E7AD2] hover:underline"
+                                  >
+                                    Lihat file
+                                  </a>
+                                </div>
+                              </div>
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  setValues((p) => ({ ...p, [field.label]: '' }))
+                                  setUploadNames((p) => ({ ...p, [field.id]: '' }))
+                                }}
+                                title="Hapus lampiran"
+                                className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-neutral-500 hover:bg-white hover:text-rose-600"
+                              >
+                                <X size={14} />
+                              </button>
+                            </div>
+                          ) : (
+                            <label className="flex cursor-pointer items-center justify-center gap-2 rounded-xl border border-dashed border-neutral-300 bg-[#FAFBFC] px-3.5 py-3 text-xs font-medium text-neutral-600 transition hover:border-[#1E7AD2] hover:bg-sky-50/40">
+                              {uploadingFields[field.id] ? (
+                                <>
+                                  <Loader2 size={15} className="animate-spin text-[#1E7AD2]" />
+                                  <span>Mengunggah ke Cloudflare R2…</span>
+                                </>
+                              ) : (
+                                <>
+                                  {field.type === 'image' ? (
+                                    <ImageIcon size={15} className="text-[#1E7AD2]" />
+                                  ) : (
+                                    <Paperclip size={15} className="text-[#1E7AD2]" />
+                                  )}
+                                  <span>
+                                    {field.placeholder ||
+                                      (field.type === 'image'
+                                        ? 'Pilih Gambar (JPG/PNG/WebP, maks 5 MB)'
+                                        : 'Pilih File / PDF / Gambar (maks 5 MB)')}
+                                  </span>
+                                </>
+                              )}
+                              <input
+                                type="file"
+                                accept={
+                                  field.type === 'image'
+                                    ? 'image/jpeg,image/png,image/webp'
+                                    : 'image/jpeg,image/png,image/webp,application/pdf,.docx,.txt'
+                                }
+                                disabled={Boolean(uploadingFields[field.id])}
+                                className="hidden"
+                                onChange={(e) => {
+                                  const f = e.target.files?.[0]
+                                  if (f) handleFileUpload(field, f)
+                                  e.target.value = ''
+                                }}
+                              />
+                            </label>
+                          )}
+                        </div>
                       ) : (
                         <input
                           type={
@@ -268,7 +385,7 @@ export default function PublicFormPage() {
 
                 <button
                   type="submit"
-                  disabled={submitting}
+                  disabled={submitting || Object.values(uploadingFields).some(Boolean)}
                   style={{ backgroundColor: accent }}
                   className="flex w-full items-center justify-center gap-2 rounded-full py-3 text-sm font-bold text-white shadow-sm transition hover:brightness-95 disabled:opacity-60"
                 >

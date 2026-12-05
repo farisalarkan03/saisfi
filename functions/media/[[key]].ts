@@ -14,6 +14,9 @@ const SAFE_CONTENT_TYPES = new Set([
   'audio/ogg',
   'audio/wav',
   'audio/webm',
+  'application/pdf',
+  'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+  'text/plain',
 ])
 
 function inferContentTypeFromKey(key: string): string {
@@ -26,6 +29,11 @@ function inferContentTypeFromKey(key: string): string {
   if (lower.endsWith('.ogg')) return 'audio/ogg'
   if (lower.endsWith('.wav')) return 'audio/wav'
   if (lower.endsWith('.webm')) return 'audio/webm'
+  if (lower.endsWith('.pdf')) return 'application/pdf'
+  if (lower.endsWith('.docx')) {
+    return 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'
+  }
+  if (lower.endsWith('.txt')) return 'text/plain; charset=utf-8'
   return 'application/octet-stream'
 }
 
@@ -45,7 +53,7 @@ export const onRequestGet: PagesFunction<Env> = async ({ request, env, params })
   }
 
   const key = rawParts.join('/')
-  if (!key.startsWith('users/')) {
+  if (!key.startsWith('users/') && !key.startsWith('form-uploads/')) {
     return new Response('Not Found', { status: 404 })
   }
 

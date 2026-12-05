@@ -601,6 +601,16 @@ export default function FormWorkspacePage() {
                                 }}
                                 className="w-full rounded border border-[#1E7AD2] bg-white px-1.5 py-0.5 text-xs focus:outline-none"
                               />
+                            ) : /^https?:\/\/.+\/media\/form-uploads\//i.test(cellVal) ? (
+                              <a
+                                href={cellVal}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                onClick={(e) => e.stopPropagation()}
+                                className="inline-flex items-center gap-1 rounded-full bg-[#1E7AD2]/10 px-2.5 py-0.5 text-[11px] font-semibold text-[#1E7AD2] hover:bg-[#1E7AD2]/20"
+                              >
+                                <ExternalLink size={11} /> Lihat Lampiran
+                              </a>
                             ) : (
                               <span className={cellVal ? 'text-[#111315]' : 'text-neutral-300'}>
                                 {cellVal || '—'}

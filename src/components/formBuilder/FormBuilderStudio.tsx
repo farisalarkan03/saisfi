@@ -12,6 +12,7 @@ import {
   Copy,
   Eye,
   Hash,
+  Image as ImageIcon,
   LayoutGrid,
   Loader2,
   Mail,
@@ -19,6 +20,7 @@ import {
   Minimize2,
   Monitor,
   MousePointerClick,
+  Paperclip,
   Phone,
   Rows2,
   Save,
@@ -70,6 +72,13 @@ const PALETTE_GROUPS: { title: string; items: PaletteItem[] }[] = [
       { type: 'select', label: 'Dropdown', icon: ChevronDownSquare },
       { type: 'radio', label: 'Pilihan Tunggal', icon: CircleDot },
       { type: 'checkbox', label: 'Centang Ya/Tidak', icon: CheckSquare },
+    ],
+  },
+  {
+    title: 'Media & Lampiran (R2)',
+    items: [
+      { type: 'image', label: 'Upload Gambar', icon: ImageIcon },
+      { type: 'file', label: 'Upload File/PDF', icon: Paperclip },
     ],
   },
 ]
@@ -161,6 +170,8 @@ export default function FormBuilderStudio({
       select: { label: `Dropdown ${count}`, options: ['Pilihan 1', 'Pilihan 2', 'Pilihan 3'] },
       radio: { label: `Pilihan Tunggal ${count}`, options: ['Opsi A', 'Opsi B'] },
       checkbox: { label: 'Konfirmasi Persetujuan', placeholder: 'Ya, saya setuju' },
+      image: { label: 'Upload Gambar / Foto', placeholder: 'Pilih gambar JPG, PNG, WebP (maks 5 MB)' },
+      file: { label: 'Upload Lampiran / PDF', placeholder: 'Pilih file PDF, DOCX, atau gambar (maks 5 MB)' },
     }
     const base = defaults[type]
     return {
@@ -403,6 +414,23 @@ export default function FormBuilderStudio({
             <input type="checkbox" tabIndex={interactive ? 0 : -1} className="rounded" />
             <span>{field.placeholder || 'Ya, saya setuju / konfirmasi'}</span>
           </label>
+        )
+      case 'image':
+      case 'file':
+        return (
+          <div
+            className={`flex h-11 items-center justify-center gap-2 rounded-xl border border-dashed px-3 text-xs ${
+              dark
+                ? 'border-white/15 bg-white/[0.03] text-zinc-400'
+                : 'border-neutral-300 bg-[#FAFBFC] text-neutral-500'
+            } ${pointerCls}`}
+          >
+            {field.type === 'image' ? <ImageIcon size={14} /> : <Paperclip size={14} />}
+            <span className="truncate">
+              {field.placeholder ||
+                (field.type === 'image' ? 'Upload Gambar (JPG/PNG/WebP)' : 'Upload File / PDF (maks 5 MB)')}
+            </span>
+          </div>
         )
       default:
         return (
