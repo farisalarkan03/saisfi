@@ -38,6 +38,7 @@ export default function PublicFormPage() {
           setForm(loaded)
           const init: Record<string, string> = {}
           for (const f of loaded.fields ?? []) {
+            if (f.type === 'section') continue
             init[f.label] = f.type === 'checkbox' ? 'Tidak' : ''
           }
           setValues(init)
@@ -57,6 +58,7 @@ export default function PublicFormPage() {
 
     const payload: Record<string, string> = {}
     for (const f of form.fields ?? []) {
+      if (f.type === 'section') continue
       const val = (values[f.label] ?? '').trim()
       if (f.required && !val) {
         setSubmitting(false)
@@ -120,7 +122,7 @@ export default function PublicFormPage() {
 
   return (
     <div className="min-h-dvh bg-[#F6F8FB] px-4 py-8 sm:py-12">
-      <div className="mx-auto max-w-xl">
+      <div className="mx-auto max-w-2xl">
         <div className="overflow-hidden rounded-[28px] border border-black/[0.05] bg-white shadow-[0_8px_30px_rgba(17,19,21,0.05)]">
           <div className="h-3 w-full" style={{ backgroundColor: accent }} />
           <div className="p-6 sm:p-8">
@@ -149,7 +151,10 @@ export default function PublicFormPage() {
                   onClick={() => {
                     setSubmitted(false)
                     const reset: Record<string, string> = {}
-                    for (const f of form.fields ?? []) reset[f.label] = f.type === 'checkbox' ? 'Tidak' : ''
+                    for (const f of form.fields ?? []) {
+                      if (f.type === 'section') continue
+                      reset[f.label] = f.type === 'checkbox' ? 'Tidak' : ''
+                    }
                     setValues(reset)
                   }}
                   className="mt-5 rounded-full bg-white px-4 py-2 text-xs font-semibold text-emerald-800 shadow-xs hover:bg-emerald-100"
@@ -159,10 +164,22 @@ export default function PublicFormPage() {
               </div>
             ) : (
               <form onSubmit={handleSubmit} className="mt-6 space-y-4">
+                <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
                 {(form.fields ?? []).map((field) => {
+                  const spanClass = field.width === 'half' ? 'md:col-span-1' : 'md:col-span-2'
+                  if (field.type === 'section') {
+                    return (
+                      <div key={field.id} className="md:col-span-2 border-b border-neutral-200 pt-2 pb-1.5">
+                        <h2 className="text-sm font-bold text-[#111315]">{field.label}</h2>
+                        {field.placeholder && (
+                          <p className="mt-0.5 text-xs text-neutral-500">{field.placeholder}</p>
+                        )}
+                      </div>
+                    )
+                  }
                   const val = values[field.label] ?? ''
                   return (
-                    <div key={field.id} className="space-y-1.5">
+                    <div key={field.id} className={`space-y-1.5 ${spanClass}`}>
                       <label className="block text-xs font-semibold text-[#111315]">
                         {field.label}
                         {field.required && <span className="ml-1 text-rose-500">*</span>}
@@ -243,6 +260,7 @@ export default function PublicFormPage() {
                     </div>
                   )
                 })}
+                </div>
 
                 {error && (
                   <p className="rounded-xl bg-rose-50 px-3.5 py-2.5 text-xs font-medium text-rose-700">{error}</p>

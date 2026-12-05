@@ -2,9 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import * as XLSX from 'xlsx'
 import {
-  ArrowDown,
   ArrowLeft,
-  ArrowUp,
   Check,
   Copy,
   Database,
@@ -18,20 +16,16 @@ import {
   Save,
   Search,
   Settings,
-  Sparkles,
   Trash2,
 } from 'lucide-react'
-import { nanoid } from 'nanoid'
 import AdminLayout from '@/components/AdminLayout'
+import FormBuilderStudio from '@/components/formBuilder/FormBuilderStudio'
 import {
-  FIELD_TYPE_LABELS,
   GOOGLE_APPS_SCRIPT_TEMPLATE,
   STATUS_TAGS,
   STATUS_TAG_STYLES,
   type CustomFormRow,
   type CustomFormSubmissionRow,
-  type FormFieldDef,
-  type FormFieldType,
   type FormStatusTag,
 } from '@/formBuilder/types'
 import { useDashboardTheme } from '@/hooks/useDashboardTheme'
@@ -124,9 +118,9 @@ export default function FormWorkspacePage() {
     return true
   }
 
-  // Columns for the Spreadsheet view: union of configured fields + any legacy keys in submissions
+  // Columns for the Spreadsheet view: union of configured non-section fields + any legacy keys in submissions
   const columns = useMemo(() => {
-    const fieldLabels = (form?.fields ?? []).map((f) => f.label)
+    const fieldLabels = (form?.fields ?? []).filter((f) => f.type !== 'section').map((f) => f.label)
     const extraKeys = Array.from(
       new Set(rows.flatMap((r) => Object.keys(r.data ?? {}))),
     ).filter((k) => !fieldLabels.includes(k))
@@ -178,7 +172,9 @@ export default function FormWorkspacePage() {
   async function addManualRow() {
     if (!form) return
     const initialData: Record<string, string> = {}
-    for (const f of form.fields ?? []) initialData[f.label] = ''
+    for (const f of form.fields ?? []) {
+      if (f.type !== 'section') initialData[f.label] = ''
+    }
 
     const { data, error: err } = await supabase
       .from('custom_form_submissions')
@@ -306,28 +302,6 @@ export default function FormWorkspacePage() {
     })
   }
 
-  // Field editor helpers
-  function addField(type: FormFieldType = 'text') {
-    if (!form) return
-    const nextField: FormFieldDef = {
-      id: `f_${nanoid(6)}`,
-      label: `${FIELD_TYPE_LABELS[type]} ${(form.fields?.length ?? 0) + 1}`,
-      type,
-      placeholder: '',
-      required: false,
-      options: type === 'select' || type === 'radio' ? ['Pilihan 1', 'Pilihan 2'] : undefined,
-    }
-    setForm({ ...form, fields: [...(form.fields ?? []), nextField] })
-  }
-
-  function moveField(idx: number, dir: -1 | 1) {
-    if (!form) return
-    const next = [...form.fields]
-    const target = idx + dir
-    if (target < 0 || target >= next.length) return
-    ;[next[idx], next[target]] = [next[target], next[idx]]
-    setForm({ ...form, fields: next })
-  }
 
   const cardSurface = dark
     ? 'bg-[#181A20] border border-white/[0.07] text-zinc-100'
@@ -675,246 +649,13 @@ export default function FormWorkspacePage() {
 
       {/* ═══════════════ TAB 2: DESAIN FORM BUILDER ═══════════════ */}
       {tab === 'builder' && (
-        <div className="mt-4 grid gap-5 lg:grid-cols-12">
-          {/* Left: Field Editor */}
-          <div className={`space-y-4 rounded-[28px] p-5 lg:col-span-7 ${cardSurface}`}>
-            <div className="flex items-center justify-between gap-2">
-              <h2 className="text-sm font-bold sm:text-base">Pengaturan &amp; Pertanyaan Form</h2>
-              <button
-                type="button"
-                disabled={saving}
-                onClick={() => saveFormMeta(form)}
-                className="inline-flex items-center gap-1.5 rounded-full bg-[#111315] px-4 py-2 text-xs font-bold text-white hover:bg-[#1E7AD2] disabled:opacity-60"
-              >
-                {saving ? <Loader2 size={13} className="animate-spin" /> : <Save size={13} />}
-                Simpan Form
-              </button>
-            </div>
-
-            <div className="grid gap-3 sm:grid-cols-2">
-              <div>
-                <label className="text-[11px] font-semibold">Judul Formulir</label>
-                <input
-                  value={form.title}
-                  onChange={(e) => setForm({ ...form, title: e.target.value })}
-                  className={`mt-1 w-full rounded-xl px-3 py-2 text-xs focus:outline-none ${subSurface}`}
-                />
-              </div>
-              <div>
-                <label className="text-[11px] font-semibold">Slug URL (/f/...)</label>
-                <input
-                  value={form.slug}
-                  onChange={(e) => setForm({ ...form, slug: slugifyText(e.target.value) })}
-                  className={`mt-1 w-full rounded-xl px-3 py-2 font-mono text-xs focus:outline-none ${subSurface}`}
-                />
-              </div>
-            </div>
-
-            <div>
-              <label className="text-[11px] font-semibold">Deskripsi Formulir</label>
-              <textarea
-                rows={2}
-                value={form.description}
-                onChange={(e) => setForm({ ...form, description: e.target.value })}
-                className={`mt-1 w-full rounded-xl px-3 py-2 text-xs focus:outline-none ${subSurface}`}
-              />
-            </div>
-
-            <div className="grid gap-3 sm:grid-cols-2">
-              <div>
-                <label className="text-[11px] font-semibold">Teks Tombol Kirim</label>
-                <input
-                  value={form.settings?.submitLabel || 'Kirim Data'}
-                  onChange={(e) =>
-                    setForm({ ...form, settings: { ...form.settings, submitLabel: e.target.value } })
-                  }
-                  className={`mt-1 w-full rounded-xl px-3 py-2 text-xs focus:outline-none ${subSurface}`}
-                />
-              </div>
-              <div>
-                <label className="text-[11px] font-semibold">Warna Aksen</label>
-                <input
-                  type="color"
-                  value={form.settings?.accentColor || '#1E7AD2'}
-                  onChange={(e) =>
-                    setForm({ ...form, settings: { ...form.settings, accentColor: e.target.value } })
-                  }
-                  className="mt-1 h-9 w-full cursor-pointer rounded-xl border border-neutral-200 bg-white p-1"
-                />
-              </div>
-            </div>
-
-            <hr className="border-black/5" />
-
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <h3 className="text-xs font-bold uppercase tracking-wider text-neutral-400">
-                Daftar Kolom / Pertanyaan ({form.fields.length})
-              </h3>
-              <div className="flex flex-wrap gap-1.5">
-                {(['text', 'phone', 'email', 'select', 'textarea'] as FormFieldType[]).map((ft) => (
-                  <button
-                    key={ft}
-                    type="button"
-                    onClick={() => addField(ft)}
-                    className="inline-flex items-center gap-1 rounded-full bg-[#D9F95F] px-2.5 py-1 text-[11px] font-bold text-[#111315] hover:brightness-95"
-                  >
-                    <Plus size={11} /> {FIELD_TYPE_LABELS[ft].split(' ')[0]}
-                  </button>
-                ))}
-              </div>
-            </div>
-
-            <div className="space-y-3">
-              {form.fields.map((field, idx) => (
-                <div
-                  key={field.id}
-                  className={`rounded-2xl border p-3.5 ${dark ? 'border-white/10 bg-white/[0.03]' : 'border-neutral-200 bg-[#FAFBFC]'}`}
-                >
-                  <div className="flex flex-wrap items-center gap-2">
-                    <span className="rounded-full bg-black/10 px-2 py-0.5 font-mono text-[10px] font-bold">
-                      {idx + 1}
-                    </span>
-                    <input
-                      value={field.label}
-                      onChange={(e) => {
-                        const next = [...form.fields]
-                        next[idx] = { ...field, label: e.target.value }
-                        setForm({ ...form, fields: next })
-                      }}
-                      placeholder="Label pertanyaan"
-                      className="min-w-[140px] flex-1 rounded-lg border border-neutral-200 bg-white px-2.5 py-1 text-xs font-semibold text-[#111315]"
-                    />
-                    <select
-                      value={field.type}
-                      onChange={(e) => {
-                        const nextType = e.target.value as FormFieldType
-                        const next = [...form.fields]
-                        next[idx] = {
-                          ...field,
-                          type: nextType,
-                          options:
-                            nextType === 'select' || nextType === 'radio'
-                              ? field.options?.length
-                                ? field.options
-                                : ['Pilihan 1', 'Pilihan 2']
-                              : undefined,
-                        }
-                        setForm({ ...form, fields: next })
-                      }}
-                      className="rounded-lg border border-neutral-200 bg-white px-2 py-1 text-xs text-[#111315]"
-                    >
-                      {(Object.keys(FIELD_TYPE_LABELS) as FormFieldType[]).map((t) => (
-                        <option key={t} value={t}>
-                          {FIELD_TYPE_LABELS[t]}
-                        </option>
-                      ))}
-                    </select>
-                    <label className="flex items-center gap-1 text-[11px] font-medium">
-                      <input
-                        type="checkbox"
-                        checked={Boolean(field.required)}
-                        onChange={(e) => {
-                          const next = [...form.fields]
-                          next[idx] = { ...field, required: e.target.checked }
-                          setForm({ ...form, fields: next })
-                        }}
-                      />
-                      Wajib
-                    </label>
-                    <button
-                      type="button"
-                      onClick={() => moveField(idx, -1)}
-                      className="rounded p-1 hover:bg-black/5"
-                      title="Naik"
-                    >
-                      <ArrowUp size={13} />
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => moveField(idx, 1)}
-                      className="rounded p-1 hover:bg-black/5"
-                      title="Turun"
-                    >
-                      <ArrowDown size={13} />
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() =>
-                        setForm({ ...form, fields: form.fields.filter((x) => x.id !== field.id) })
-                      }
-                      className="rounded p-1 text-rose-500 hover:bg-rose-50"
-                      title="Hapus field"
-                    >
-                      <Trash2 size={13} />
-                    </button>
-                  </div>
-
-                  {(field.type === 'select' || field.type === 'radio') && (
-                    <div className="mt-2">
-                      <label className={`text-[10px] font-semibold ${mutedText}`}>
-                        Opsi Pilihan (pisahkan dengan koma)
-                      </label>
-                      <input
-                        value={(field.options ?? []).join(', ')}
-                        onChange={(e) => {
-                          const next = [...form.fields]
-                          next[idx] = {
-                            ...field,
-                            options: e.target.value
-                              .split(',')
-                              .map((s) => s.trim())
-                              .filter(Boolean),
-                          }
-                          setForm({ ...form, fields: next })
-                        }}
-                        className="mt-1 w-full rounded-lg border border-neutral-200 bg-white px-2.5 py-1 text-xs text-[#111315]"
-                      />
-                    </div>
-                  )}
-                </div>
-              ))}
-            </div>
-          </div>
-
-          {/* Right: Live Preview */}
-          <div className="lg:col-span-5">
-            <div className="sticky top-6 overflow-hidden rounded-[28px] border border-black/[0.06] bg-white text-[#111315] shadow-md">
-              <div
-                className="h-3 w-full"
-                style={{ backgroundColor: form.settings?.accentColor || '#1E7AD2' }}
-              />
-              <div className="p-6">
-                <span className="inline-flex items-center gap-1 rounded-full bg-[#F6F8FB] px-2.5 py-0.5 text-[10px] font-bold text-neutral-500">
-                  <Sparkles size={10} /> Live Preview Form
-                </span>
-                <h3 className="mt-2 text-lg font-bold">{form.title}</h3>
-                {form.description && <p className="mt-1 text-xs text-neutral-600">{form.description}</p>}
-
-                <div className="mt-5 space-y-3">
-                  {form.fields.map((f) => (
-                    <div key={f.id} className="space-y-1">
-                      <p className="text-xs font-semibold">
-                        {f.label}
-                        {f.required && <span className="ml-1 text-rose-500">*</span>}
-                      </p>
-                      <div className="rounded-xl border border-neutral-200 bg-[#FAFBFC] px-3 py-2 text-xs text-neutral-400">
-                        {f.type === 'select' || f.type === 'radio'
-                          ? (f.options ?? []).join(' / ')
-                          : f.placeholder || FIELD_TYPE_LABELS[f.type]}
-                      </div>
-                    </div>
-                  ))}
-                  <div
-                    style={{ backgroundColor: form.settings?.accentColor || '#1E7AD2' }}
-                    className="mt-4 rounded-full py-2.5 text-center text-xs font-bold text-white"
-                  >
-                    {form.settings?.submitLabel || 'Kirim Data'}
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
+        <FormBuilderStudio
+          form={form}
+          onChange={setForm}
+          onSave={(next) => saveFormMeta(next)}
+          saving={saving}
+          dark={dark}
+        />
       )}
 
       {/* ═══════════════ TAB 3: INTEGRASI GOOGLE SHEETS ═══════════════ */}

@@ -1,4 +1,5 @@
 export type FormFieldType =
+  | 'section'
   | 'text'
   | 'textarea'
   | 'email'
@@ -27,6 +28,7 @@ export interface FormFieldDef {
   placeholder?: string
   required?: boolean
   options?: string[]
+  width?: 'half' | 'full'
 }
 
 export interface FormSettings {
@@ -62,6 +64,7 @@ export interface CustomFormSubmissionRow {
 }
 
 export const FIELD_TYPE_LABELS: Record<FormFieldType, string> = {
+  section: 'Pembatas Bagian',
   text: 'Teks Singkat',
   textarea: 'Paragraf / Alamat',
   email: 'Email',
@@ -71,6 +74,19 @@ export const FIELD_TYPE_LABELS: Record<FormFieldType, string> = {
   select: 'Dropdown Pilihan',
   radio: 'Pilihan Tunggal',
   checkbox: 'Centang (Ya/Tidak)',
+}
+
+export const DEFAULT_FIELD_WIDTH: Record<FormFieldType, 'half' | 'full'> = {
+  section: 'full',
+  text: 'half',
+  textarea: 'full',
+  email: 'half',
+  phone: 'half',
+  number: 'half',
+  date: 'half',
+  select: 'half',
+  radio: 'half',
+  checkbox: 'half',
 }
 
 export interface FormPreset {
