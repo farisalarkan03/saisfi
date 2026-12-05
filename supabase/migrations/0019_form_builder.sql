@@ -139,7 +139,7 @@ declare
   v_sub_id uuid;
   v_key_count int;
 begin
-  perform public.check_rpc_rate_limit('submit_custom_form', 20, 60);
+  perform public.check_rpc_rate_limit('submit_custom_form', lower(trim(coalesce(p_slug, ''))), 20, 60);
 
   if p_data is null or jsonb_typeof(p_data) <> 'object' then
     raise exception 'Format data formulir tidak valid';
