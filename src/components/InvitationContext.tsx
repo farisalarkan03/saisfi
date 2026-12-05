@@ -25,12 +25,45 @@ export function OrnamentDivider() {
   if (ornament === 'floral') {
     return (
       <div className="my-4 flex items-center justify-center">
-        <svg viewBox="0 0 120 26" className="h-6 w-28" aria-hidden="true">
-          <path d="M5 13H115" stroke="var(--c-primary)" strokeOpacity="0.4" />
-          <rect x="50" y="3" width="20" height="20" fill="var(--c-background)" />
-          <path d="M48 13C54 13 58 10 62 6M72 13C66 13 62 16 58 20" fill="none" stroke="#7E947F" strokeWidth="1.2" />
-          <path d="M60 13C57 9 59 5 63 4C64 8 63 11 60 13Z" fill="#7E947F" />
-          <path d="M60 13C63 17 61 21 57 22C56 18 57 15 60 13Z" fill="#7E947F" />
+        <svg viewBox="0 0 120 26" className="h-6 w-32" aria-hidden="true">
+          <line
+            x1="4"
+            y1="13"
+            x2="45"
+            y2="13"
+            stroke="var(--c-primary)"
+            strokeOpacity="0.38"
+            strokeWidth="1"
+            strokeLinecap="round"
+          />
+          <line
+            x1="75"
+            y1="13"
+            x2="116"
+            y2="13"
+            stroke="var(--c-primary)"
+            strokeOpacity="0.38"
+            strokeWidth="1"
+            strokeLinecap="round"
+          />
+          <path
+            d="M45 13C52 13 56 10 60 6M75 13C68 13 64 16 60 20"
+            fill="none"
+            stroke="var(--c-primary)"
+            strokeOpacity="0.72"
+            strokeWidth="1.2"
+            strokeLinecap="round"
+          />
+          <path
+            d="M60 13C57 9 59 5 63 4C64 8 63 11 60 13Z"
+            fill="var(--c-primary)"
+            fillOpacity="0.72"
+          />
+          <path
+            d="M60 13C63 17 61 21 57 22C56 18 57 15 60 13Z"
+            fill="var(--c-primary)"
+            fillOpacity="0.72"
+          />
         </svg>
       </div>
     )
