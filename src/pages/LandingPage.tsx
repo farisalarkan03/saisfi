@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import {
   ArrowUpRight,
@@ -110,6 +110,10 @@ export default function LandingPage() {
   const { session, loading } = useSession()
   const navigate = useNavigate()
   const [redirecting, setRedirecting] = useState(false)
+  const sawAuthCallback = useRef(
+    typeof window !== 'undefined' &&
+      (window.location.search.includes('code=') || window.location.hash.includes('access_token=')),
+  )
 
   const [mobileMenu, setMobileMenu] = useState(false)
   const [activeCoreIdx, setActiveCoreIdx] = useState(0)
@@ -120,10 +124,7 @@ export default function LandingPage() {
 
   // Jika callback OAuth jatuh ke '/', langsung arahkan sesuai role (superadmin / admin)
   useEffect(() => {
-    const hasAuthCallback =
-      window.location.search.includes('code=') ||
-      window.location.hash.includes('access_token=')
-    if (!hasAuthCallback) return
+    if (!sawAuthCallback.current) return
     if (loading) {
       setRedirecting(true)
       return
@@ -139,14 +140,19 @@ export default function LandingPage() {
         .select('role')
         .eq('id', session.user.id)
         .maybeSingle()
-        .then(({ data }) => {
-          window.location.replace(data?.role === 'superadmin' ? superAdminUrl('/') : appUrl('/'))
-        })
+        .then(
+          ({ data }) => {
+            window.location.replace(data?.role === 'superadmin' ? superAdminUrl('/') : appUrl('/'))
+          },
+          () => setRedirecting(false),
+        )
       return
     }
-    getRoleRedirectPath(session.user.id).then((dest) => {
-      navigate(dest, { replace: true })
-    })
+    getRoleRedirectPath(session.user.id)
+      .then((dest) => {
+        navigate(dest, { replace: true })
+      })
+      .catch(() => setRedirecting(false))
   }, [session, loading, navigate])
 
   if (redirecting) {
