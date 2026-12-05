@@ -85,6 +85,11 @@ interface FormBuilderStudioProps {
   onSave: (next: CustomFormRow) => Promise<boolean>
   saving: boolean
   dark: boolean
+  fullScreen?: boolean
+  viewportMode?: 'desktop' | 'mobile'
+  onViewportModeChange?: (mode: 'desktop' | 'mobile') => void
+  previewOpen?: boolean
+  onPreviewOpenChange?: (open: boolean) => void
 }
 
 export default function FormBuilderStudio({
@@ -93,12 +98,23 @@ export default function FormBuilderStudio({
   onSave,
   saving,
   dark,
+  fullScreen = false,
+  viewportMode: controlledViewport,
+  onViewportModeChange,
+  previewOpen: controlledPreviewOpen,
+  onPreviewOpenChange,
 }: FormBuilderStudioProps) {
   const [selectedFieldId, setSelectedFieldId] = useState<string | null>(
     form.fields?.[0]?.id ?? null,
   )
   const [rightTab, setRightTab] = useState<'analytics' | 'properties'>('analytics')
-  const [viewportMode, setViewportMode] = useState<'desktop' | 'mobile'>('desktop')
+  const [internalViewport, setInternalViewport] = useState<'desktop' | 'mobile'>('desktop')
+  const viewportMode = controlledViewport ?? internalViewport
+  const setViewportMode = (mode: 'desktop' | 'mobile') => {
+    setInternalViewport(mode)
+    onViewportModeChange?.(mode)
+  }
+
   const [searchQuery, setSearchQuery] = useState('')
   const [showDesc, setShowDesc] = useState(Boolean(form.description))
   const [dragSource, setDragSource] = useState<DragSource>(null)
@@ -107,7 +123,12 @@ export default function FormBuilderStudio({
 
   // Mobile bottom drawer & preview modal
   const [mobileDrawer, setMobileDrawer] = useState<'palette' | 'properties' | 'analytics' | null>(null)
-  const [previewOpen, setPreviewOpen] = useState(false)
+  const [internalPreviewOpen, setInternalPreviewOpen] = useState(false)
+  const previewOpen = controlledPreviewOpen ?? internalPreviewOpen
+  const setPreviewOpen = (open: boolean) => {
+    setInternalPreviewOpen(open)
+    onPreviewOpenChange?.(open)
+  }
   const [previewMode, setPreviewMode] = useState<'desktop' | 'mobile'>('desktop')
   const [previewSubmitted, setPreviewSubmitted] = useState(false)
 
@@ -686,8 +707,15 @@ export default function FormBuilderStudio({
   }
 
   return (
-    <div className="mt-4 space-y-4 pb-16 lg:pb-0">
-      {/* Studio Top Bar */}
+    <div
+      className={
+        fullScreen
+          ? 'flex min-h-0 flex-1 flex-col overflow-hidden'
+          : 'mt-4 space-y-4 pb-16 lg:pb-0'
+      }
+    >
+      {/* Studio Top Bar (hidden in fullScreen mode because FormEditorPage renders the top bar) */}
+      {!fullScreen && (
       <div className={`flex flex-wrap items-center justify-between gap-2.5 rounded-[24px] px-4 py-3 ${surfaceCard}`}>
         <div className="flex items-center gap-2.5">
           <span className="inline-flex items-center gap-1.5 rounded-full bg-[#D9F95F] px-3 py-1 text-[11px] font-bold text-[#111315]">
@@ -750,18 +778,37 @@ export default function FormBuilderStudio({
           </button>
         </div>
       </div>
+      )}
 
       {/* 3-Column Studio Workspace */}
-      <div className="flex items-start gap-4">
+      <div
+        className={
+          fullScreen
+            ? 'flex min-h-0 flex-1 overflow-hidden pb-14 lg:pb-0'
+            : 'flex items-start gap-4'
+        }
+      >
         {/* LEFT: Component Palette (Desktop) */}
         <aside
-          className={`hidden lg:flex lg:w-72 xl:w-[280px] shrink-0 flex-col rounded-[28px] p-4 ${surfaceCard} sticky top-5 max-h-[calc(100vh-8rem)] overflow-y-auto`}
+          className={
+            fullScreen
+              ? `hidden lg:flex lg:w-72 xl:w-[280px] shrink-0 flex-col overflow-y-auto border-r p-4 ${
+                  dark ? 'border-white/[0.08] bg-[#181A20]' : 'border-neutral-200/90 bg-white'
+                }`
+              : `hidden lg:flex lg:w-72 xl:w-[280px] shrink-0 flex-col rounded-[28px] p-4 ${surfaceCard} sticky top-5 max-h-[calc(100vh-8rem)] overflow-y-auto`
+          }
         >
           {renderPaletteContent(false)}
         </aside>
 
         {/* CENTER: Interactive Form Canvas */}
-        <main className="min-w-0 flex-1">
+        <main
+          className={
+            fullScreen
+              ? 'min-w-0 flex-1 overflow-y-auto p-4 sm:p-6 lg:p-8'
+              : 'min-w-0 flex-1'
+          }
+        >
           <div
             className={`mx-auto transition-all duration-300 ${
               viewportMode === 'mobile' ? 'max-w-[390px]' : 'max-w-3xl'
@@ -992,7 +1039,13 @@ export default function FormBuilderStudio({
 
         {/* RIGHT: Inspector & Analytics (Desktop) */}
         <aside
-          className={`hidden lg:flex lg:w-72 xl:w-80 shrink-0 flex-col overflow-hidden rounded-[28px] ${surfaceCard} sticky top-5 max-h-[calc(100vh-8rem)]`}
+          className={
+            fullScreen
+              ? `hidden lg:flex lg:w-72 xl:w-80 shrink-0 flex-col overflow-hidden border-l ${
+                  dark ? 'border-white/[0.08] bg-[#181A20]' : 'border-neutral-200/90 bg-white'
+                }`
+              : `hidden lg:flex lg:w-72 xl:w-80 shrink-0 flex-col overflow-hidden rounded-[28px] ${surfaceCard} sticky top-5 max-h-[calc(100vh-8rem)]`
+          }
         >
           <div className={`flex border-b ${dark ? 'border-white/10' : 'border-neutral-100'}`}>
             <button
@@ -1026,9 +1079,9 @@ export default function FormBuilderStudio({
 
       {/* MOBILE BOTTOM ACTION BAR (< lg) */}
       <div
-        className={`fixed inset-x-0 bottom-14 z-30 flex items-center justify-around border-t px-2 py-1.5 shadow-lg lg:hidden ${
-          dark ? 'border-white/10 bg-[#181A20]' : 'border-neutral-200 bg-white'
-        }`}
+        className={`fixed inset-x-0 z-30 flex items-center justify-around border-t px-2 py-1.5 shadow-lg lg:hidden ${
+          fullScreen ? 'bottom-0' : 'bottom-14'
+        } ${dark ? 'border-white/10 bg-[#181A20]' : 'border-neutral-200 bg-white'}`}
       >
         <button
           type="button"

@@ -90,7 +90,7 @@ export default function FormsListPage() {
       setDbError(true)
       return
     }
-    navigate(routes.formWorkspace((data as CustomFormRow).id))
+    navigate(routes.formEditor((data as CustomFormRow).id))
   }
 
   async function deleteForm(form: CustomFormRow) {
@@ -284,10 +284,16 @@ export default function FormsListPage() {
 
                 <div className="mt-4 flex flex-wrap items-center gap-1.5 border-t border-black/5 pt-3">
                   <Link
-                    to={routes.formWorkspace(form.id)}
+                    to={routes.formEditor(form.id)}
                     className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-full bg-[#111315] px-3 py-2 text-xs font-semibold text-white hover:bg-[#1E7AD2]"
                   >
-                    <Pencil size={12} /> Buka Builder &amp; Sheet
+                    <Pencil size={12} /> Edit Form
+                  </Link>
+                  <Link
+                    to={routes.formWorkspace(form.id)}
+                    className={`inline-flex items-center justify-center gap-1.5 rounded-full px-3 py-2 text-xs font-semibold ${subSurface} hover:opacity-80`}
+                  >
+                    <Database size={12} /> Database
                   </Link>
                   <button
                     type="button"

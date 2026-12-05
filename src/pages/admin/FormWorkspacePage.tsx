@@ -19,7 +19,6 @@ import {
   Trash2,
 } from 'lucide-react'
 import AdminLayout from '@/components/AdminLayout'
-import FormBuilderStudio from '@/components/formBuilder/FormBuilderStudio'
 import {
   GOOGLE_APPS_SCRIPT_TEMPLATE,
   STATUS_TAGS,
@@ -34,7 +33,7 @@ import { neutralizeSpreadsheetCell } from '@/lib/safeUrl'
 import { slugifyText } from '@/lib/slug'
 import { supabase } from '@/lib/supabase'
 
-type WorkspaceTab = 'database' | 'builder' | 'sheets'
+type WorkspaceTab = 'database' | 'sheets'
 
 export default function FormWorkspacePage() {
   const { id } = useParams<{ id: string }>()
@@ -396,29 +395,37 @@ export default function FormWorkspacePage() {
 
         {/* Mode Switcher Tabs */}
         <div className={`inline-flex rounded-full p-1 ${cardSurface}`}>
-          {[
-            { id: 'database' as const, label: `Database (${rows.length})`, icon: Database },
-            { id: 'builder' as const, label: 'Desain Form', icon: Pencil },
-            { id: 'sheets' as const, label: 'Google Sheets', icon: FileSpreadsheet },
-          ].map((t) => {
-            const Icon = t.icon
-            const active = tab === t.id
-            return (
-              <button
-                key={t.id}
-                type="button"
-                onClick={() => setTab(t.id)}
-                className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-semibold transition ${
-                  active
-                    ? 'bg-[#111315] text-white shadow-xs'
-                    : `${mutedText} hover:text-[#111315]`
-                }`}
-              >
-                <Icon size={13} />
-                {t.label}
-              </button>
-            )
-          })}
+          <button
+            type="button"
+            onClick={() => setTab('database')}
+            className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-semibold transition ${
+              tab === 'database'
+                ? 'bg-[#111315] text-white shadow-xs'
+                : `${mutedText} hover:text-[#111315]`
+            }`}
+          >
+            <Database size={13} />
+            Database ({rows.length})
+          </button>
+          <Link
+            to={routes.formEditor(form.id)}
+            className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-semibold transition ${mutedText} hover:text-[#111315]`}
+          >
+            <Pencil size={13} />
+            Desain Form
+          </Link>
+          <button
+            type="button"
+            onClick={() => setTab('sheets')}
+            className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-semibold transition ${
+              tab === 'sheets'
+                ? 'bg-[#111315] text-white shadow-xs'
+                : `${mutedText} hover:text-[#111315]`
+            }`}
+          >
+            <FileSpreadsheet size={13} />
+            Google Sheets
+          </button>
         </div>
       </div>
 
@@ -647,16 +654,6 @@ export default function FormWorkspacePage() {
         </div>
       )}
 
-      {/* ═══════════════ TAB 2: DESAIN FORM BUILDER ═══════════════ */}
-      {tab === 'builder' && (
-        <FormBuilderStudio
-          form={form}
-          onChange={setForm}
-          onSave={(next) => saveFormMeta(next)}
-          saving={saving}
-          dark={dark}
-        />
-      )}
 
       {/* ═══════════════ TAB 3: INTEGRASI GOOGLE SHEETS ═══════════════ */}
       {tab === 'sheets' && (
