@@ -2,7 +2,6 @@ import { useEffect, useState, type CSSProperties, type FormEvent } from 'react'
 import { Link } from 'react-router-dom'
 import {
   ArrowUpRight,
-  Award,
   Check,
   CheckCircle2,
   ChevronDown,
@@ -12,15 +11,15 @@ import {
   MapPin,
   MessageCircle,
   Send,
-  ShieldCheck,
   Sparkles,
   Star,
-  Zap,
 } from 'lucide-react'
 import { isSafeHttpOrRelativeUrl, safeYouTubeEmbedUrl } from '@/lib/safeUrl'
 import { supabase } from '@/lib/supabase'
 import { resolveResponsive, type BuilderWidget, type DeviceMode } from '../types'
 import TemplateWidgetsView from './TemplateWidgetsView'
+
+import { renderBuilderIcon } from './iconRegistry'
 
 interface FormFieldItem {
   id: string
@@ -37,25 +36,6 @@ function safeHref(raw: unknown): string {
   if (s.startsWith('#')) return s
   if (isSafeHttpOrRelativeUrl(s)) return s
   return '#'
-}
-
-function renderSmallIcon(name: string, size = 24) {
-  switch (name) {
-    case 'heart':
-      return <Heart size={size} className="fill-current" />
-    case 'check':
-      return <CheckCircle2 size={size} />
-    case 'shield':
-      return <ShieldCheck size={size} />
-    case 'zap':
-      return <Zap size={size} />
-    case 'award':
-      return <Award size={size} />
-    case 'star':
-      return <Star size={size} className="fill-current" />
-    default:
-      return <Sparkles size={size} />
-  }
 }
 
 export default function WidgetView({
@@ -310,7 +290,7 @@ export default function WidgetView({
             className="inline-flex items-center justify-center rounded-2xl p-3.5 text-[#111315] shadow-2xs"
             style={{ backgroundColor: String(p.badgeBg || 'var(--pb-accent)') }}
           >
-            {renderSmallIcon(String(p.iconName || 'sparkles'), Number(p.size) || 26)}
+            {renderBuilderIcon(String(p.iconName || 'sparkles'), Number(p.size) || 26)}
           </span>
         </div>
       )}
@@ -364,7 +344,7 @@ export default function WidgetView({
           {(Array.isArray(p.items) ? p.items : []).map((it: string, i: number) => (
             <li key={i} className="flex items-start gap-2.5 text-sm text-[#111315]">
               <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[#D9F95F] text-[#111315]">
-                <Check size={12} strokeWidth={3} />
+                {p.iconName ? renderBuilderIcon(String(p.iconName), 12) : <Check size={12} strokeWidth={3} />}
               </span>
               <span className="leading-relaxed">{it}</span>
             </li>

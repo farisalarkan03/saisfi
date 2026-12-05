@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { BookmarkPlus, Image as ImageIcon, Plus, Trash2 } from 'lucide-react'
 import { nanoid } from 'nanoid'
 import { SAISFI_DESIGN_TOKENS } from './tokens'
+import { BUILDER_ICON_OPTIONS } from './widgets/iconRegistry'
 import { usePageBuilderStore } from './store'
 import { resolveResponsive, type BuilderSection, type BuilderWidget, type ResponsiveValue } from './types'
 
@@ -972,17 +973,93 @@ function WidgetContentFields({
         </label>
       )
 
+    case 'icon':
+      return (
+        <div className="space-y-3">
+          <div className="space-y-1.5">
+            <span className="font-semibold">Pilih Icon</span>
+            <div className="grid grid-cols-7 gap-1.5">
+              {BUILDER_ICON_OPTIONS.map((opt) => {
+                const Icon = opt.icon
+                const active = (p.iconName || 'sparkles') === opt.id
+                return (
+                  <button
+                    key={opt.id}
+                    type="button"
+                    title={opt.label}
+                    onClick={() => onPatchProps({ iconName: opt.id })}
+                    className={`flex h-8 w-8 items-center justify-center rounded-xl border transition ${
+                      active
+                        ? 'border-[#111315] bg-[#D9F95F] text-[#111315] shadow-2xs'
+                        : 'border-black/10 bg-white text-neutral-600 hover:border-[#1E7AD2] hover:text-[#1E7AD2]'
+                    }`}
+                  >
+                    <Icon size={15} />
+                  </button>
+                )
+              })}
+            </div>
+          </div>
+          <label className="block space-y-1">
+            <span className="font-semibold">Ukuran Icon (px)</span>
+            <input
+              type="number"
+              min={14}
+              max={64}
+              value={p.size ?? 28}
+              onChange={(e) => onPatchProps({ size: Number(e.target.value) || 28 })}
+              className={inputCls}
+            />
+          </label>
+          <label className="block space-y-1">
+            <span className="font-semibold">Warna Latar Badge</span>
+            <input
+              type="color"
+              value={String(p.badgeBg || '#D9F95F').startsWith('#') ? String(p.badgeBg) : '#D9F95F'}
+              onChange={(e) => onPatchProps({ badgeBg: e.target.value })}
+              className="h-9 w-full cursor-pointer rounded-xl border border-neutral-200 bg-white p-1"
+            />
+          </label>
+        </div>
+      )
+
     case 'icon-list':
       return (
-        <label className="block space-y-1">
-          <span className="font-semibold">Daftar Poin (1 baris = 1 poin)</span>
-          <textarea
-            rows={5}
-            value={(Array.isArray(p.items) ? p.items : []).join('\n')}
-            onChange={(e) => onPatchProps({ items: e.target.value.split('\n').filter((x) => x.trim() !== '') })}
-            className={inputCls}
-          />
-        </label>
+        <div className="space-y-3">
+          <div className="space-y-1.5">
+            <span className="font-semibold">Icon Poin</span>
+            <div className="grid grid-cols-7 gap-1.5">
+              {BUILDER_ICON_OPTIONS.map((opt) => {
+                const Icon = opt.icon
+                const active = (p.iconName || 'check') === opt.id
+                return (
+                  <button
+                    key={opt.id}
+                    type="button"
+                    title={opt.label}
+                    onClick={() => onPatchProps({ iconName: opt.id })}
+                    className={`flex h-8 w-8 items-center justify-center rounded-xl border transition ${
+                      active
+                        ? 'border-[#111315] bg-[#D9F95F] text-[#111315] shadow-2xs'
+                        : 'border-black/10 bg-white text-neutral-600 hover:border-[#1E7AD2] hover:text-[#1E7AD2]'
+                    }`}
+                  >
+                    <Icon size={14} />
+                  </button>
+                )
+              })}
+            </div>
+          </div>
+          <label className="block space-y-1">
+            <span className="font-semibold">Daftar Poin (1 baris = 1 poin)</span>
+            <textarea
+              rows={5}
+              value={(Array.isArray(p.items) ? p.items : []).join('\n')}
+              onChange={(e) => onPatchProps({ items: e.target.value.split('\n').filter((x) => x.trim() !== '') })}
+              className={inputCls}
+            />
+          </label>
+        </div>
       )
 
     case 'icon-box':
