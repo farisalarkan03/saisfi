@@ -34,6 +34,7 @@ import AppLink from '@/components/AppLink'
 import { PAID_PLAN_LIST } from '@/lib/plans'
 
 import { FEATURED_TEMPLATES, TEMPLATE_CATALOG } from '@/templates'
+import Logo from '@/components/Logo'
 
 const ADMIN_WA = '6281234567890'
 
@@ -123,10 +124,7 @@ export default function InvitationLanding() {
             <div className="flex items-center justify-between rounded-2xl border border-white/50 bg-white/85 px-4 py-2.5 shadow-sm backdrop-blur-md">
               {/* Brand */}
               <Link to="/" className="flex items-center gap-2">
-                <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#D9F95F] text-[#111315] shadow-xs">
-                  <Heart size={16} className="fill-current" />
-                </span>
-                <span className="text-base font-extrabold tracking-tight text-[#111315]">SAISFI</span>
+                <Logo className="h-8" />
               </Link>
 
               {/* Desktop Links */}
@@ -409,7 +407,7 @@ export default function InvitationLanding() {
           <div className="flex flex-col justify-between overflow-hidden rounded-[26px] border border-neutral-100 bg-[#F7F9FC] p-6">
             <div>
               <div className="flex items-center justify-between">
-                <span className="text-sm font-extrabold tracking-tight">SAISFI</span>
+                <Logo className="h-5" />
                 <Link
                   to="/contoh"
                   className="flex h-8 w-8 items-center justify-center rounded-full bg-white text-[#111315] shadow-xs hover:bg-[#D9F95F]"
@@ -1354,10 +1352,7 @@ export default function InvitationLanding() {
         <div className="mx-auto max-w-6xl px-5 py-12">
           <div className="flex flex-col items-center justify-between gap-6 md:flex-row">
             <div className="flex items-center gap-2">
-              <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#D9F95F] text-[#111315]">
-                <Heart size={15} className="fill-current" />
-              </span>
-              <span className="text-lg font-extrabold tracking-tight">SAISFI</span>
+              <Logo className="h-8" />
             </div>
 
             <div className="flex flex-wrap items-center justify-center gap-6 text-xs font-medium text-neutral-500">

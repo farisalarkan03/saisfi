@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
-import { ArrowLeft, Blocks, Heart, Monitor, Smartphone, Sparkles, Tablet } from 'lucide-react'
+import { ArrowLeft, Blocks, Monitor, Smartphone, Sparkles, Tablet } from 'lucide-react'
 import InvitationRenderer from '@/components/InvitationRenderer'
 import PhoneFrame from '@/components/PhoneFrame'
 import PageRenderer from '@/pageBuilder/PageRenderer'
@@ -8,6 +8,7 @@ import { BUILTIN_PAGE_TEMPLATES } from '@/pageBuilder/presets'
 import type { DeviceMode, PageDocument } from '@/pageBuilder/types'
 import { TEMPLATE_CATALOG, styleOf } from '@/templates'
 import type { Section } from '@/types/sections'
+import Logo from '@/components/Logo'
 
 function buildDemoSections(templateId: string): Section[] {
   const tpl = styleOf(templateId)
@@ -177,10 +178,7 @@ export default function ExamplesPage() {
             <ArrowLeft size={15} /> Kembali ke Beranda
           </Link>
           <div className="flex items-center gap-2">
-            <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-[#D9F95F] text-[#111315]">
-              <Heart size={13} className="fill-current" />
-            </div>
-            <span className="text-lg font-extrabold tracking-tight">SAISFI</span>
+            <Logo className="h-7" />
           </div>
           <Link
             to={modeTab === 'halaman' ? '/admin/pages' : '/admin/login'}

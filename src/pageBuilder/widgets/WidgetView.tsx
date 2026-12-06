@@ -20,6 +20,7 @@ import { resolveResponsive, type BuilderWidget, type DeviceMode } from '../types
 import TemplateWidgetsView from './TemplateWidgetsView'
 
 import { renderBuilderIcon } from './iconRegistry'
+import Logo from '@/components/Logo'
 
 interface FormFieldItem {
   id: string
@@ -867,10 +868,7 @@ export default function WidgetView({
       {widget.type === 'saisfi-footer' && (
         <footer className="rounded-3xl border border-neutral-100 bg-white px-6 py-6 text-center text-xs text-neutral-500">
           <div className="mb-2 flex items-center justify-center gap-2">
-            <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-[#D9F95F] text-[#111315]">
-              <Heart size={13} className="fill-[#111315]" />
-            </span>
-            <span className="text-sm font-extrabold text-[#111315]">SAISFI</span>
+            <Logo className="h-7" />
           </div>
           <p>© {new Date().getFullYear()} {String(p.copyrightText || 'SAISFI')}</p>
         </footer>

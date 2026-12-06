@@ -1,7 +1,8 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
-import { ArrowUpRight, Menu, Sparkles } from 'lucide-react'
+import { ArrowUpRight, Menu } from 'lucide-react'
 import AppLink from '@/components/AppLink'
+import Logo from '@/components/Logo'
 
 export const SERIF = { fontFamily: "'Instrument Serif', 'Playfair Display', serif" }
 export const SANS = { fontFamily: "'Plus Jakarta Sans', sans-serif" }
@@ -43,11 +44,8 @@ export function SiteNav({ loggedIn }: { loggedIn: boolean }) {
   return (
     <div className="relative z-30 px-4 pt-4 sm:px-8 sm:pt-6 lg:px-12">
       <nav className="mx-auto flex max-w-6xl items-center justify-between gap-4">
-        <Link to="/" className="group flex shrink-0 items-center gap-2.5">
-          <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#D2F865] shadow-sm transition-transform group-hover:scale-105">
-            <Sparkles className="h-4 w-4 text-[#0B1115]" strokeWidth={2.5} />
-          </span>
-          <span className="text-lg font-extrabold tracking-tight text-white sm:text-xl">SAISFI</span>
+        <Link to="/" className="shrink-0" aria-label="SAISFI — Beranda">
+          <Logo variant="light" className="h-8 sm:h-9" />
         </Link>
 
         <div className="hidden items-center gap-7 text-[13px] font-semibold tracking-wide text-white/90 md:flex">
@@ -96,11 +94,8 @@ export function SiteFooter() {
     <footer className="border-t border-slate-200/80 bg-white">
       <div className="mx-auto max-w-6xl px-4 py-10 sm:px-6 lg:px-8">
         <div className="flex flex-col items-center justify-between gap-6 md:flex-row">
-          <Link to="/" className="flex items-center gap-2.5">
-            <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-[#D2F865]">
-              <Sparkles className="h-4 w-4 text-[#0B1115]" strokeWidth={2.4} />
-            </span>
-            <span className="text-lg font-extrabold tracking-tight text-slate-900">SAISFI</span>
+          <Link to="/" aria-label="SAISFI — Beranda">
+            <Logo className="h-8" />
           </Link>
           <div className="flex flex-wrap items-center justify-center gap-x-6 gap-y-2 text-sm font-medium text-slate-500">
             {NAV.map((n) => (

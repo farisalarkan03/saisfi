@@ -4,7 +4,6 @@ import {
   Blocks,
   ChevronDown,
   Globe,
-  Heart,
   HelpCircle,
   LayoutGrid,
   LogOut,
@@ -13,6 +12,7 @@ import {
   ShieldCheck,
   Sun,
 } from 'lucide-react'
+import Logo from '@/components/Logo'
 import { useDashboardTheme } from '@/hooks/useDashboardTheme'
 import { useProfile } from '@/hooks/useProfile'
 import { getAppRoutes, isSplitDomainMode, publicUrl, superAdminUrl } from '@/lib/domains'
@@ -94,11 +94,8 @@ export default function AdminLayout({
         <header className="flex items-center justify-between gap-2 sm:gap-3">
           {/* Brand */}
           <Link to={routes.invitations} className="flex min-w-0 items-center gap-2 sm:gap-2.5">
-            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#D9F95F] text-[#111315] shadow-sm sm:h-10 sm:w-10">
-              <Heart size={16} className="fill-[#111315] sm:h-[18px] sm:w-[18px]" />
-            </div>
             <div className="flex min-w-0 items-center gap-1.5">
-              <span className="text-base font-bold tracking-tight sm:text-lg">SAISFI</span>
+              <Logo className="h-7 sm:h-8" />
               <span className="truncate rounded-full bg-[#D9F95F] px-2 py-0.5 text-[10px] font-bold text-[#111315]">
                 {isSuperAdmin ? 'Admin' : 'Member'}
               </span>

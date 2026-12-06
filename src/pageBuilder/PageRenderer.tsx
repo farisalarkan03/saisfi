@@ -1,11 +1,11 @@
 import type { CSSProperties } from 'react'
 import { Link } from 'react-router-dom'
-import { Heart } from 'lucide-react'
 import { appUrl, isSplitDomainMode } from '@/lib/domains'
 import { isSafeHttpOrRelativeUrl } from '@/lib/safeUrl'
 import { BUILDER_ROOT_CSS_VARS, sanitizeCustomCss } from './tokens'
 import { resolveResponsive, type BuilderSection, type DeviceMode, type PageDocument, type PageSettings } from './types'
 import WidgetView from './widgets/WidgetView'
+import Logo from '@/components/Logo'
 
 export function ShapeDivider({ kind, flip }: { kind?: 'none' | 'wave' | 'curve'; flip?: boolean }) {
   if (!kind || kind === 'none') return null
@@ -74,10 +74,7 @@ export default function PageRenderer({
         <header className="sticky top-0 z-30 border-b border-black/[0.04] bg-white/92 backdrop-blur-md">
           <div className="mx-auto flex max-w-6xl items-center justify-between px-5 py-3">
             <Link to="/" className="flex items-center gap-2">
-              <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#D9F95F] text-[#111315]">
-                <Heart size={15} className="fill-[#111315]" />
-              </span>
-              <span className="text-base font-extrabold tracking-tight text-[#111315]">SAISFI</span>
+              <Logo className="h-8" />
             </Link>
             <div className="flex items-center gap-2">
               <Link

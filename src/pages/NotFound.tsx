@@ -1,6 +1,7 @@
 import { Link, useLocation, useNavigate } from 'react-router-dom'
-import { ArrowLeft, ArrowUpRight, Compass, Heart, Home, Sparkles } from 'lucide-react'
+import { ArrowLeft, ArrowUpRight, Compass, Home, Sparkles } from 'lucide-react'
 import { appUrl, isSplitDomainMode } from '@/lib/domains'
+import Logo from '@/components/Logo'
 
 const EDITORIAL_SERIF = { fontFamily: "'Playfair Display', Georgia, serif" }
 
@@ -28,10 +29,7 @@ export default function NotFound({
       <header className="relative z-10 mx-auto w-full max-w-4xl">
         <div className="flex items-center justify-between rounded-2xl border border-black/[0.04] bg-white/95 px-4 py-2.5 shadow-[0_2px_14px_rgba(0,0,0,0.03)] backdrop-blur-md">
           <Link to="/" className="flex items-center gap-2">
-            <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#D9F95F] text-[#111315] shadow-2xs">
-              <Heart size={15} className="fill-[#111315]" />
-            </span>
-            <span className="text-base font-extrabold tracking-tight">SAISFI</span>
+            <Logo className="h-8" />
           </Link>
 
           <div className="flex items-center gap-2">
