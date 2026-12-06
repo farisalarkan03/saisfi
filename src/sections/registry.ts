@@ -208,8 +208,8 @@ export const sectionRegistry: { [K in SectionType]: SectionDef<K> } = {
     singleton: true,
     requiredPlan: 'silver',
     defaultProps: {
-      url: '/audio/romantic-piano.m4a',
-      title: 'Romantic Piano',
+      url: '/media/presets/audio/barakah-harmony.mp3',
+      title: 'Barakah Harmony',
       autoplay: true,
     },
     Render: Music,

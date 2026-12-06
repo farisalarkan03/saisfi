@@ -174,7 +174,7 @@ export function MusicEditor({
         label="Judul Lagu"
         value={props.title}
         onChange={(title) => onChange({ title })}
-        placeholder="contoh: Romantic Piano"
+        placeholder="contoh: Barakah Harmony"
       />
 
       {/* Custom Upload MP3 (khusus Platinum) */}
