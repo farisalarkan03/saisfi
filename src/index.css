@@ -1,5 +1,8 @@
 @import "tailwindcss";
 
+/* Varian dark: mengikuti kelas .dash-dark (toggle dashboard), bukan preferensi OS */
+@custom-variant dark (&:where(.dash-dark, .dash-dark *));
+
 :root {
   color-scheme: light;
 }
@@ -168,3 +171,60 @@
     transition-duration: 0.01s !important;
   }
 }
+
+/* ==========================================================================
+   Mode gelap dashboard (app + admin + superadmin).
+   Memetakan utilitas "terang" ke palet gelap. Area pratinjau (.dash-keep:
+   PhoneFrame, QR) dikecualikan agar tampilan undangan tetap asli.
+   ========================================================================== */
+.dash-dark {
+  color-scheme: dark;
+  --d-surface: #181a20;
+  --d-surface-2: #1f222a;
+  --d-surface-3: #272a33;
+  --d-line: rgba(255, 255, 255, 0.1);
+  --d-line-strong: rgba(255, 255, 255, 0.18);
+}
+
+.dash-dark :is(.bg-white, .bg-white\/80, .bg-white\/50):not(.dash-keep, .dash-keep *) { background-color: var(--d-surface); }
+.dash-dark :is(.bg-neutral-50, .bg-neutral-50\/80, .bg-slate-100, .bg-\[\#F6F8FB\]):not(.dash-keep *) { background-color: var(--d-surface-2); }
+.dash-dark :is(.bg-neutral-100, .bg-neutral-100\/80, .bg-black\/5):not(.dash-keep *) { background-color: var(--d-surface-3); }
+.dash-dark :is(.bg-neutral-200, .bg-neutral-200\/70):not(.dash-keep *) { background-color: #343843; }
+
+.dash-dark :is(.text-neutral-900, .text-neutral-800, .text-\[\#111315\]):not(.dash-keep *, .bg-\[\#D9F95F\], .bg-\[\#D9F95F\] *) { color: #f4f4f5; }
+.dash-dark :is(.text-neutral-700, .text-slate-700):not(.dash-keep *) { color: #d4d4d8; }
+.dash-dark :is(.text-neutral-600, .text-neutral-500):not(.dash-keep *) { color: #a1a1aa; }
+.dash-dark :is(.text-neutral-400):not(.dash-keep *) { color: #8b8d97; }
+
+.dash-dark :is(.border-neutral-100, .border-neutral-200, .border-neutral-200\/60, .border-neutral-200\/80, .border-neutral-200\/90, .border-black\/\[0\.03\], .border-black\/\[0\.04\], .border-black\/\[0\.05\], .border-black\/\[0\.06\], .border-black\/5, .border-black\/10):not(.dash-keep *) { border-color: var(--d-line); }
+.dash-dark :is(.border-neutral-300, .border-neutral-300\/90, .border-slate-300, .border-black\/15):not(.dash-keep *) { border-color: var(--d-line-strong); }
+.dash-dark .divide-neutral-100 > :not(:last-child) { border-color: var(--d-line); }
+
+.dash-dark :is(.hover\:bg-neutral-50, .hover\:bg-neutral-100, .hover\:bg-black\/5):hover { background-color: rgba(255, 255, 255, 0.08); }
+.dash-dark :is(.hover\:text-\[\#111315\], .hover\:text-neutral-700, .hover\:text-neutral-900):hover { color: #ffffff; }
+
+/* Tombol solid gelap -> lime agar tetap terbaca di atas latar gelap */
+.dash-dark :is(.bg-\[\#111315\], .bg-neutral-900, .bg-neutral-800):not(.dash-keep *) {
+  background-color: #d9f95f;
+  color: #111315;
+}
+.dash-dark :is(.border-neutral-900):not(.dash-keep *) { border-color: #d9f95f; }
+
+/* Form */
+.dash-dark :is(input, textarea, select):not(.dash-keep *) { color-scheme: dark; }
+.dash-dark :is(input, textarea, select):not(.dash-keep *)::placeholder { color: #71717a; }
+.dash-dark :is(input:not([type='checkbox'], [type='radio'], [type='range'], [type='color']), textarea, select):not(.dash-keep *) {
+  color: #f4f4f5;
+}
+
+/* Kotak status berwarna pastel -> versi gelap transparan */
+.dash-dark :is(.bg-emerald-50, .bg-emerald-100):not(.dash-keep *) { background-color: rgba(16, 185, 129, 0.14); }
+.dash-dark :is(.bg-red-50, .bg-rose-50, .bg-rose-100, .bg-rose-50\/40):not(.dash-keep *) { background-color: rgba(244, 63, 94, 0.14); }
+.dash-dark :is(.bg-amber-50, .bg-amber-100):not(.dash-keep *) { background-color: rgba(245, 158, 11, 0.14); }
+.dash-dark :is(.text-emerald-700, .text-emerald-800):not(.dash-keep *) { color: #6ee7b7; }
+.dash-dark :is(.text-red-700, .text-rose-700, .text-rose-800):not(.dash-keep *) { color: #fda4af; }
+.dash-dark :is(.text-amber-800, .text-amber-900):not(.dash-keep *) { color: #fcd34d; }
+.dash-dark :is(.border-emerald-200):not(.dash-keep *) { border-color: rgba(16, 185, 129, 0.3); }
+.dash-dark :is(.border-rose-200, .border-rose-400):not(.dash-keep *) { border-color: rgba(244, 63, 94, 0.35); }
+.dash-dark :is(.border-amber-200, .border-amber-300):not(.dash-keep *) { border-color: rgba(245, 158, 11, 0.35); }
+.dash-dark :is(.hover\:bg-rose-100, .hover\:bg-rose-50\/80):hover { background-color: rgba(244, 63, 94, 0.22); }

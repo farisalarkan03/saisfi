@@ -1,6 +1,6 @@
 /**
  * Logo SAISFI (wordmark + ikon). `variant="light"` = putih, untuk latar gelap / hero biru.
- * Ukur lewat className tinggi, mis. "h-8". Berkas: public/logo.svg & public/logo-white.svg.
+ * Di dashboard mode gelap, kirim `variant="light"`. Ukur lewat className tinggi, mis. "h-8". Berkas: public/logo.svg & public/logo-white.svg.
  */
 export default function Logo({
   variant = 'dark',

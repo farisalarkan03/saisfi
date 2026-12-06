@@ -371,7 +371,7 @@ export default function BuilderPage() {
   const subSurface = dark ? 'bg-[#111217]' : 'bg-[#F6F8FB]'
 
   return (
-    <div className={`flex h-dvh flex-col transition-colors duration-200 ${shellBg}`}>
+    <div className={`flex h-dvh flex-col transition-colors duration-200 ${dark ? 'dash-dark' : ''} ${shellBg}`}>
       {/* TOP FLOATING FINEXY BAR */}
       <header className="shrink-0 px-2.5 pt-2.5 sm:px-4 sm:pt-3">
         <div className={`flex items-center justify-between gap-2 rounded-2xl px-2.5 py-2 lg:rounded-full lg:px-3 ${pillBg}`}>

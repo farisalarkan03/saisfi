@@ -18,7 +18,7 @@ export default function QrPassCard({
   }, [qrToken])
 
   return (
-    <section className="px-6 py-8 text-center">
+    <section className="dash-keep px-6 py-8 text-center">
       <div
         className="inv-surface mx-auto max-w-xs p-5 shadow-xs"
         style={{ border: '1px solid color-mix(in srgb, var(--c-primary) 25%, transparent)' }}

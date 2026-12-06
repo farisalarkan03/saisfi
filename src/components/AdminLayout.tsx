@@ -88,14 +88,14 @@ export default function AdminLayout({
   const mutedText = dark ? 'text-zinc-400' : 'text-neutral-500'
 
   return (
-    <div className={`min-h-dvh overflow-x-hidden transition-colors duration-200 ${shellBg}`}>
+    <div className={`min-h-dvh overflow-x-hidden transition-colors duration-200 ${dark ? 'dash-dark' : ''} ${shellBg}`}>
       <div className="mx-auto max-w-[1440px] px-3 pt-3 pb-24 sm:px-6 sm:py-5 lg:pb-6">
         {/* TOP FLOATING FINEXY BAR */}
         <header className="flex items-center justify-between gap-2 sm:gap-3">
           {/* Brand */}
           <Link to={routes.invitations} className="flex min-w-0 items-center gap-2 sm:gap-2.5">
             <div className="flex min-w-0 items-center gap-1.5">
-              <Logo className="h-7 sm:h-8" />
+              <Logo variant={dark ? 'light' : 'dark'} className="h-7 sm:h-8" />
             </div>
           </Link>
 
@@ -117,7 +117,7 @@ export default function AdminLayout({
                   to={item.to}
                   className={`inline-flex items-center gap-1.5 rounded-full px-4 py-1.5 text-xs font-medium transition ${item.match
                     ? dark
-                      ? 'bg-white text-neutral-900 shadow-xs'
+                      ? 'bg-[#F4F4F5] text-[#111315] shadow-xs'
                       : 'bg-[#111315] text-white shadow-xs'
                     : `${mutedText} hover:text-emerald-600`
                     }`}
@@ -251,7 +251,7 @@ export default function AdminLayout({
                   const Icon = item.icon
                   const cls = `flex h-10 w-10 items-center justify-center rounded-full transition ${item.match
                     ? dark
-                      ? 'bg-white text-neutral-900 shadow-sm'
+                      ? 'bg-[#F4F4F5] text-[#111315] shadow-sm'
                       : 'bg-[#111315] text-white shadow-sm'
                     : `${mutedText} hover:bg-black/5`
                     }`
@@ -305,7 +305,7 @@ export default function AdminLayout({
                 <h1 className="text-2xl font-bold tracking-tight">{title}</h1>
               </div>
             )}
-            <div className={dark ? 'text-neutral-900' : ''}>{children}</div>
+            <div>{children}</div>
           </main>
         </div>
       </div>
@@ -319,7 +319,7 @@ export default function AdminLayout({
             const Icon = item.icon
             const cls = `flex h-11 w-11 items-center justify-center rounded-full transition ${item.match
               ? dark
-                ? 'bg-white text-neutral-900 shadow-sm'
+                ? 'bg-[#F4F4F5] text-[#111315] shadow-sm'
                 : 'bg-[#111315] text-white shadow-sm'
               : `${mutedText} hover:bg-black/5`
               }`

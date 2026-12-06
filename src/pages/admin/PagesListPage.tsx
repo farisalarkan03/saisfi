@@ -322,7 +322,7 @@ export default function PagesListPage() {
               onClick={() => setStatusFilter(tab.id)}
               className={`rounded-full px-3.5 py-1.5 text-xs font-semibold transition ${
                 statusFilter === tab.id
-                  ? 'bg-[#111315] text-white dark:bg-[#D9F95F] dark:text-[#111315]'
+                  ? (dark ? 'bg-[#D9F95F] text-[#111315]' : 'bg-[#111315] text-white')
                   : `${mutedText} hover:bg-neutral-100 dark:hover:bg-white/5`
               }`}
             >
@@ -582,7 +582,7 @@ export default function PagesListPage() {
       {/* MODAL: PRATINJAU PENUH TEMPLATE */}
       {quickPreviewTpl && 'sections' in quickPreviewTpl.content && (
         <div className="fixed inset-0 z-[70] flex items-center justify-center bg-black/65 p-3 backdrop-blur-xs sm:p-5">
-          <div className="flex h-[92dvh] w-full max-w-5xl flex-col overflow-hidden rounded-[28px] bg-white text-[#111315] shadow-2xl">
+          <div className="flex h-[92dvh] w-full max-w-5xl flex-col overflow-hidden rounded-[28px] bg-white text-neutral-900 shadow-2xl">
             <div className="flex flex-wrap items-center justify-between gap-2 border-b border-neutral-200 px-5 py-3.5">
               <div>
                 <span className="rounded-full bg-[#D9F95F] px-2.5 py-0.5 text-[10px] font-bold text-[#111315]">

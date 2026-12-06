@@ -55,7 +55,7 @@ export function MonthlyStackedChart({
               {isHovered && (
                 <div
                   className={`pointer-events-none absolute -top-2 z-20 w-max rounded-xl px-2.5 py-1.5 text-[10px] shadow-lg ${
-                    dark ? 'bg-white text-neutral-900' : 'bg-[#111315] text-white'
+                    dark ? 'bg-[#F4F4F5] text-[#111315]' : 'bg-[#111315] text-white'
                   }`}
                 >
                   <p className="font-semibold">{item.label}</p>
