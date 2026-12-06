@@ -1,4 +1,3 @@
-import { useState } from 'react'
 import { Crown, Gem } from 'lucide-react'
 import type { PaidPlanCode } from '@/lib/plans'
 
@@ -26,15 +25,12 @@ export function PlanBadge({ required }: { required: PaidPlanCode }) {
 }
 
 const GEM_COLOR: Record<PaidPlanCode, string> = {
-  silver: 'text-slate-500',
+  silver: 'text-slate-400',
   gold: 'text-amber-500',
   platinum: 'text-violet-500',
 }
 
-/**
- * Penanda premium ringkas: label fitur + ikon permata kecil di ujungnya.
- * Ketuk permata untuk melihat paket yang dibutuhkan (bekerja di layar sentuh).
- */
+/** Penanda premium: nama fitur + ikon permata kecil berwarna sesuai paket (tanpa teks). */
 export function PlanLockBanner({
   required,
   featureName,
@@ -44,36 +40,16 @@ export function PlanLockBanner({
   featureName: string
   onUpgrade?: () => void
 }) {
-  const [open, setOpen] = useState(false)
+  const gem = <Gem size={14} className={`shrink-0 ${GEM_COLOR[required]}`} aria-label={`Paket ${PLAN_LABEL[required]}`} />
   return (
-    <div className="text-xs text-neutral-700">
-      <button
-        type="button"
-        onClick={() => setOpen((v) => !v)}
-        aria-expanded={open}
-        className="inline-flex min-h-8 items-center gap-1.5 font-semibold"
-      >
-        <span>{featureName}</span>
-        <span className={`inline-flex items-center gap-0.5 rounded-full border px-1.5 py-0.5 ${BADGE_STYLE[required]}`}>
-          <Gem size={11} className={GEM_COLOR[required]} />
-          <span className="text-[10px] font-bold uppercase">{PLAN_LABEL[required]}+</span>
-        </span>
-      </button>
-      {open && (
-        <div className="mt-1 flex items-start justify-between gap-2 rounded-lg bg-neutral-100 px-2.5 py-2 text-[11px] text-neutral-600">
-          <p>
-            Bisa dicoba di preview, aktif di undangan publik mulai paket {PLAN_LABEL[required]}.
-          </p>
-          {onUpgrade && (
-            <button
-              type="button"
-              onClick={onUpgrade}
-              className="shrink-0 rounded-full bg-[#111315] px-2.5 py-1 font-semibold text-white"
-            >
-              Upgrade
-            </button>
-          )}
-        </div>
+    <div className="inline-flex items-center gap-1.5 text-xs font-semibold text-neutral-700">
+      <span>{featureName}</span>
+      {onUpgrade ? (
+        <button type="button" onClick={onUpgrade} className="inline-flex p-1">
+          {gem}
+        </button>
+      ) : (
+        gem
       )}
     </div>
   )

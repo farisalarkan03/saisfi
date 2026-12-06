@@ -27,9 +27,11 @@ import {
   Palette,
   Plus,
   QrCode,
+  Redo2,
   ShieldCheck,
   Sun,
   Trash2,
+  Undo2,
   Users,
   X,
 } from 'lucide-react'
@@ -78,6 +80,10 @@ export default function BuilderPage() {
     applyTemplate,
     setSaving,
     markSaved,
+    undo,
+    redo,
+    past,
+    future,
   } = useBuilder()
 
   const [ownerId, setOwnerId] = useState<string | null>(null)
@@ -95,6 +101,22 @@ export default function BuilderPage() {
   const [publishing, setPublishing] = useState(false)
   const [paymentBanner, setPaymentBanner] = useState<{ kind: 'pending' | 'paid'; text: string } | null>(null)
   const [paymentReceipt, setPaymentReceipt] = useState<PaymentReceipt | null>(null)
+
+  // Pintasan keyboard undo/redo (field teks tetap memakai undo bawaan browser)
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (!(e.metaKey || e.ctrlKey) || e.altKey) return
+      const k = e.key.toLowerCase()
+      if (k !== 'z' && k !== 'y') return
+      const t = e.target as HTMLElement | null
+      if (t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.tagName === 'SELECT' || t.isContentEditable)) return
+      e.preventDefault()
+      if (k === 'y' || e.shiftKey) redo()
+      else undo()
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [undo, redo])
 
   // Cek status pembayaran otomatis saat kembali dari Fintar Checkout (?payment=return&order=...)
   useEffect(() => {
@@ -434,7 +456,26 @@ export default function BuilderPage() {
           </div>
 
           {/* Kanan Mobile (< lg): 1 tombol utama + menu titik tiga agar tidak bertumpuk */}
-          <div className="flex shrink-0 items-center gap-1.5 lg:hidden">
+          <div className="flex shrink-0 items-center gap-1 lg:hidden">
+            <button
+              type="button"
+              onClick={undo}
+              disabled={past.length === 0}
+              className={`flex h-9 w-9 items-center justify-center rounded-full transition disabled:opacity-30 ${subSurface}`}
+              aria-label="Urungkan"
+            >
+              <Undo2 size={16} />
+            </button>
+            {future.length > 0 && (
+              <button
+                type="button"
+                onClick={redo}
+                className={`flex h-9 w-9 items-center justify-center rounded-full transition ${subSurface}`}
+                aria-label="Ulangi"
+              >
+                <Redo2 size={16} />
+              </button>
+            )}
             <button
               type="button"
               disabled={publishing}
@@ -467,6 +508,24 @@ export default function BuilderPage() {
 
           {/* Kanan Desktop (lg+): Semua aksi dalam 1 baris */}
           <div className="hidden shrink-0 items-center gap-1.5 lg:flex">
+            <button
+              type="button"
+              onClick={undo}
+              disabled={past.length === 0}
+              title="Urungkan (Ctrl+Z)"
+              className={`flex h-8 w-8 items-center justify-center rounded-full disabled:opacity-30 ${subSurface}`}
+            >
+              <Undo2 size={14} />
+            </button>
+            <button
+              type="button"
+              onClick={redo}
+              disabled={future.length === 0}
+              title="Ulangi (Ctrl+Shift+Z)"
+              className={`flex h-8 w-8 items-center justify-center rounded-full disabled:opacity-30 ${subSurface}`}
+            >
+              <Redo2 size={14} />
+            </button>
             <button
               type="button"
               onClick={() => setDark(!dark)}
