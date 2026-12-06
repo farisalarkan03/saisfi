@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { BookmarkPlus, Image as ImageIcon, Plus, Trash2 } from 'lucide-react'
 import { nanoid } from 'nanoid'
 import { SAISFI_DESIGN_TOKENS } from './tokens'
-import { BUILDER_ICON_OPTIONS } from './widgets/iconRegistry'
+import { BUILDER_BRAND_LOGOS, BUILDER_ICON_OPTIONS } from './widgets/iconRegistry'
 import { usePageBuilderStore } from './store'
 import { resolveResponsive, type BuilderSection, type BuilderWidget, type ResponsiveValue } from './types'
 
@@ -1000,6 +1000,29 @@ function WidgetContentFields({
               })}
             </div>
           </div>
+          <div className="space-y-1.5">
+            <span className="font-semibold">Logo Brand &amp; Tech</span>
+            <div className="grid grid-cols-7 gap-1.5">
+              {BUILDER_BRAND_LOGOS.map((opt) => {
+                const active = (p.iconName || 'sparkles') === opt.id
+                return (
+                  <button
+                    key={opt.id}
+                    type="button"
+                    title={opt.label}
+                    onClick={() => onPatchProps({ iconName: opt.id })}
+                    className={`flex h-8 w-8 items-center justify-center rounded-xl border transition ${
+                      active
+                        ? 'border-[#111315] bg-[#D9F95F] text-[#111315] shadow-2xs'
+                        : 'border-black/10 bg-white text-neutral-600 hover:border-[#1E7AD2] hover:text-[#1E7AD2]'
+                    }`}
+                  >
+                    {opt.svg(15)}
+                  </button>
+                )
+              })}
+            </div>
+          </div>
           <label className="block space-y-1">
             <span className="font-semibold">Ukuran Icon (px)</span>
             <input
@@ -1045,6 +1068,24 @@ function WidgetContentFields({
                     }`}
                   >
                     <Icon size={14} />
+                  </button>
+                )
+              })}
+              {BUILDER_BRAND_LOGOS.map((opt) => {
+                const active = (p.iconName || 'check') === opt.id
+                return (
+                  <button
+                    key={opt.id}
+                    type="button"
+                    title={opt.label}
+                    onClick={() => onPatchProps({ iconName: opt.id })}
+                    className={`flex h-8 w-8 items-center justify-center rounded-xl border transition ${
+                      active
+                        ? 'border-[#111315] bg-[#D9F95F] text-[#111315] shadow-2xs'
+                        : 'border-black/10 bg-white text-neutral-600 hover:border-[#1E7AD2] hover:text-[#1E7AD2]'
+                    }`}
+                  >
+                    {opt.svg(14)}
                   </button>
                 )
               })}
