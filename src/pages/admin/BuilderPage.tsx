@@ -1339,6 +1339,7 @@ export default function BuilderPage() {
           invitationTitle={draft.title}
           invitationSlug={draft.slug}
           currentPlan={draft.plan_code}
+          usedFeatures={detectPremiumUsage(draft)}
           onClose={() => setShowUpgradeModal(false)}
           onPaid={(plan) => {
             patchDraft({ plan_code: plan, revision_limit: plan === 'silver' ? 3 : null })

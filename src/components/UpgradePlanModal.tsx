@@ -13,6 +13,8 @@ import {
   X,
 } from 'lucide-react'
 import { PaymentSuccessCard, type PaymentReceipt } from '@/components/PaymentSuccess'
+import { PlanBadge } from '@/components/PlanGateNotice'
+import { planCovers, type PremiumUse } from '@/lib/premiumUsage'
 import { PAID_PLAN_LIST, formatRupiah, getPlan, type PaidPlanCode, type PlanCode } from '@/lib/plans'
 import { supabase } from '@/lib/supabase'
 
@@ -67,6 +69,7 @@ export default function UpgradePlanModal({
   invitationTitle,
   invitationSlug,
   currentPlan,
+  usedFeatures = [],
   onClose,
   onPaid,
 }: {
@@ -74,13 +77,17 @@ export default function UpgradePlanModal({
   invitationTitle: string
   invitationSlug: string
   currentPlan: PlanCode
+  usedFeatures?: PremiumUse[]
   onClose: () => void
   onPaid?: (plan: PaidPlanCode) => void
 }) {
   const [step, setStep] = useState<Step>('form')
-  const [selected, setSelected] = useState<PaidPlanCode>(
-    currentPlan === 'silver' ? 'gold' : currentPlan === 'gold' ? 'platinum' : 'gold',
-  )
+  const [selected, setSelected] = useState<PaidPlanCode>(() => {
+    // Rekomendasi: paket terendah yang mencakup semua fitur premium yang dipakai
+    const need = PAID_PLAN_LIST.find((p) => usedFeatures.every((u) => planCovers(p.code, u.required)))
+    if (need && usedFeatures.length > 0) return need.code as PaidPlanCode
+    return currentPlan === 'silver' ? 'gold' : currentPlan === 'gold' ? 'platinum' : 'gold'
+  })
   const [serviceMode, setServiceMode] = useState<'self_service' | 'done_for_you'>('self_service')
   const [method, setMethod] = useState<Method>('qris')
   const [note, setNote] = useState('')
@@ -98,6 +105,15 @@ export default function UpgradePlanModal({
   const [qrString, setQrString] = useState<string | null>(null)
   const [qrDataUrl, setQrDataUrl] = useState<string | null>(null)
   const [receipt, setReceipt] = useState<PaymentReceipt | null>(null)
+
+  // Catatan pesanan: sertakan daftar fitur premium agar admin tahu yang dipakai
+  const buildNote = () => {
+    const parts = [note.trim()]
+    if (usedFeatures.length > 0) {
+      parts.push(`Fitur dipakai: ${usedFeatures.map((u) => `${u.label} (${u.required})`).join(', ')}`)
+    }
+    return parts.filter(Boolean).join('\n') || null
+  }
 
   const planObj = PAID_PLAN_LIST.find((p) => p.code === selected)!
   const referralActive = referral?.valid ? referral : null
@@ -193,7 +209,7 @@ export default function UpgradePlanModal({
       p_invitation_id: invitationId,
       p_plan_code: selected,
       p_service_mode: serviceMode,
-      p_customer_note: note.trim() || null,
+      p_customer_note: buildNote(),
       p_referral_code: referralActive?.code ?? null,
     })
     if (err) throw new Error(err.message)
@@ -357,6 +373,35 @@ export default function UpgradePlanModal({
                 Undangan: <strong className="text-[#111315]">{invitationTitle}</strong>
                 <span className="font-mono"> /{invitationSlug}</span>
               </p>
+
+              {/* Fitur premium yang dipakai di undangan */}
+              {usedFeatures.length > 0 && (
+                <section>
+                  <p className="mb-2 text-xs font-bold text-[#111315]">Fitur Premium yang Kamu Pakai</p>
+                  <ul className="space-y-1.5">
+                    {usedFeatures.map((u) => {
+                      const ok = planCovers(selected, u.required)
+                      return (
+                        <li
+                          key={u.label}
+                          className="flex items-center justify-between gap-2 rounded-xl bg-[#F6F8FB] px-3 py-2 text-[11px]"
+                        >
+                          <span className="min-w-0 flex-1 font-medium text-neutral-800">{u.label}</span>
+                          <PlanBadge required={u.required} />
+                          <span className={ok ? 'text-emerald-600' : 'text-rose-500'}>
+                            {ok ? <Check size={14} /> : <X size={14} />}
+                          </span>
+                        </li>
+                      )
+                    })}
+                  </ul>
+                  {usedFeatures.some((u) => !planCovers(selected, u.required)) && (
+                    <p className="mt-2 rounded-xl bg-rose-50 px-3 py-2 text-[11px] text-rose-600">
+                      Paket {planObj.name} belum mencakup fitur bertanda silang, fitur itu tidak aktif di undangan publik. Pilih paket yang lebih tinggi untuk mengaktifkannya.
+                    </p>
+                  )}
+                </section>
+              )}
 
               {/* Pilih paket */}
               <section>
