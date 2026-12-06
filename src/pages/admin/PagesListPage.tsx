@@ -10,7 +10,6 @@ import {
   Copy,
   Download,
   ExternalLink,
-  Eye,
   FileSpreadsheet,
   FolderHeart,
   Inbox,
