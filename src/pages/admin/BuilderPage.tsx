@@ -24,6 +24,7 @@ import {
   Layers,
   Moon,
   MoreVertical,
+  Palette,
   Plus,
   QrCode,
   ShieldCheck,
@@ -53,7 +54,7 @@ import type { InvitationRow, TemplateRow } from '@/types/db'
 import { MetaSchema, SectionSchema, ThemeSchema, type Section } from '@/types/sections'
 
 type RightTab = 'section' | 'theme' | 'template' | 'seo'
-type MobilePane = 'sections' | 'preview' | 'editor'
+type MobilePane = 'sections' | 'preview' | 'editor' | 'design'
 
 export default function BuilderPage() {
   const { id } = useParams<{ id: string }>()
@@ -606,7 +607,7 @@ export default function BuilderPage() {
           {showAddMenu && (
             <div className={`border-b p-3 ${dark ? 'border-white/10 bg-[#111217]' : 'border-neutral-100 bg-[#F6F8FB]'}`}>
               <p className="mb-2 text-[11px] font-medium text-neutral-500">Pilih section untuk ditambahkan:</p>
-              <div className="grid grid-cols-1 gap-1.5">
+              <div className="grid max-h-[45dvh] grid-cols-2 gap-1.5 overflow-y-auto lg:max-h-none lg:grid-cols-1">
                 {sectionTypeList.map((def) => {
                   const disabled = Boolean(def.singleton && draft.sections.some((s) => s.type === def.type))
                   return (
@@ -620,7 +621,7 @@ export default function BuilderPage() {
                         setShowAddMenu(false)
                         if (mobilePane === 'sections') setMobilePane('editor')
                       }}
-                      className={`flex items-center justify-between gap-1.5 rounded-xl border px-3 py-2 text-left text-xs transition disabled:opacity-40 ${
+                      className={`flex min-h-11 items-center justify-between gap-1.5 rounded-xl border px-3 py-2 text-left text-xs transition disabled:opacity-40 lg:min-h-0 ${
                         dark
                           ? 'border-white/10 bg-[#181A20] text-zinc-200 hover:border-emerald-600'
                           : 'border-neutral-200 bg-white text-neutral-700 hover:border-emerald-600'
@@ -671,6 +672,16 @@ export default function BuilderPage() {
               preview
             />
           </PhoneFrame>
+          <button
+            type="button"
+            onClick={() => {
+              setRightTab('section')
+              setMobilePane('editor')
+            }}
+            className="sticky bottom-2 z-10 float-right mt-3 inline-flex h-11 items-center gap-2 rounded-full bg-[#D9F95F] px-4 text-xs font-bold text-[#111315] shadow-lg active:scale-95 lg:hidden"
+          >
+            <SlidersHorizontal size={15} /> Edit Section
+          </button>
         </main>
 
         {/* KANAN: Editor Properti */}
@@ -678,11 +689,17 @@ export default function BuilderPage() {
           className={clsx(
             'flex min-h-0 flex-col overflow-hidden rounded-[24px]',
             cardBg,
-            mobilePane === 'editor' ? 'flex' : 'hidden lg:flex',
+            mobilePane === 'editor' || mobilePane === 'design' ? 'flex' : 'hidden lg:flex',
           )}
         >
           <div className={`border-b p-2 sm:p-2.5 ${dark ? 'border-white/10' : 'border-neutral-100'}`}>
-            <div className={`grid grid-cols-4 gap-1 rounded-full p-1 text-[11px] font-medium sm:text-xs ${subSurface}`}>
+            <div
+              className={clsx(
+                'grid-cols-4 gap-1 rounded-full p-1 text-[11px] font-medium sm:text-xs',
+                mobilePane === 'editor' ? 'hidden lg:grid' : 'grid',
+                subSurface,
+              )}
+            >
               {(
                 [
                   ['section', 'Section'],
@@ -696,7 +713,8 @@ export default function BuilderPage() {
                   type="button"
                   onClick={() => setRightTab(key)}
                   className={clsx(
-                    'truncate rounded-full px-1 py-2 text-center transition sm:py-1.5',
+                    'min-h-10 truncate rounded-full px-1 py-2 text-center transition sm:py-1.5 lg:min-h-0',
+                    key === 'section' && 'hidden lg:block',
                     rightTab === key
                       ? dark
                         ? 'bg-white font-semibold text-neutral-900 shadow-xs'
@@ -710,8 +728,8 @@ export default function BuilderPage() {
             </div>
 
             {/* Quick Section Switcher khusus Mobile agar mudah pindah section tanpa bolak-balik tab */}
-            {rightTab === 'section' && draft.sections.length > 0 && (
-              <div className="mt-2 flex items-center gap-1.5 overflow-x-auto pb-0.5 lg:hidden">
+            {rightTab === 'section' && mobilePane === 'editor' && draft.sections.length > 0 && (
+              <div className="mt-0 flex items-center gap-1.5 overflow-x-auto pb-0.5 lg:hidden">
                 {draft.sections.map((s) => {
                   const def = sectionRegistry[s.type]
                   if (!def) return null
@@ -721,8 +739,11 @@ export default function BuilderPage() {
                       key={s.id}
                       type="button"
                       onClick={() => select(s.id)}
+                      ref={(el) => {
+                        if (el && isActive) el.scrollIntoView({ inline: 'center', block: 'nearest' })
+                      }}
                       className={clsx(
-                        'inline-flex shrink-0 items-center gap-1.5 rounded-full border px-3 py-1.5 text-[11px] font-medium whitespace-nowrap transition',
+                        'inline-flex min-h-9 shrink-0 items-center gap-1.5 rounded-full border px-3.5 py-1.5 text-xs font-medium whitespace-nowrap transition',
                         isActive
                           ? 'border-[#D9F95F] bg-[#D9F95F] text-[#111315] font-bold'
                           : dark
@@ -739,7 +760,7 @@ export default function BuilderPage() {
             )}
           </div>
 
-          <div className="min-h-0 flex-1 overflow-y-auto bg-white p-4 text-neutral-900">
+          <div className="builder-editor min-h-0 flex-1 overflow-y-auto overscroll-contain bg-white p-3 text-neutral-900 sm:p-4">
             {rightTab === 'section' && (
               <>
                 {selectedSection && SelectedDef ? (
@@ -759,9 +780,16 @@ export default function BuilderPage() {
                     />
                   </div>
                 ) : (
-                  <p className="py-8 text-center text-xs text-neutral-500">
-                    Pilih section di panel kiri untuk mengedit isinya.
-                  </p>
+                  <div className="py-8 text-center text-xs text-neutral-500">
+                    <p>Pilih section untuk mengedit isinya.</p>
+                    <button
+                      type="button"
+                      onClick={() => setMobilePane('sections')}
+                      className="mt-3 rounded-full bg-[#111315] px-4 py-2 font-semibold text-white lg:hidden"
+                    >
+                      Buka Daftar Section
+                    </button>
+                  </div>
                 )}
               </>
             )}
@@ -1013,6 +1041,23 @@ export default function BuilderPage() {
               </div>
             )}
           </div>
+
+          <div className={`flex shrink-0 gap-2 border-t p-2 lg:hidden ${dark ? 'border-white/10' : 'border-neutral-100'}`}>
+            <button
+              type="button"
+              onClick={() => setMobilePane('sections')}
+              className={`flex h-11 flex-1 items-center justify-center gap-1.5 rounded-full text-xs font-semibold ${subSurface}`}
+            >
+              <Layers size={14} /> Daftar Section
+            </button>
+            <button
+              type="button"
+              onClick={() => setMobilePane('preview')}
+              className="flex h-11 flex-1 items-center justify-center gap-1.5 rounded-full bg-[#D9F95F] text-xs font-bold text-[#111315]"
+            >
+              <Eye size={14} /> Lihat Preview
+            </button>
+          </div>
         </aside>
       </div>
 
@@ -1022,12 +1067,13 @@ export default function BuilderPage() {
           dark ? 'border-white/10 bg-[#181A20]' : 'border-neutral-200/80 bg-white'
         }`}
       >
-        <div className="grid grid-cols-3 gap-1.5">
+        <div className="grid grid-cols-4 gap-1">
           {(
             [
-              ['sections', `Section (${draft.sections.length})`, Layers],
-              ['editor', 'Edit', SlidersHorizontal],
               ['preview', 'Preview', Eye],
+              ['sections', `Section`, Layers],
+              ['editor', 'Edit', SlidersHorizontal],
+              ['design', 'Desain', Palette],
             ] as const
           ).map(([key, label, Icon]) => {
             const active = mobilePane === key
@@ -1035,9 +1081,14 @@ export default function BuilderPage() {
               <button
                 key={key}
                 type="button"
-                onClick={() => setMobilePane(key)}
+                onClick={() => {
+                  setMobilePane(key)
+                  if (key === 'editor') setRightTab('section')
+                  if (key === 'design' && rightTab === 'section') setRightTab('theme')
+                }}
+                aria-current={active ? 'page' : undefined}
                 className={clsx(
-                  'flex flex-col items-center justify-center gap-1 rounded-2xl py-2 text-[11px] font-semibold transition',
+                  'flex min-h-[52px] flex-col items-center justify-center gap-1 rounded-2xl py-1.5 text-[11px] font-semibold transition',
                   active
                     ? 'bg-[#D9F95F] text-[#111315] shadow-xs'
                     : dark
@@ -1270,7 +1321,7 @@ function SortableRow({
         type="button"
         {...attributes}
         {...listeners}
-        className="cursor-grab touch-none rounded-lg p-2 text-neutral-400 hover:text-neutral-700 lg:p-1"
+        className="cursor-grab touch-none rounded-lg p-2.5 text-neutral-400 hover:text-neutral-700 lg:p-1"
         aria-label="Geser urutan"
       >
         <GripVertical size={15} />
@@ -1286,7 +1337,7 @@ function SortableRow({
       <button
         type="button"
         onClick={onToggle}
-        className="rounded-full p-2 text-neutral-500 hover:bg-black/5 lg:p-1"
+        className="rounded-full p-2.5 text-neutral-500 hover:bg-black/5 lg:p-1"
         title={section.visible ? 'Sembunyikan' : 'Tampilkan'}
         aria-label={section.visible ? 'Sembunyikan' : 'Tampilkan'}
       >
@@ -1294,8 +1345,10 @@ function SortableRow({
       </button>
       <button
         type="button"
-        onClick={onRemove}
-        className="rounded-full p-2 text-rose-500 hover:bg-rose-500/10 lg:p-1"
+        onClick={() => {
+          if (window.confirm(`Hapus section "${def.label}"?`)) onRemove()
+        }}
+        className="rounded-full p-2.5 text-rose-500 hover:bg-rose-500/10 lg:p-1"
         title="Hapus section"
         aria-label="Hapus"
       >
