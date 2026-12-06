@@ -11,7 +11,7 @@ export interface Profile {
   created_at: string
 }
 
-import { getAppRoutes, getHostSurface } from '@/lib/domains'
+import { getAppRoutes, getHostSurface, superAdminUrl } from '@/lib/domains'
 
 /** Tentukan rute tujuan setelah login berdasarkan role di tabel profiles */
 export async function getRoleRedirectPath(userId: string): Promise<string> {
@@ -24,7 +24,9 @@ export async function getRoleRedirectPath(userId: string): Promise<string> {
     .maybeSingle()
 
   if (surface === 'superadmin') return routes.superadmin
-  if (surface === 'app') return routes.invitations
+  if (surface === 'app') {
+    return data?.role === 'superadmin' ? superAdminUrl('/') : routes.invitations
+  }
   return data?.role === 'superadmin' ? routes.superadmin : routes.invitations
 }
 

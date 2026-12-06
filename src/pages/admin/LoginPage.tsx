@@ -77,7 +77,8 @@ export default function LoginPage() {
       } else {
         const dest = data.user ? await getRoleRedirectPath(data.user.id) : routes.invitations
         setSubmitting(false)
-        navigate(dest, { replace: true })
+        if (dest.startsWith('http')) window.location.replace(dest)
+        else navigate(dest, { replace: true })
       }
     } else {
       const { data, error: err } = await supabase.auth.signUp({
@@ -94,7 +95,8 @@ export default function LoginPage() {
       } else if (data.session && data.user) {
         const dest = await getRoleRedirectPath(data.user.id)
         setSubmitting(false)
-        navigate(dest, { replace: true })
+        if (dest.startsWith('http')) window.location.replace(dest)
+        else navigate(dest, { replace: true })
       } else {
         setSubmitting(false)
         setInfo('Pendaftaran berhasil! Silakan cek email Anda untuk konfirmasi akun.')
