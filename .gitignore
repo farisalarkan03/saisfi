@@ -10,3 +10,17 @@ AGENTS.md
 CLAUDE.md
 page-builder-spec.md
 
+
+# Konfigurasi AI/editor & graph lokal (pribadi, jangan di-commit)
+GEMINI.md
+.claude/
+.agents/
+.codex/
+.cursor/
+.gemini/
+.github/copilot-instructions.md
+.kilo/
+.kiro/
+.opencode/
+graphify-out/
+.graphifyignore
