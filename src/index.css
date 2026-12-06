@@ -217,6 +217,13 @@
   color: #f4f4f5;
 }
 
+/* Modal pembayaran: latar pastel biru/lime (kartu terpilih, info) -> versi gelap agar teks terang tetap terbaca */
+.dash-dark :is(.bg-\[\#F4F9FF\], .bg-\[\#EEF5FD\], .bg-\[\#DCEBFA\]):not(.dash-keep *) { background-color: rgba(30, 122, 210, 0.18); }
+.dash-dark :is(.hover\:bg-\[\#EEF5FD\]):hover { background-color: rgba(30, 122, 210, 0.28); }
+.dash-dark :is(.bg-\[\#F3FDD0\], .bg-\[\#F9FFD9\]):not(.dash-keep *) { background-color: rgba(217, 249, 95, 0.12); }
+.dash-dark :is(.text-\[\#0F4C8A\], .text-\[\#1D4E89\]):not(.dash-keep *) { color: #9cc8f5; }
+.dash-dark :is(.text-\[\#3D5200\]):not(.dash-keep *) { color: #e4f58e; }
+
 /* Kotak status berwarna pastel -> versi gelap transparan */
 .dash-dark :is(.bg-emerald-50, .bg-emerald-100):not(.dash-keep *) { background-color: rgba(16, 185, 129, 0.14); }
 .dash-dark :is(.bg-red-50, .bg-rose-50, .bg-rose-100, .bg-rose-50\/40):not(.dash-keep *) { background-color: rgba(244, 63, 94, 0.14); }
