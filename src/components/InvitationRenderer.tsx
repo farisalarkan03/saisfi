@@ -25,6 +25,8 @@ interface Props {
   guestQrToken?: string | null
   guestCheckedInAt?: string | null
   preview?: boolean // true di builder: langsung terbuka, tanpa gerbang cover
+  onSectionClick?: (id: string) => void // builder: klik bagian undangan untuk mengedit
+  selectedSectionId?: string | null
 }
 
 export default function InvitationRenderer({
@@ -42,6 +44,8 @@ export default function InvitationRenderer({
   guestQrToken = null,
   guestCheckedInAt = null,
   preview = false,
+  onSectionClick,
+  selectedSectionId = null,
 }: Props) {
   const [opened, setOpened] = useState(preview)
   const [scrolling, setScrolling] = useState(false)
@@ -176,7 +180,23 @@ export default function InvitationRenderer({
         {list.map((s) => {
           const def = sectionRegistry[s.type] as unknown as SectionDef
           if (!def) return null
-          return <def.Render key={s.id} props={sanitizeProps(s) as never} />
+          const node = <def.Render key={s.id} props={sanitizeProps(s) as never} />
+          if (!preview || !onSectionClick) return node
+          return (
+            <div
+              key={s.id}
+              data-section-id={s.id}
+              className="relative cursor-pointer"
+              style={s.id === selectedSectionId ? { boxShadow: 'inset 0 0 0 3px #D9F95F, inset 0 0 0 4px #111315' } : undefined}
+              onClickCapture={(e) => {
+                e.preventDefault()
+                e.stopPropagation()
+                onSectionClick(s.id)
+              }}
+            >
+              {node}
+            </div>
+          )
         })}
 
         {!preview &&
