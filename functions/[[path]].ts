@@ -101,18 +101,22 @@ export const onRequestGet: PagesFunction<Env> = async (ctx) => {
   const cache = (caches as unknown as { default: Cache }).default
   const cacheKey = new Request(new URL(request.url).toString(), { method: 'GET' })
 
-  const hit = await cache.match(cacheKey)
+  const hit = await cache.match(cacheKey).catch(() => undefined)
   if (hit) return hit
 
   const res = await handleOg(ctx)
+  // Hanya respons hasil rewrite OG (header-nya mutable) yang di-cache; respons aset statis diteruskan apa adanya.
   if (res.status === 200 && res.headers.get('X-Og-Rewritten') === '1') {
     const out = new Response(res.body, res)
     out.headers.delete('X-Og-Rewritten')
     out.headers.set('Cache-Control', `public, max-age=0, s-maxage=${EDGE_TTL_SECONDS}, must-revalidate`)
-    ctx.waitUntil(cache.put(cacheKey, out.clone()))
+    try {
+      ctx.waitUntil(cache.put(cacheKey, out.clone()))
+    } catch {
+      // cache gagal tidak boleh menjatuhkan request
+    }
     return out
   }
-  res.headers.delete('X-Og-Rewritten')
   return res
 }
 
