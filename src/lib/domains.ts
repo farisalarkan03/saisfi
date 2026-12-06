@@ -72,22 +72,22 @@ export function redirectToSuperAdminWithSession(
 
 /**
  * Mengembalikan path internal router sesuai hostname aktif:
- * - Di app.saisfi.my.id & admin.saisfi.my.id: rute bersih (/login, /invitations, /pages, /)
- * - Di localhost / *.pages.dev: rute legacy (/admin/login, /admin/invitations, /admin/pages, /superadmin)
+ * - Di app.saisfi.my.id & admin.saisfi.my.id: rute bersih (/login, /dashboard, /pages, /)
+ * - Di localhost / *.pages.dev: rute legacy (/admin/login, /admin/dashboard, /admin/pages, /superadmin)
  */
 export function getAppRoutes(surface: HostSurface = getHostSurface()) {
   const clean = surface === 'app' || surface === 'superadmin'
   return {
     login: clean ? '/login' : '/admin/login',
     adminHome: clean ? '/' : '/admin',
-    invitations: clean ? '/invitations' : '/admin/invitations',
-    newInvitation: clean ? '/invitations/new' : '/admin/invitations/new',
+    invitations: clean ? '/dashboard' : '/admin/dashboard',
+    newInvitation: clean ? '/invitation' : '/admin/invitation',
     invitationBuilder: (id: string) =>
-      clean ? `/invitations/${id}/builder` : `/admin/invitations/${id}/builder`,
+      clean ? `/invitation/${id}/builder` : `/admin/invitation/${id}/builder`,
     invitationGuests: (id: string) =>
-      clean ? `/invitations/${id}/guests` : `/admin/invitations/${id}/guests`,
+      clean ? `/invitation/${id}/guests` : `/admin/invitation/${id}/guests`,
     invitationCheckin: (id: string) =>
-      clean ? `/invitations/${id}/checkin` : `/admin/invitations/${id}/checkin`,
+      clean ? `/invitation/${id}/checkin` : `/admin/invitation/${id}/checkin`,
     pages: clean ? '/pages' : '/admin/pages',
     pageEditor: (id: string) =>
       clean ? `/pages/${id}/editor` : `/admin/pages/${id}/editor`,
@@ -97,10 +97,17 @@ export function getAppRoutes(surface: HostSurface = getHostSurface()) {
 
 /**
  * Mengubah path legacy /admin/... menjadi path bersih di app.saisfi.my.id.
- * Contoh: /admin/login -> /login, /admin/invitations -> /invitations, /admin -> /
+ * Contoh: /admin/login -> /login, /admin/dashboard -> /dashboard, /admin -> /
+ * Juga memetakan slug undangan lama ke slug baru.
  */
 export function stripAdminPrefix(pathname: string): string {
-  if (pathname === '/admin' || pathname === '/admin/') return '/'
-  if (pathname.startsWith('/admin/')) return pathname.slice('/admin'.length)
-  return pathname
+  let next = pathname
+  if (next === '/admin' || next === '/admin/') next = '/'
+  else if (next.startsWith('/admin/')) next = next.slice('/admin'.length)
+
+  // Kompatibilitas slug lama -> baru
+  if (next === '/invitations' || next === '/invitations/') return '/dashboard'
+  if (next === '/invitations/new') return '/invitation'
+  if (next.startsWith('/invitations/')) return `/invitation/${next.slice('/invitations/'.length)}`
+  return next
 }

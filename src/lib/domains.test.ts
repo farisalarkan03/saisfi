@@ -14,8 +14,9 @@ describe('domain & surface routing helpers', () => {
   it('builds clean routes on app/admin subdomains and /admin routes on unified hosts', () => {
     const appRoutes = getAppRoutes('app')
     expect(appRoutes.login).toBe('/login')
-    expect(appRoutes.invitations).toBe('/invitations')
-    expect(appRoutes.invitationBuilder('123')).toBe('/invitations/123/builder')
+    expect(appRoutes.invitations).toBe('/dashboard')
+    expect(appRoutes.newInvitation).toBe('/invitation')
+    expect(appRoutes.invitationBuilder('123')).toBe('/invitation/123/builder')
     expect(appRoutes.pages).toBe('/pages')
 
     const superRoutes = getAppRoutes('superadmin')
@@ -24,14 +25,17 @@ describe('domain & surface routing helpers', () => {
 
     const unifiedRoutes = getAppRoutes('unified')
     expect(unifiedRoutes.login).toBe('/admin/login')
-    expect(unifiedRoutes.invitations).toBe('/admin/invitations')
+    expect(unifiedRoutes.invitations).toBe('/admin/dashboard')
+    expect(unifiedRoutes.newInvitation).toBe('/admin/invitation')
     expect(unifiedRoutes.superadmin).toBe('/superadmin')
   })
 
-  it('strips /admin prefix cleanly for legacy redirects', () => {
+  it('strips /admin prefix cleanly for legacy redirects and maps old invitation slugs', () => {
     expect(stripAdminPrefix('/admin')).toBe('/')
     expect(stripAdminPrefix('/admin/')).toBe('/')
     expect(stripAdminPrefix('/admin/login')).toBe('/login')
-    expect(stripAdminPrefix('/admin/invitations/abc/builder')).toBe('/invitations/abc/builder')
+    expect(stripAdminPrefix('/admin/invitations')).toBe('/dashboard')
+    expect(stripAdminPrefix('/admin/invitations/new')).toBe('/invitation')
+    expect(stripAdminPrefix('/admin/invitations/abc/builder')).toBe('/invitation/abc/builder')
   })
 })

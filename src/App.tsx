@@ -70,15 +70,20 @@ export default function App() {
         <Routes>
           <Route path="/" element={<RoleRedirect />} />
           <Route path="/login" element={<LoginPage />} />
-          <Route path="/invitations" element={<RequireAuth><InvitationsPage /></RequireAuth>} />
-          <Route path="/invitations/new" element={<RequireAuth><NewInvitationPage /></RequireAuth>} />
-          <Route path="/invitations/:id/builder" element={<RequireAuth><BuilderPage /></RequireAuth>} />
-          <Route path="/invitations/:id/guests" element={<RequireAuth><GuestsPage /></RequireAuth>} />
-          <Route path="/invitations/:id/checkin" element={<RequireAuth><CheckInPage /></RequireAuth>} />
+          <Route path="/dashboard" element={<RequireAuth><InvitationsPage /></RequireAuth>} />
+          <Route path="/invitation" element={<RequireAuth><NewInvitationPage /></RequireAuth>} />
+          <Route path="/invitation/:id/builder" element={<RequireAuth><BuilderPage /></RequireAuth>} />
+          <Route path="/invitation/:id/guests" element={<RequireAuth><GuestsPage /></RequireAuth>} />
+          <Route path="/invitation/:id/checkin" element={<RequireAuth><CheckInPage /></RequireAuth>} />
           <Route path="/pages" element={<RequireAuth><PagesListPage /></RequireAuth>} />
           <Route path="/pages/:id/editor" element={PageEditorSuspense} />
 
-          {/* Kompatibilitas URL lama /admin/* */}
+          {/* Kompatibilitas URL lama */}
+          <Route path="/invitations" element={<Navigate to="/dashboard" replace />} />
+          <Route path="/invitations/new" element={<Navigate to="/invitation" replace />} />
+          <Route path="/invitations/:id/builder" element={<Navigate to="/invitation/:id/builder" replace />} />
+          <Route path="/invitations/:id/guests" element={<Navigate to="/invitation/:id/guests" replace />} />
+          <Route path="/invitations/:id/checkin" element={<Navigate to="/invitation/:id/checkin" replace />} />
           <Route path="/admin" element={<Navigate to="/" replace />} />
           <Route path="/admin/*" element={<LegacyAdminLocalRedirect />} />
           <Route path="/superadmin" element={<ExternalRedirect to={superAdminUrl('/')} />} />
@@ -97,13 +102,16 @@ export default function App() {
           <Route path="/login" element={<LoginPage />} />
           <Route path="/superadmin" element={<Navigate to="/" replace />} />
           {/* Akses langsung builder/pages bagi Super Admin di origin yang sama */}
-          <Route path="/invitations" element={<RequireAuth><InvitationsPage /></RequireAuth>} />
-          <Route path="/invitations/new" element={<RequireAuth><NewInvitationPage /></RequireAuth>} />
-          <Route path="/invitations/:id/builder" element={<RequireAuth><BuilderPage /></RequireAuth>} />
-          <Route path="/invitations/:id/guests" element={<RequireAuth><GuestsPage /></RequireAuth>} />
-          <Route path="/invitations/:id/checkin" element={<RequireAuth><CheckInPage /></RequireAuth>} />
+          <Route path="/dashboard" element={<RequireAuth><InvitationsPage /></RequireAuth>} />
+          <Route path="/invitation" element={<RequireAuth><NewInvitationPage /></RequireAuth>} />
+          <Route path="/invitation/:id/builder" element={<RequireAuth><BuilderPage /></RequireAuth>} />
+          <Route path="/invitation/:id/guests" element={<RequireAuth><GuestsPage /></RequireAuth>} />
+          <Route path="/invitation/:id/checkin" element={<RequireAuth><CheckInPage /></RequireAuth>} />
           <Route path="/pages" element={<RequireAuth><PagesListPage /></RequireAuth>} />
           <Route path="/pages/:id/editor" element={PageEditorSuspense} />
+          {/* Kompatibilitas URL lama */}
+          <Route path="/invitations" element={<LegacyAdminLocalRedirect />} />
+          <Route path="/invitations/*" element={<LegacyAdminLocalRedirect />} />
           <Route path="/admin/*" element={<LegacyAdminLocalRedirect />} />
           <Route path="*" element={<NotFound />} />
         </Routes>
@@ -135,13 +143,16 @@ export default function App() {
             <Route path="/superadmin" element={<RequireSuperAdmin><SuperAdminPage /></RequireSuperAdmin>} />
             <Route path="/admin/login" element={<LoginPage />} />
             <Route path="/admin" element={<RoleRedirect />} />
-            <Route path="/admin/invitations" element={<RequireAuth><InvitationsPage /></RequireAuth>} />
-            <Route path="/admin/invitations/new" element={<RequireAuth><NewInvitationPage /></RequireAuth>} />
-            <Route path="/admin/invitations/:id/builder" element={<RequireAuth><BuilderPage /></RequireAuth>} />
-            <Route path="/admin/invitations/:id/guests" element={<RequireAuth><GuestsPage /></RequireAuth>} />
-            <Route path="/admin/invitations/:id/checkin" element={<RequireAuth><CheckInPage /></RequireAuth>} />
+            <Route path="/admin/dashboard" element={<RequireAuth><InvitationsPage /></RequireAuth>} />
+            <Route path="/admin/invitation" element={<RequireAuth><NewInvitationPage /></RequireAuth>} />
+            <Route path="/admin/invitation/:id/builder" element={<RequireAuth><BuilderPage /></RequireAuth>} />
+            <Route path="/admin/invitation/:id/guests" element={<RequireAuth><GuestsPage /></RequireAuth>} />
+            <Route path="/admin/invitation/:id/checkin" element={<RequireAuth><CheckInPage /></RequireAuth>} />
             <Route path="/admin/pages" element={<RequireAuth><PagesListPage /></RequireAuth>} />
             <Route path="/admin/pages/:id/editor" element={PageEditorSuspense} />
+            {/* Kompatibilitas URL lama (unified) */}
+            <Route path="/admin/invitations" element={<LegacyAdminLocalRedirect />} />
+            <Route path="/admin/invitations/*" element={<LegacyAdminLocalRedirect />} />
           </>
         )}
 

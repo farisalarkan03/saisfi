@@ -115,7 +115,7 @@ export function PaymentSuccessCard({
         </button>
         {receipt.invitationId ? (
           <Link
-            to={`/admin/invitations/${receipt.invitationId}/guests`}
+            to={`/admin/invitation/${receipt.invitationId}/guests`}
             className="inline-flex items-center justify-center gap-1.5 rounded-full border-2 border-white/80 py-2.5 text-sm font-semibold text-white transition hover:bg-white/10"
           >
             <Users size={15} /> Kelola Daftar Tamu
