@@ -1,15 +1,14 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import {
+  Blocks,
   Crown,
   ExternalLink,
-  Eye,
   Globe,
   Heart,
   Pencil,
   Plus,
   QrCode,
-  Send,
   Trash2,
   Users,
 } from 'lucide-react'
@@ -42,12 +41,28 @@ export default function InvitationsPage() {
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
   const [upgradeInv, setUpgradeInv] = useState<InvitationRow | null>(null)
+  const [pagesCount, setPagesCount] = useState(0)
+  const [publishedPagesCount, setPublishedPagesCount] = useState(0)
 
   async function load() {
     setLoading(true)
     const {
       data: { user },
     } = await supabase.auth.getUser()
+
+    // Ringkasan Page Builder milik akun yang sedang login
+    if (user) {
+      const [{ count: all }, { count: pub }] = await Promise.all([
+        supabase.from('builder_pages').select('id', { count: 'exact', head: true }).eq('owner_id', user.id),
+        supabase
+          .from('builder_pages')
+          .select('id', { count: 'exact', head: true })
+          .eq('owner_id', user.id)
+          .eq('status', 'published'),
+      ])
+      setPagesCount(all ?? 0)
+      setPublishedPagesCount(pub ?? 0)
+    }
 
     // Tampilkan undangan milik akun yang sedang login di "Undangan Saya"
     const query = supabase
@@ -138,9 +153,6 @@ export default function InvitationsPage() {
     setItems((prev) => prev.filter((x) => x.id !== inv.id))
   }
 
-  const totalGuests = Object.values(stats).reduce((s, x) => s + x.total, 0)
-  const totalSent = Object.values(stats).reduce((s, x) => s + x.sent, 0)
-  const totalOpened = Object.values(stats).reduce((s, x) => s + x.opened, 0)
   const publishedCount = items.filter((i) => i.is_published).length
   const firstName = (profile?.full_name || profile?.email || 'Member').split(' ')[0]
 
@@ -163,7 +175,7 @@ export default function InvitationsPage() {
       </div>
 
       {/* Ringkasan KPI Bento (Finexy style) */}
-      <div className="mb-6 grid grid-cols-2 gap-2.5 sm:gap-4 lg:grid-cols-4">
+      <div className="mb-6 grid grid-cols-2 gap-2.5 sm:gap-4">
         <div className="min-w-0 rounded-[20px] bg-[#D9F95F] p-3.5 text-[#111315] shadow-sm sm:rounded-[24px] sm:p-5">
           <div className="flex items-center justify-between gap-1.5">
             <span className="truncate text-[11px] font-semibold text-[#111315]/80 sm:text-xs">Total Undangan</span>
@@ -179,35 +191,13 @@ export default function InvitationsPage() {
 
         <div className="min-w-0 rounded-[20px] border border-black/[0.04] bg-white p-3.5 shadow-[0_2px_14px_rgba(0,0,0,0.03)] sm:rounded-[24px] sm:p-5">
           <div className="flex items-center justify-between gap-1.5">
-            <span className="truncate text-[11px] font-medium text-neutral-500 sm:text-xs">Total Tamu</span>
+            <span className="truncate text-[11px] font-medium text-neutral-500 sm:text-xs">Total Pages</span>
             <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#F6F8FB] text-neutral-700 sm:h-8 sm:w-8">
-              <Users size={14} />
+              <Blocks size={14} />
             </span>
           </div>
-          <p className="mt-2.5 text-2xl font-extrabold text-neutral-900 tabular-nums sm:mt-3 sm:text-3xl">{totalGuests}</p>
-          <p className="mt-1.5 truncate text-[10px] text-neutral-500 sm:text-[11px]">Terdaftar di semua acara</p>
-        </div>
-
-        <div className="min-w-0 rounded-[20px] border border-black/[0.04] bg-white p-3.5 shadow-[0_2px_14px_rgba(0,0,0,0.03)] sm:rounded-[24px] sm:p-5">
-          <div className="flex items-center justify-between gap-1.5">
-            <span className="truncate text-[11px] font-medium text-neutral-500 sm:text-xs">WA Terkirim</span>
-            <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#F6F8FB] text-neutral-700 sm:h-8 sm:w-8">
-              <Send size={14} />
-            </span>
-          </div>
-          <p className="mt-2.5 text-2xl font-extrabold text-neutral-900 tabular-nums sm:mt-3 sm:text-3xl">{totalSent}</p>
-          <p className="mt-1.5 truncate text-[10px] font-medium text-emerald-600 sm:text-[11px]">Siap pantau status baca</p>
-        </div>
-
-        <div className="min-w-0 rounded-[20px] border border-black/[0.04] bg-white p-3.5 shadow-[0_2px_14px_rgba(0,0,0,0.03)] sm:rounded-[24px] sm:p-5">
-          <div className="flex items-center justify-between gap-1.5">
-            <span className="truncate text-[11px] font-medium text-neutral-500 sm:text-xs">Undangan Dibuka</span>
-            <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#F6F8FB] text-neutral-700 sm:h-8 sm:w-8">
-              <Eye size={14} />
-            </span>
-          </div>
-          <p className="mt-2.5 text-2xl font-extrabold text-neutral-900 tabular-nums sm:mt-3 sm:text-3xl">{totalOpened}</p>
-          <p className="mt-1.5 truncate text-[10px] text-neutral-500 sm:text-[11px]">Tamu sudah membuka link</p>
+          <p className="mt-2.5 text-2xl font-extrabold text-neutral-900 tabular-nums sm:mt-3 sm:text-3xl">{pagesCount}</p>
+          <p className="mt-1.5 truncate text-[10px] text-neutral-500 sm:text-[11px]">{publishedPagesCount} tayang publik</p>
         </div>
       </div>
 

@@ -434,9 +434,6 @@ export default function SuperAdminPage() {
           <Link to={getAppRoutes().superadmin} onClick={() => setTab('overview')} className="flex min-w-0 items-center gap-2 sm:gap-2.5">
             <div className="flex min-w-0 items-center gap-1.5">
               <Logo className="h-7 sm:h-8" />
-              <span className="truncate rounded-full bg-[#D9F95F] px-2 py-0.5 text-[10px] font-bold text-[#111315]">
-                Admin
-              </span>
             </div>
           </Link>
 

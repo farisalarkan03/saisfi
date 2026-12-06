@@ -8,7 +8,7 @@ import {
   LayoutGrid,
   LogOut,
   Moon,
-  Plus,
+  Mail,
   ShieldCheck,
   Sun,
 } from 'lucide-react'
@@ -63,7 +63,7 @@ export default function AdminLayout({
 
   const navLinks: { to: string; label: string; icon: typeof LayoutGrid; match: boolean; external?: boolean }[] = [
     { to: routes.invitations, label: 'Undangan', icon: LayoutGrid, match: location.pathname === routes.invitations },
-    { to: routes.newInvitation, label: 'Buat Baru', icon: Plus, match: location.pathname === routes.newInvitation },
+    { to: routes.newInvitation, label: 'Buat Baru', icon: Mail, match: location.pathname === routes.newInvitation },
     { to: routes.pages, label: 'Page Builder', icon: Blocks, match: location.pathname.startsWith(routes.pages) },
     ...(isSuperAdmin
       ? [
@@ -96,9 +96,6 @@ export default function AdminLayout({
           <Link to={routes.invitations} className="flex min-w-0 items-center gap-2 sm:gap-2.5">
             <div className="flex min-w-0 items-center gap-1.5">
               <Logo className="h-7 sm:h-8" />
-              <span className="truncate rounded-full bg-[#D9F95F] px-2 py-0.5 text-[10px] font-bold text-[#111315]">
-                {isSuperAdmin ? 'Admin' : 'Member'}
-              </span>
             </div>
           </Link>
 
