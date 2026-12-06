@@ -449,7 +449,7 @@ export default function SuperAdminPage() {
                   className={`relative rounded-full px-4 py-1.5 text-xs font-medium transition ${
                     active
                       ? dark
-                        ? 'bg-[#F4F4F5] text-[#111315] shadow-xs'
+                        ? 'bg-[#D9F95F] text-[#111315] shadow-xs'
                         : 'bg-[#111315] text-white shadow-xs'
                       : `${mutedText} hover:text-emerald-600`
                   }`}
@@ -1764,7 +1764,7 @@ export default function SuperAdminPage() {
                 className={`relative flex h-11 w-11 items-center justify-center rounded-full transition ${
                   active
                     ? dark
-                      ? 'bg-[#F4F4F5] text-[#111315] shadow-sm'
+                      ? 'bg-[#D9F95F] text-[#111315] shadow-sm'
                       : 'bg-[#111315] text-white shadow-sm'
                     : `${mutedText} hover:bg-black/5`
                 }`}
