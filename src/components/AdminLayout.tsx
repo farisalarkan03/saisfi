@@ -3,7 +3,6 @@ import { Link, useLocation, useNavigate } from 'react-router-dom'
 import {
   Blocks,
   ChevronDown,
-  Eye,
   Globe,
   Heart,
   HelpCircle,
@@ -66,14 +65,6 @@ export default function AdminLayout({
     { to: routes.invitations, label: 'Undangan', icon: LayoutGrid, match: location.pathname === routes.invitations },
     { to: routes.newInvitation, label: 'Buat Baru', icon: Plus, match: location.pathname === routes.newInvitation },
     { to: routes.pages, label: 'Page Builder', icon: Blocks, match: location.pathname.startsWith(routes.pages) },
-
-    {
-      to: splitMode ? publicUrl('/contoh') : '/contoh',
-      label: 'Demo Tema',
-      icon: Eye,
-      match: !splitMode && location.pathname === '/contoh',
-      external: splitMode,
-    },
     ...(isSuperAdmin
       ? [
         {
