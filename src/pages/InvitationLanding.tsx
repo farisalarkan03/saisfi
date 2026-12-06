@@ -27,7 +27,7 @@ import { PAID_PLAN_LIST } from '@/lib/plans'
 import { FEATURED_TEMPLATES, TEMPLATE_CATALOG } from '@/templates'
 import Logo from '@/components/Logo'
 
-const ADMIN_WA = '6281234567890'
+const ADMIN_WA = '6289507928529'
 
 const EDITORIAL_SERIF = { fontFamily: "'Instrument Serif', 'Playfair Display', serif" }
 

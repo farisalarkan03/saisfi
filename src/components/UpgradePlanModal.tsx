@@ -19,7 +19,7 @@ import { PAID_PLAN_LIST, formatRupiah, getPlan, type PaidPlanCode, type PlanCode
 import { supabase } from '@/lib/supabase'
 
 // Nomor WA admin SAISFI untuk opsi konfirmasi manual / Terima Beres
-const ADMIN_WA_NUMBER = '6281234567890'
+const ADMIN_WA_NUMBER = '6289507928529'
 
 function isAllowedFintarUrl(rawUrl?: string | null): boolean {
   if (!rawUrl) return false

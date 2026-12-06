@@ -12,7 +12,7 @@
  */
 
 // Nomor WhatsApp admin (format internasional tanpa +)
-export const ADMIN_WA = '6281234567890'
+export const ADMIN_WA = '6289507928529'
 
 // Jeda animasi "mengetik" sebelum bot menjawab (ms)
 export const TYPING_MS = 600

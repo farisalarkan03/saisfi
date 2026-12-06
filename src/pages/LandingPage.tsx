@@ -23,7 +23,7 @@ import type { FaqEntry } from '@/pages/landing/Faq'
 import { HERO_CARDS } from '@/pages/landing/heroCards'
 import { DARK_CTA_STYLE, HERO_SKY_STYLE, SANS, SERIF, SiteFooter, SiteNav } from '@/pages/landing/SiteChrome'
 
-const ADMIN_WA = '6281234567890'
+const ADMIN_WA = '6289507928529'
 
 const strong = (t: string) => <strong className="font-semibold text-slate-900">{t}</strong>
 
