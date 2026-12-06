@@ -36,6 +36,7 @@ import {
 import InvitationRenderer from '@/components/InvitationRenderer'
 import PhoneFrame from '@/components/PhoneFrame'
 import { PlanBadge, PlanLockBanner } from '@/components/PlanGateNotice'
+import { detectPremiumUsage, planCovers, type PremiumUse } from '@/lib/premiumUsage'
 import UpgradePlanModal from '@/components/UpgradePlanModal'
 import PaymentSuccessModal, { type PaymentReceipt } from '@/components/PaymentSuccess'
 import { useDashboardTheme } from '@/hooks/useDashboardTheme'
@@ -86,6 +87,7 @@ export default function BuilderPage() {
   const [saveError, setSaveError] = useState<string | null>(null)
   const [rightTab, setRightTab] = useState<RightTab>('section')
   const [mobilePane, setMobilePane] = useState<MobilePane>('preview')
+  const [publishReview, setPublishReview] = useState<PremiumUse[] | null>(null)
   const [editSheet, setEditSheet] = useState(false)
   const [showAddMenu, setShowAddMenu] = useState(false)
   const [showMobileActions, setShowMobileActions] = useState(false)
@@ -273,12 +275,24 @@ export default function BuilderPage() {
   const SelectedDef = selectedSection ? sectionRegistry[selectedSection.type] : null
   const currentPlan = getPlan(draft.plan_code)
 
-  async function handlePublishClick() {
+  function handlePublishClick() {
     if (!draft) return
     if (draft.plan_code === 'free' && !isSuperAdmin) {
       setShowUpgradeModal(true)
       return
     }
+    if (!draft.is_published) {
+      const used = detectPremiumUsage(draft)
+      if (used.length > 0) {
+        setPublishReview(used)
+        return
+      }
+    }
+    void doPublishToggle()
+  }
+
+  async function doPublishToggle() {
+    if (!draft) return
     setPublishing(true)
     setSaveError(null)
     if (draft.is_published) {
@@ -1183,6 +1197,81 @@ export default function BuilderPage() {
                   <Trash2 size={15} /> Hapus Undangan (Super Admin)
                 </button>
               )}
+            </div>
+          </div>
+        </div>
+      )}
+
+      {publishReview && (
+        <div
+          className="fixed inset-0 z-50 flex items-end justify-center bg-black/50 sm:items-center"
+          onClick={() => setPublishReview(null)}
+        >
+          <div
+            className={`w-full max-w-md rounded-t-[24px] p-4 pb-[max(1.25rem,env(safe-area-inset-bottom))] shadow-xl sm:rounded-[24px] ${
+              dark ? 'bg-[#181A20] text-zinc-100' : 'bg-white text-neutral-900'
+            }`}
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="mb-1 flex items-center justify-between">
+              <p className="text-sm font-bold">Fitur premium yang dipakai</p>
+              <button
+                type="button"
+                onClick={() => setPublishReview(null)}
+                className={`flex h-9 w-9 items-center justify-center rounded-full ${subSurface}`}
+                aria-label="Tutup"
+              >
+                <X size={16} />
+              </button>
+            </div>
+            <p className="mb-3 text-[11px] text-neutral-500">
+              Paket undangan saat ini: <b>{currentPlan.name}</b>
+            </p>
+            <ul className="max-h-[45dvh] space-y-1.5 overflow-y-auto">
+              {publishReview.map((u) => {
+                const ok = planCovers(draft.plan_code, u.required)
+                return (
+                  <li
+                    key={u.label}
+                    className={`flex items-center justify-between gap-2 rounded-xl px-3 py-2 text-xs ${subSurface}`}
+                  >
+                    <span className="min-w-0 flex-1 font-medium">{u.label}</span>
+                    <PlanBadge required={u.required} />
+                    <span className={ok ? 'text-emerald-600' : 'text-rose-500'}>
+                      {ok ? <Check size={14} /> : <X size={14} />}
+                    </span>
+                  </li>
+                )
+              })}
+            </ul>
+            {publishReview.some((u) => !planCovers(draft.plan_code, u.required)) && (
+              <p className="mt-3 rounded-xl bg-rose-500/10 px-3 py-2 text-[11px] text-rose-600">
+                Fitur bertanda silang belum aktif di undangan publik dengan paket saat ini. Upgrade untuk mengaktifkannya.
+              </p>
+            )}
+            <div className="mt-4 flex gap-2">
+              {publishReview.some((u) => !planCovers(draft.plan_code, u.required)) && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setPublishReview(null)
+                    setShowUpgradeModal(true)
+                  }}
+                  className={`h-11 flex-1 rounded-full text-xs font-semibold ${subSurface}`}
+                >
+                  Upgrade Paket
+                </button>
+              )}
+              <button
+                type="button"
+                onClick={() => {
+                  setPublishReview(null)
+                  void doPublishToggle()
+                }}
+                className="h-11 flex-1 rounded-full bg-[#D9F95F] text-xs font-bold text-[#111315]"
+              >
+                Lanjut Publish
+              </button>
             </div>
           </div>
         </div>
