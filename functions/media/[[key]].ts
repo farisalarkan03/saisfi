@@ -53,7 +53,7 @@ export const onRequestGet: PagesFunction<Env> = async ({ request, env, params })
   }
 
   const key = rawParts.join('/')
-  if (!key.startsWith('users/') && !key.startsWith('form-uploads/')) {
+  if (!key.startsWith('users/')) {
     return new Response('Not Found', { status: 404 })
   }
 

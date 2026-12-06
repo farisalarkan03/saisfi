@@ -4,7 +4,6 @@ import {
   Blocks,
   ChevronDown,
   Eye,
-  FileSpreadsheet,
   Globe,
   Heart,
   HelpCircle,
@@ -67,7 +66,7 @@ export default function AdminLayout({
     { to: routes.invitations, label: 'Undangan', icon: LayoutGrid, match: location.pathname === routes.invitations },
     { to: routes.newInvitation, label: 'Buat Baru', icon: Plus, match: location.pathname === routes.newInvitation },
     { to: routes.pages, label: 'Page Builder', icon: Blocks, match: location.pathname.startsWith(routes.pages) },
-    { to: routes.forms, label: 'Form Builder', icon: FileSpreadsheet, match: location.pathname.startsWith(routes.forms) },
+
     {
       to: splitMode ? publicUrl('/contoh') : '/contoh',
       label: 'Demo Tema',
@@ -77,14 +76,14 @@ export default function AdminLayout({
     },
     ...(isSuperAdmin
       ? [
-          {
-            to: splitMode ? superAdminUrl('/') : routes.superadmin,
-            label: 'Super Admin',
-            icon: ShieldCheck,
-            match: !splitMode && location.pathname === routes.superadmin,
-            external: splitMode,
-          },
-        ]
+        {
+          to: splitMode ? superAdminUrl('/') : routes.superadmin,
+          label: 'Super Admin',
+          icon: ShieldCheck,
+          match: !splitMode && location.pathname === routes.superadmin,
+          external: splitMode,
+        },
+      ]
       : []),
   ]
 
@@ -131,13 +130,12 @@ export default function AdminLayout({
                 <Link
                   key={item.to}
                   to={item.to}
-                  className={`inline-flex items-center gap-1.5 rounded-full px-4 py-1.5 text-xs font-medium transition ${
-                    item.match
-                      ? dark
-                        ? 'bg-white text-neutral-900 shadow-xs'
-                        : 'bg-[#111315] text-white shadow-xs'
-                      : `${mutedText} hover:text-emerald-600`
-                  }`}
+                  className={`inline-flex items-center gap-1.5 rounded-full px-4 py-1.5 text-xs font-medium transition ${item.match
+                    ? dark
+                      ? 'bg-white text-neutral-900 shadow-xs'
+                      : 'bg-[#111315] text-white shadow-xs'
+                    : `${mutedText} hover:text-emerald-600`
+                    }`}
                 >
                   <item.icon size={13} />
                   {item.label}
@@ -266,13 +264,12 @@ export default function AdminLayout({
               <div className={`flex flex-col items-center gap-1.5 rounded-full p-1.5 ${pillBg}`}>
                 {navLinks.map((item) => {
                   const Icon = item.icon
-                  const cls = `flex h-10 w-10 items-center justify-center rounded-full transition ${
-                    item.match
-                      ? dark
-                        ? 'bg-white text-neutral-900 shadow-sm'
-                        : 'bg-[#111315] text-white shadow-sm'
-                      : `${mutedText} hover:bg-black/5`
-                  }`
+                  const cls = `flex h-10 w-10 items-center justify-center rounded-full transition ${item.match
+                    ? dark
+                      ? 'bg-white text-neutral-900 shadow-sm'
+                      : 'bg-[#111315] text-white shadow-sm'
+                    : `${mutedText} hover:bg-black/5`
+                    }`
                   return item.external ? (
                     <a key={item.to} href={item.to} title={item.label} className={cls}>
                       <Icon size={17} />
@@ -335,13 +332,12 @@ export default function AdminLayout({
         <div className="flex items-center gap-1.5">
           {navLinks.map((item) => {
             const Icon = item.icon
-            const cls = `flex h-11 w-11 items-center justify-center rounded-full transition ${
-              item.match
-                ? dark
-                  ? 'bg-white text-neutral-900 shadow-sm'
-                  : 'bg-[#111315] text-white shadow-sm'
-                : `${mutedText} hover:bg-black/5`
-            }`
+            const cls = `flex h-11 w-11 items-center justify-center rounded-full transition ${item.match
+              ? dark
+                ? 'bg-white text-neutral-900 shadow-sm'
+                : 'bg-[#111315] text-white shadow-sm'
+              : `${mutedText} hover:bg-black/5`
+              }`
             return item.external ? (
               <a key={item.to} href={item.to} title={item.label} aria-label={item.label} className={cls}>
                 <Icon size={18} />

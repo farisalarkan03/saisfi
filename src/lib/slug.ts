@@ -24,8 +24,6 @@ export const RESERVED_SLUGS = new Set([
   'kebijakan-privasi',
   'p',
   'pages',
-  'f',
-  'forms',
   'media',
 ])
 
