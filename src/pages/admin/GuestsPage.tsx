@@ -107,7 +107,7 @@ export default function GuestsPage() {
     setError(null)
     const [invRes, guestsRes, statsRes] = await Promise.all([
       supabase.from('invitations').select('*').eq('id', id).single(),
-      supabase.from('guests').select('*').eq('invitation_id', id).order('created_at', { ascending: true }),
+      supabase.from('guests').select('*').eq('invitation_id', id).order('created_at', { ascending: true }).limit(2000),
       supabase.rpc('get_guest_stats', { p_invitation_id: id }),
     ])
 

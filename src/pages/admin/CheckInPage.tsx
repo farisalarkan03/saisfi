@@ -35,7 +35,7 @@ export default function CheckInPage() {
     setLoading(true)
     const [invRes, gRes] = await Promise.all([
       supabase.from('invitations').select('*').eq('id', id).single(),
-      supabase.from('guests').select('*').eq('invitation_id', id).order('name'),
+      supabase.from('guests').select('*').eq('invitation_id', id).order('name').limit(2000),
     ])
     if (invRes.data) setInv(invRes.data as InvitationRow)
     if (gRes.data) setGuests(gRes.data as GuestRow[])

@@ -1,3 +1,5 @@
+import { looksLikeJwt, rateLimit } from '../_lib/ratelimit'
+
 interface Env {
   SUPABASE_URL?: string
   SUPABASE_ANON_KEY?: string
@@ -99,6 +101,9 @@ function findInvalidHeaderVar(vars: Record<string, string>): string | null {
  */
 export const onRequestPost: PagesFunction<Env> = async ({ request, env }) => {
   try {
+    const limited = rateLimit(request, 'create-payment', 10, 60_000)
+    if (limited) return limited
+
     const supabaseUrl = cleanEnv(env.SUPABASE_URL).replace(/\/+$/, '')
     const supabaseAnonKey = cleanEnv(env.SUPABASE_ANON_KEY)
     const supabaseServiceKey = cleanEnv(env.SUPABASE_SERVICE_ROLE_KEY)
@@ -135,7 +140,7 @@ export const onRequestPost: PagesFunction<Env> = async ({ request, env }) => {
     }
 
     const authHeader = request.headers.get('Authorization')
-    if (!authHeader?.startsWith('Bearer ')) {
+    if (!looksLikeJwt(authHeader)) {
       return Response.json({ error: 'Token login tidak ditemukan' }, { status: 401 })
     }
 
@@ -331,7 +336,7 @@ export const onRequestPost: PagesFunction<Env> = async ({ request, env }) => {
     }
 
     // 4. Simpan gateway_ref & checkout_url ke tabel orders
-    await fetch(`${supabaseUrl}/rest/v1/orders?id=eq.${encodeURIComponent(order.id)}`, {
+    const saveRes = await fetch(`${supabaseUrl}/rest/v1/orders?id=eq.${encodeURIComponent(order.id)}`, {
       method: 'PATCH',
       headers: serviceHeaders,
       body: JSON.stringify({
@@ -341,6 +346,9 @@ export const onRequestPost: PagesFunction<Env> = async ({ request, env }) => {
       }),
       signal: AbortSignal.timeout(8000),
     })
+    if (!saveRes.ok) {
+      console.error('[create-payment] Gagal menyimpan gateway_ref:', saveRes.status)
+    }
 
     return Response.json({
       ok: true,

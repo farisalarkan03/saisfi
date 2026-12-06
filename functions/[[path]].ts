@@ -89,10 +89,34 @@ function rewriteOgHtml(
 
   const out = new Response(rw.transform(shell).body, shell)
   out.headers.set('Cache-Control', 'public, max-age=0, must-revalidate')
+  out.headers.set('X-Og-Rewritten', '1')
   return out
 }
 
-export const onRequestGet: PagesFunction<Env> = async ({ request, env, params }) => {
+const EDGE_TTL_SECONDS = 60
+
+/** Cache HTML OG hasil rewrite di edge agar kunjungan berulang tidak menghantam database. */
+export const onRequestGet: PagesFunction<Env> = async (ctx) => {
+  const { request } = ctx
+  const cache = (caches as unknown as { default: Cache }).default
+  const cacheKey = new Request(new URL(request.url).toString(), { method: 'GET' })
+
+  const hit = await cache.match(cacheKey)
+  if (hit) return hit
+
+  const res = await handleOg(ctx)
+  if (res.status === 200 && res.headers.get('X-Og-Rewritten') === '1') {
+    const out = new Response(res.body, res)
+    out.headers.delete('X-Og-Rewritten')
+    out.headers.set('Cache-Control', `public, max-age=0, s-maxage=${EDGE_TTL_SECONDS}, must-revalidate`)
+    ctx.waitUntil(cache.put(cacheKey, out.clone()))
+    return out
+  }
+  res.headers.delete('X-Og-Rewritten')
+  return res
+}
+
+const handleOg: PagesFunction<Env> = async ({ request, env, params }) => {
   const segs = ([] as string[]).concat((params.path as string | string[] | undefined) ?? [])
 
   if (!env.SUPABASE_URL || !env.SUPABASE_ANON_KEY) {

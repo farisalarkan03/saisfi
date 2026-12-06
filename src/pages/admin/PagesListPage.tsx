@@ -80,6 +80,7 @@ export default function PagesListPage() {
       .from('builder_pages')
       .select('*')
       .order('updated_at', { ascending: false })
+      .limit(200)
 
     if (error) {
       setDbError(error.message)
@@ -139,6 +140,7 @@ export default function PagesListPage() {
       .from('builder_pages')
       .select('id, slug')
       .ilike('slug', `${base}%`)
+      .limit(100)
 
     const taken = new Set(
       (data ?? [])
@@ -1031,6 +1033,7 @@ function FormSubmissionsModal({ page, onClose }: { page: BuilderPageRow; onClose
       .select('*')
       .eq('page_id', page.id)
       .order('created_at', { ascending: false })
+      .limit(500)
     setRows((data ?? []) as SubmissionRow[])
     setLoading(false)
   }, [page.id])

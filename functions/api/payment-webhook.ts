@@ -228,56 +228,37 @@ export const onRequestPost: PagesFunction<Env> = async ({ request, env }) => {
       )
     }
 
-    // 1. Tandai order lunas
-    await fetch(`${supabaseUrl}/rest/v1/orders?id=eq.${encodeURIComponent(order.id)}`, {
-      method: 'PATCH',
+    // Aktivasi atomik (order lunas + upgrade paket + bersihkan pending) dalam satu transaksi DB
+    const actRes = await fetch(`${supabaseUrl}/rest/v1/rpc/activate_paid_order`, {
+      method: 'POST',
       headers: serviceHeaders,
       body: JSON.stringify({
-        payment_status: 'paid',
-        payment_method: tx.payment_method ? `fintar_${tx.payment_method}` : 'fintar',
-        gateway_ref: gatewayId ?? undefined,
-        paid_at: new Date().toISOString(),
+        p_order_id: order.id,
+        p_gateway_ref: gatewayId ?? null,
+        p_payment_method: tx.payment_method ? `fintar_${tx.payment_method}` : 'fintar',
       }),
       signal: AbortSignal.timeout(8000),
     })
-
-    // 2. Aktifkan paket undangan terkait secara otomatis & bersihkan order pending duplikat
-    if (order.invitation_id) {
-      const revisionLimit = order.plan_code === 'silver' ? 3 : null
-      await fetch(
-        `${supabaseUrl}/rest/v1/invitations?id=eq.${encodeURIComponent(order.invitation_id)}`,
-        {
-          method: 'PATCH',
-          headers: serviceHeaders,
-          body: JSON.stringify({
-            plan_code: order.plan_code,
-            revision_limit: revisionLimit,
-          }),
-          signal: AbortSignal.timeout(8000),
-        },
-      )
-      await fetch(
-        `${supabaseUrl}/rest/v1/orders?invitation_id=eq.${encodeURIComponent(order.invitation_id)}&payment_status=eq.pending&id=neq.${encodeURIComponent(order.id)}`,
-        {
-          method: 'DELETE',
-          headers: serviceHeaders,
-          signal: AbortSignal.timeout(8000),
-        },
-      )
+    if (!actRes.ok) {
+      console.error('[payment-webhook] activate_paid_order failed:', actRes.status)
+      // 500 → Fintar akan mengirim ulang webhook
+      return Response.json({ error: 'Gagal mengaktifkan pesanan, akan dicoba ulang.' }, { status: 500 })
     }
 
     return Response.json({ received: true, activated: true, orderId: order.id, plan: order.plan_code })
   }
 
   if (isExpired || isFailed) {
-    await fetch(`${supabaseUrl}/rest/v1/orders?id=eq.${encodeURIComponent(order.id)}`, {
-      method: 'PATCH',
-      headers: serviceHeaders,
-      body: JSON.stringify({
-        payment_status: isExpired ? 'expired' : 'failed',
-      }),
-      signal: AbortSignal.timeout(8000),
-    })
+    const upd = await fetch(
+      `${supabaseUrl}/rest/v1/orders?id=eq.${encodeURIComponent(order.id)}&payment_status=eq.pending`,
+      {
+        method: 'PATCH',
+        headers: serviceHeaders,
+        body: JSON.stringify({ payment_status: isExpired ? 'expired' : 'failed' }),
+        signal: AbortSignal.timeout(8000),
+      },
+    )
+    if (!upd.ok) return Response.json({ error: 'Gagal memperbarui status pesanan.' }, { status: 500 })
     return Response.json({ received: true, status: isExpired ? 'expired' : 'failed', orderId: order.id })
   }
 

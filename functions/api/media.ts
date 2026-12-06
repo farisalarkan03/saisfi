@@ -1,3 +1,5 @@
+import { looksLikeJwt, rateLimit } from '../_lib/ratelimit'
+
 interface Env {
   MEDIA_BUCKET?: R2Bucket
   SUPABASE_URL?: string
@@ -87,8 +89,11 @@ async function verifySupabaseUser(
     }
   }
 
+  const limited = rateLimit(request, `media-${request.method}`, request.method === 'POST' ? 20 : 60, 60_000)
+  if (limited) return { errorResponse: limited }
+
   const authHeader = request.headers.get('Authorization')
-  if (!authHeader?.startsWith('Bearer ')) {
+  if (!looksLikeJwt(authHeader)) {
     return {
       errorResponse: Response.json({ error: 'Token login tidak ditemukan. Silakan login ulang.' }, { status: 401 }),
     }
@@ -176,6 +181,12 @@ export const onRequestPost: PagesFunction<Env> = async ({ request, env }) => {
   const auth = await verifySupabaseUser(request, env)
   if ('errorResponse' in auth) return auth.errorResponse
 
+  // Tolak lebih awal sebelum body dibaca ke memori (maks audio 12 MB + overhead multipart)
+  const declaredLength = Number(request.headers.get('content-length') || '0')
+  if (!declaredLength || declaredLength > MAX_AUDIO_BYTES + 512 * 1024) {
+    return Response.json({ error: 'Ukuran upload tidak valid atau melebihi batas.' }, { status: 413 })
+  }
+
   let formData: FormData
   try {
     formData = await request.formData()
@@ -251,7 +262,7 @@ export const onRequestPost: PagesFunction<Env> = async ({ request, env }) => {
     const baseName = sanitizeBaseName(String(formData.get('originalName') || rawFile.name))
     const key = `users/${auth.userId}/audio/${Date.now()}-${randomHex(6)}-${baseName}.${ext}`
 
-    await env.MEDIA_BUCKET!.put(key, rawFile.stream(), {
+    const putAudio = await env.MEDIA_BUCKET!.put(key, rawFile.stream(), {
       httpMetadata: {
         contentType,
         cacheControl: 'public, max-age=31536000, immutable',
@@ -262,12 +273,16 @@ export const onRequestPost: PagesFunction<Env> = async ({ request, env }) => {
       },
     })
 
+    if (putAudio.size > MAX_AUDIO_BYTES) {
+      await env.MEDIA_BUCKET!.delete(key)
+      return Response.json({ error: 'Ukuran file musik maksimal 12 MB.' }, { status: 413 })
+    }
     const origin = getMediaPublicOrigin(request.url)
     return Response.json({
       ok: true,
       key,
       url: `${origin}/media/${key}`,
-      size: rawFile.size,
+      size: putAudio.size,
     })
   }
 
@@ -288,7 +303,7 @@ export const onRequestPost: PagesFunction<Env> = async ({ request, env }) => {
   const baseName = sanitizeBaseName(String(formData.get('originalName') || rawFile.name))
   const key = `users/${auth.userId}/images/${Date.now()}-${randomHex(6)}-${baseName}.${ext}`
 
-  await env.MEDIA_BUCKET!.put(key, rawFile.stream(), {
+  const putImage = await env.MEDIA_BUCKET!.put(key, rawFile.stream(), {
     httpMetadata: {
       contentType: lowerMime,
       cacheControl: 'public, max-age=31536000, immutable',
@@ -299,12 +314,16 @@ export const onRequestPost: PagesFunction<Env> = async ({ request, env }) => {
     },
   })
 
+  if (putImage.size > MAX_IMAGE_BYTES) {
+    await env.MEDIA_BUCKET!.delete(key)
+    return Response.json({ error: 'Ukuran foto melebihi 2 MB.' }, { status: 413 })
+  }
   const origin = new URL(request.url).origin
   return Response.json({
     ok: true,
     key,
     url: `${origin}/media/${key}`,
-    size: rawFile.size,
+    size: putImage.size,
   })
 }
 
