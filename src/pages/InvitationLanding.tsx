@@ -2,29 +2,20 @@ import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import {
   ArrowUpRight,
-  Blocks,
   CalendarDays,
   Check,
   ChevronDown,
   ChevronUp,
-  FileSpreadsheet,
-  FolderHeart,
-  GripVertical,
   Heart,
   Layers,
   Menu,
   MessageCircle,
   Minus,
-  Monitor,
-  MousePointerClick,
   Plus,
   QrCode,
   Send,
   Share2,
-  SlidersHorizontal,
-  Smartphone,
   Sparkles,
-  Tablet,
   Users,
   X,
   XCircle,
@@ -136,7 +127,6 @@ export default function InvitationLanding() {
                 <Link to="/contoh" className="transition hover:text-[#111315]">Contoh</Link>
                 <a href="#harga" className="transition hover:text-[#111315]">Harga</a>
                 <a href="#faq" className="transition hover:text-[#111315]">FAQ</a>
-                <Link to="/page" className="transition hover:text-[#111315]">Page</Link>
               </nav>
 
               {/* Desktop Actions */}
@@ -176,7 +166,6 @@ export default function InvitationLanding() {
                   <Link to="/contoh" onClick={() => setMobileMenu(false)} className="py-1.5">Contoh Desain</Link>
                   <a href="#harga" onClick={() => setMobileMenu(false)} className="py-1.5">Harga</a>
                   <a href="#faq" onClick={() => setMobileMenu(false)} className="py-1.5">FAQ</a>
-                  <Link to="/page" onClick={() => setMobileMenu(false)} className="py-1.5">Page</Link>
                 </div>
                 <div className="mt-3 grid grid-cols-2 gap-2 border-t border-neutral-100 pt-3">
                   <AppLink
@@ -1090,262 +1079,6 @@ export default function InvitationLanding() {
       </section>
 
       {/* ═══════════════════════════════════════════════════════════════════════
-          10. FITUR TAMBAHAN: VISUAL PAGE BUILDER DRAG & DROP (SETELAH Q&A)
-      ═══════════════════════════════════════════════════════════════════════ */}
-      <section id="page-builder" className="bg-[#F5F8FC] py-20">
-        <div className="mx-auto max-w-6xl px-5">
-          <div className="relative overflow-hidden rounded-[32px] border border-black/[0.06] bg-[#111315] p-6 text-white shadow-xl sm:p-10 lg:p-12">
-            {/* Soft Ambient Accents */}
-            <div className="pointer-events-none absolute -top-28 -right-20 h-80 w-80 rounded-full bg-[#D9F95F]/15 blur-3xl" />
-            <div className="pointer-events-none absolute -bottom-28 left-1/4 h-80 w-80 rounded-full bg-[#1E7AD2]/20 blur-3xl" />
-
-            <div className="relative z-10 grid items-center gap-10 lg:grid-cols-[1.02fr_1.18fr]">
-              {/* Left Copy & Highlights */}
-              <div>
-                <div className="flex flex-wrap items-center gap-2">
-                  <span className="inline-flex items-center gap-1.5 rounded-full bg-[#D9F95F] px-3 py-1 text-[11px] font-extrabold text-[#111315]">
-                    <Blocks size={13} />
-                    Fitur Tambahan · Visual Page Builder
-                  </span>
-                  <span className="rounded-full border border-white/15 bg-white/5 px-3 py-1 text-[11px] font-medium text-zinc-300">
-                    Drag &amp; Drop Tanpa Kode
-                  </span>
-                </div>
-
-                <h2 className="mt-4 text-3xl leading-[1.15] font-semibold tracking-tight sm:text-4xl">
-                  Bangun Landing Page Acara, Produk &amp; Kelas{' '}
-                  <span className="italic font-normal text-[#D9F95F]" style={EDITORIAL_SERIF}>
-                    Secara Visual
-                  </span>
-                </h2>
-
-                <p className="mt-3.5 text-xs leading-relaxed text-zinc-300 sm:text-sm">
-                  Selain undangan pernikahan digital, akun SAISFI kamu kini dilengkapi{' '}
-                  <strong className="font-semibold text-white">Visual Page Builder bergaya Elementor</strong>. Tarik dan
-                  susun 28+ elemen siap pakai, sesuaikan tampilan di Desktop, Tablet, maupun HP, lalu tayangkan instan di
-                  URL khusus <code className="rounded bg-white/10 px-1.5 py-0.5 text-[#D9F95F]">/p/nama-halaman</code>.
-                </p>
-
-                <div className="mt-6 grid gap-3 sm:grid-cols-2">
-                  {[
-                    {
-                      icon: MousePointerClick,
-                      title: '28+ Elemen WYSIWYG',
-                      desc: 'Judul, Galeri, Tabel Harga, Countdown, Accordion FAQ, Maps, hingga tombol WA mengambang.',
-                    },
-                    {
-                      icon: Monitor,
-                      title: 'Responsif 3 Perangkat',
-                      desc: 'Atur ukuran teks, kolom, & jarak khusus untuk layar Desktop, Tablet, dan Smartphone.',
-                    },
-                    {
-                      icon: FolderHeart,
-                      title: 'Simpan & Ekspor Template',
-                      desc: 'Simpan desain halaman atau blok favorit menjadi template pribadi & ekspor/impor file JSON.',
-                    },
-                    {
-                      icon: FileSpreadsheet,
-                      title: 'Form & Ekspor CSV',
-                      desc: 'Kumpulkan pendaftaran pengunjung langsung ke dashboard lengkap dengan unduhan CSV & WA.',
-                    },
-                  ].map((item) => (
-                    <div
-                      key={item.title}
-                      className="rounded-2xl border border-white/[0.08] bg-white/[0.04] p-3.5 transition hover:border-[#D9F95F]/40 hover:bg-white/[0.06]"
-                    >
-                      <div className="flex items-center gap-2">
-                        <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-[#D9F95F] text-[#111315]">
-                          <item.icon size={14} />
-                        </span>
-                        <h3 className="text-xs font-bold text-white">{item.title}</h3>
-                      </div>
-                      <p className="mt-1.5 text-[11px] leading-relaxed text-zinc-400">{item.desc}</p>
-                    </div>
-                  ))}
-                </div>
-
-                <div className="mt-7 flex flex-wrap items-center gap-3">
-                  <AppLink
-                    to={session ? '/pages' : '/login'}
-                    className="inline-flex items-center gap-2 rounded-full bg-[#D9F95F] px-6 py-3 text-xs font-extrabold text-[#111315] shadow-sm transition hover:brightness-95 sm:text-sm"
-                  >
-                    Buka Visual Page Builder <ArrowUpRight size={16} />
-                  </AppLink>
-                  <Link
-                    to="/contoh?tab=halaman"
-                    className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-white/5 px-5 py-3 text-xs font-semibold text-white transition hover:bg-white/10"
-                  >
-                    Lihat Demo Template Halaman
-                  </Link>
-                </div>
-              </div>
-
-              {/* Right Interactive-Style 3-Panel Editor Mockup */}
-              <div className="rounded-[24px] border border-white/15 bg-[#F6F8FB] p-2.5 text-[#111315] shadow-2xl sm:p-3.5">
-                {/* Mockup Top Bar */}
-                <div className="flex items-center justify-between gap-2 rounded-2xl border border-black/[0.05] bg-white px-3 py-2">
-                  <div className="flex items-center gap-2">
-                    <span className="flex h-6 w-6 items-center justify-center rounded-md bg-[#D9F95F] text-[#111315]">
-                      <Heart size={12} className="fill-[#111315]" />
-                    </span>
-                    <div>
-                      <p className="text-[11px] font-bold leading-none">Kelas Desain Florist</p>
-                      <p className="mt-0.5 text-[9px] text-neutral-400">/p/kelas-florist · Tersimpan</p>
-                    </div>
-                  </div>
-
-                  <div className="hidden items-center gap-1 rounded-full bg-[#F6F8FB] p-0.5 sm:flex">
-                    <span className="inline-flex items-center gap-1 rounded-full bg-[#111315] px-2 py-0.5 text-[9px] font-bold text-white">
-                      <Monitor size={10} /> Desktop
-                    </span>
-                    <span className="inline-flex items-center gap-1 px-1.5 py-0.5 text-[9px] font-semibold text-neutral-500">
-                      <Tablet size={10} /> Tablet
-                    </span>
-                    <span className="inline-flex items-center gap-1 px-1.5 py-0.5 text-[9px] font-semibold text-neutral-500">
-                      <Smartphone size={10} /> HP
-                    </span>
-                  </div>
-
-                  <span className="rounded-full bg-[#D9F95F] px-2.5 py-1 text-[10px] font-extrabold text-[#111315]">
-                    Tayangkan
-                  </span>
-                </div>
-
-                {/* Mockup 3 Panels */}
-                <div className="mt-2.5 grid gap-2.5 sm:grid-cols-[0.82fr_1.45fr_0.88fr]">
-                  {/* Panel Kiri: Pustaka Elemen */}
-                  <div className="rounded-2xl border border-black/[0.05] bg-white p-2.5">
-                    <div className="flex items-center justify-between text-[10px] font-bold">
-                      <span>Pustaka Elemen</span>
-                      <span className="rounded bg-[#D9F95F]/40 px-1.5 py-0.5 text-[9px] text-[#111315]">28+</span>
-                    </div>
-                    <div className="mt-2 grid grid-cols-2 gap-1.5">
-                      {[
-                        { label: 'Judul H1', active: false },
-                        { label: 'Tombol CTA', active: true },
-                        { label: 'Tabel Harga', active: false },
-                        { label: 'Form Data', active: false },
-                        { label: 'Galeri Foto', active: false },
-                        { label: 'Timer Acara', active: false },
-                      ].map((el) => (
-                        <div
-                          key={el.label}
-                          className={`flex flex-col items-center justify-center rounded-xl border p-2 text-center ${
-                            el.active
-                              ? 'border-[#1E7AD2] bg-[#D9F95F]/30 font-bold text-[#111315]'
-                              : 'border-neutral-200/80 bg-[#F6F8FB] text-neutral-600'
-                          }`}
-                        >
-                          <GripVertical size={11} className={el.active ? 'text-[#1E7AD2]' : 'text-neutral-400'} />
-                          <span className="mt-1 text-[9px] leading-tight">{el.label}</span>
-                        </div>
-                      ))}
-                    </div>
-                  </div>
-
-                  {/* Panel Tengah: Kanvas WYSIWYG */}
-                  <div className="flex flex-col justify-between rounded-2xl border border-black/[0.06] bg-white p-3.5 shadow-2xs">
-                    <div>
-                      <div className="flex items-center justify-between">
-                        <span className="rounded-full bg-[#D9F95F] px-2 py-0.5 text-[9px] font-bold text-[#111315]">
-                          Batch Eksklusif · Kuota 30 Peserta
-                        </span>
-                        <span className="rounded-full bg-[#1E7AD2] px-2 py-0.5 text-[8px] font-bold text-white">
-                          Section Hero · 2K
-                        </span>
-                      </div>
-
-                      <div className="mt-2.5 rounded-xl p-2.5 ring-2 ring-[#1E7AD2]">
-                        <p
-                          className="text-sm leading-snug font-bold text-[#111315]"
-                          style={EDITORIAL_SERIF}
-                        >
-                          Workshop Merangkai Bunga Pernikahan Modern
-                        </p>
-                        <p className="mt-1 text-[10px] leading-relaxed text-neutral-500">
-                          Belajar langsung bersama mentor profesional lengkap dengan sertifikat &amp; starter kit.
-                        </p>
-                        <div className="mt-2.5 flex items-center gap-1.5">
-                          <span className="rounded-full bg-[#D9F95F] px-3 py-1 text-[9px] font-extrabold text-[#111315]">
-                            Daftar Sekarang
-                          </span>
-                          <span className="rounded-full border border-neutral-200 px-2.5 py-1 text-[9px] font-semibold text-neutral-600">
-                            Lihat Silabus
-                          </span>
-                        </div>
-                      </div>
-                    </div>
-
-                    {/* Drop Indicator Preview */}
-                    <div className="mt-3 rounded-xl border border-dashed border-[#1E7AD2] bg-[#1E7AD2]/[0.05] px-2.5 py-2 text-center text-[9px] font-semibold text-[#1E7AD2]">
-                      + Lepaskan elemen atau sisipkan Blok Template di sini
-                    </div>
-                  </div>
-
-                  {/* Panel Kanan: Properti Real-time */}
-                  <div className="rounded-2xl border border-black/[0.05] bg-white p-2.5">
-                    <div className="flex items-center gap-1 text-[10px] font-bold">
-                      <SlidersHorizontal size={11} className="text-[#1E7AD2]" />
-                      <span>Gaya &amp; Warna</span>
-                    </div>
-
-                    <div className="mt-2 grid grid-cols-3 rounded-lg bg-[#F6F8FB] p-0.5 text-center text-[8px] font-bold">
-                      <span className="py-1 text-neutral-500">Konten</span>
-                      <span className="rounded-md bg-[#111315] py-1 text-white">Gaya</span>
-                      <span className="py-1 text-neutral-500">Lanjutan</span>
-                    </div>
-
-                    <div className="mt-2.5 space-y-2.5">
-                      <div>
-                        <p className="text-[9px] font-semibold text-neutral-500">Token Warna SAISFI</p>
-                        <div className="mt-1 flex items-center gap-1.5">
-                          {[
-                            { hex: '#D9F95F', active: true },
-                            { hex: '#1E7AD2', active: false },
-                            { hex: '#111315', active: false },
-                            { hex: '#059669', active: false },
-                            { hex: '#F6F8FB', active: false },
-                          ].map((sw) => (
-                            <span
-                              key={sw.hex}
-                              className={`h-4 w-4 rounded-full border border-black/15 ${
-                                sw.active ? 'ring-2 ring-[#1E7AD2] ring-offset-1' : ''
-                              }`}
-                              style={{ backgroundColor: sw.hex }}
-                            />
-                          ))}
-                        </div>
-                      </div>
-
-                      <div>
-                        <div className="flex justify-between text-[9px] text-neutral-500">
-                          <span>Radius Sudut</span>
-                          <span className="font-bold text-[#111315]">24px</span>
-                        </div>
-                        <div className="mt-1 h-1.5 w-full rounded-full bg-neutral-200">
-                          <div className="h-1.5 w-3/4 rounded-full bg-[#1E7AD2]" />
-                        </div>
-                      </div>
-
-                      <div>
-                        <div className="flex justify-between text-[9px] text-neutral-500">
-                          <span>Padding Vertikal</span>
-                          <span className="font-bold text-[#111315]">56px</span>
-                        </div>
-                        <div className="mt-1 h-1.5 w-full rounded-full bg-neutral-200">
-                          <div className="h-1.5 w-2/3 rounded-full bg-[#059669]" />
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* ═══════════════════════════════════════════════════════════════════════
           11. FOOTER
       ═══════════════════════════════════════════════════════════════════════ */}
       <footer className="border-t border-neutral-100 bg-white">
@@ -1359,7 +1092,6 @@ export default function InvitationLanding() {
               <Link to="/contoh" className="hover:text-[#111315]">Contoh</Link>
               <a href="#harga" className="hover:text-[#111315]">Harga</a>
               <a href="#faq" className="hover:text-[#111315]">FAQ</a>
-              <a href="#page-builder" className="hover:text-[#111315]">Page Builder</a>
               <Link to="/syarat-ketentuan" className="hover:text-[#111315]">Syarat &amp; Ketentuan</Link>
               <Link to="/kebijakan-privasi" className="hover:text-[#111315]">Kebijakan Privasi</Link>
               <AppLink to="/login" className="hover:text-[#111315]">Masuk</AppLink>
