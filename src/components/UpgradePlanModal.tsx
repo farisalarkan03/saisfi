@@ -88,7 +88,6 @@ export default function UpgradePlanModal({
     if (need && usedFeatures.length > 0) return need.code as PaidPlanCode
     return currentPlan === 'silver' ? 'gold' : currentPlan === 'gold' ? 'platinum' : 'gold'
   })
-  const [serviceMode, setServiceMode] = useState<'self_service' | 'done_for_you'>('self_service')
   const [method, setMethod] = useState<Method>('qris')
   const [note, setNote] = useState('')
 
@@ -208,7 +207,7 @@ export default function UpgradePlanModal({
     const { data, error: err } = await supabase.rpc('create_plan_order', {
       p_invitation_id: invitationId,
       p_plan_code: selected,
-      p_service_mode: serviceMode,
+      p_service_mode: 'self_service',
       p_customer_note: buildNote(),
       p_referral_code: referralActive?.code ?? null,
     })
@@ -321,7 +320,7 @@ export default function UpgradePlanModal({
 
   const orderTotal = createdOrder?.amount_idr ?? total
   const waText = encodeURIComponent(
-    `Halo Admin SAISFI, saya ingin aktivasi paket *${planObj.name}* (${formatRupiah(orderTotal)}) untuk undangan:\n\u2022 Judul: ${invitationTitle}\n\u2022 Slug: /${invitationSlug}\n\u2022 Layanan: ${serviceMode === 'done_for_you' ? 'Terima Beres Dibuatin Admin' : 'Edit Sendiri di Builder'}\n\u2022 ID Order: ${createdOrder?.id ?? '-'}${createdOrder?.referral_code ? `\n\u2022 Kode Referral: ${createdOrder.referral_code}` : ''}${note ? `\n\u2022 Catatan: ${note}` : ''}`,
+    `Halo Admin SAISFI, saya ingin aktivasi paket *${planObj.name}* (${formatRupiah(orderTotal)}) untuk undangan:\n\u2022 Judul: ${invitationTitle}\n\u2022 Slug: /${invitationSlug}\n\u2022 ID Order: ${createdOrder?.id ?? '-'}${createdOrder?.referral_code ? `\n\u2022 Kode Referral: ${createdOrder.referral_code}` : ''}${note ? `\n\u2022 Catatan: ${note}` : ''}`,
   )
 
   // ===== LAYAR TERIMA KASIH SETELAH BAYAR =====
@@ -463,36 +462,6 @@ export default function UpgradePlanModal({
                       </li>
                     ))}
                 </ul>
-              </section>
-
-              {/* Layanan */}
-              <section>
-                <p className="mb-2 text-xs font-bold text-[#111315]">Layanan</p>
-                <div className="grid grid-cols-2 gap-2">
-                  {(
-                    [
-                      ['self_service', 'Edit Sendiri', 'Aktif otomatis setelah bayar'],
-                      ['done_for_you', 'Terima Beres', 'Admin bantu susun undangan'],
-                    ] as const
-                  ).map(([key, label, sub]) => (
-                    <button
-                      key={key}
-                      type="button"
-                      onClick={() => setServiceMode(key)}
-                      className={`flex items-start gap-2 rounded-2xl border-2 px-3 py-2.5 text-left transition ${
-                        serviceMode === key
-                          ? 'border-[#1E7AD2] bg-[#F4F9FF]'
-                          : 'border-neutral-200 hover:border-neutral-300'
-                      }`}
-                    >
-                      <Radio active={serviceMode === key} />
-                      <span>
-                        <span className="block text-xs font-bold text-[#111315]">{label}</span>
-                        <span className="block text-[10px] leading-snug text-neutral-500">{sub}</span>
-                      </span>
-                    </button>
-                  ))}
-                </div>
               </section>
 
               {/* Kode referral */}

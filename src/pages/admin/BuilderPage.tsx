@@ -28,6 +28,7 @@ import {
   Plus,
   QrCode,
   Redo2,
+  RefreshCw,
   ShieldCheck,
   Sun,
   Trash2,
@@ -94,6 +95,7 @@ export default function BuilderPage() {
   const [rightTab, setRightTab] = useState<RightTab>('section')
   const [mobilePane, setMobilePane] = useState<MobilePane>('preview')
   const [publishReview, setPublishReview] = useState<PremiumUse[] | null>(null)
+  const [updatedFlash, setUpdatedFlash] = useState(false)
   const [editSheet, setEditSheet] = useState(false)
   const [showAddMenu, setShowAddMenu] = useState(false)
   const [showMobileActions, setShowMobileActions] = useState(false)
@@ -303,13 +305,51 @@ export default function BuilderPage() {
       setShowUpgradeModal(true)
       return
     }
-    if (!draft.is_published) {
-      const used = detectPremiumUsage(draft)
-      if (used.length > 0) {
-        setPublishReview(used)
-        return
-      }
+    if (draft.is_published) {
+      void handleUpdateLive()
+      return
     }
+    const used = detectPremiumUsage(draft)
+    if (used.length > 0) {
+      setPublishReview(used)
+      return
+    }
+    void doPublishToggle()
+  }
+
+  // Tunggu autosave selesai agar snapshot tayang memakai data terbaru
+  async function waitSaved() {
+    for (let i = 0; i < 30; i++) {
+      const st = useBuilder.getState()
+      if (!st.dirty && !st.saving) return
+      await new Promise((r) => setTimeout(r, 200))
+    }
+  }
+
+  // Tombol "Perbarui": menerapkan editan terbaru ke undangan yang sudah tayang
+  async function handleUpdateLive() {
+    if (!draft) return
+    if (draft.plan_code === 'silver') {
+      const left = draft.revision_limit !== null ? draft.revision_limit - draft.revision_used : null
+      if (left !== null && !isSuperAdmin) {
+        if (left <= 0) {
+          setSaveError('Kuota revisi Silver sudah habis. Upgrade ke Gold atau Platinum untuk revisi tanpa batas.')
+          return
+        }
+        if (!window.confirm(`Perbarui undangan yang sudah tayang? Ini memakai 1 kuota revisi (sisa ${left} dari ${draft.revision_limit}).`)) return
+      }
+      await waitSaved()
+      if (!(await handleRepublishRevision())) return
+    } else {
+      // Gold/Platinum: editan otomatis tayang, cukup pastikan sudah tersimpan
+      await waitSaved()
+    }
+    setUpdatedFlash(true)
+    setTimeout(() => setUpdatedFlash(false), 2200)
+  }
+
+  function handleTakeDown() {
+    if (!window.confirm('Tarik undangan dari publik dan jadikan draft? Link undangan tidak akan bisa dibuka tamu sampai dipublikasikan lagi.')) return
     void doPublishToggle()
   }
 
@@ -348,15 +388,18 @@ export default function BuilderPage() {
     markSaved()
   }
 
-  async function handleRepublishRevision() {
-    if (!draft) return
+  async function handleRepublishRevision(): Promise<boolean> {
+    if (!draft) return false
     setPublishing(true)
     setSaveError(null)
     const { data: res, error } = await supabase.rpc('publish_invitation_revision', {
       p_invitation_id: draft.id,
     })
     setPublishing(false)
-    if (error) return setSaveError(error.message)
+    if (error) {
+      setSaveError(error.message)
+      return false
+    }
     const row = res as {
       is_published: boolean
       revision_used: number
@@ -370,6 +413,7 @@ export default function BuilderPage() {
       has_published_once: row.has_published_once,
     })
     markSaved()
+    return true
   }
 
   async function handleSuperAdminPlanChange(nextPlan: PlanCode) {
@@ -482,17 +526,17 @@ export default function BuilderPage() {
               onClick={handlePublishClick}
               className={`inline-flex h-9 items-center gap-1.5 whitespace-nowrap rounded-full px-3.5 text-xs font-semibold text-white shadow-xs transition disabled:opacity-60 ${
                 draft.is_published
-                  ? 'bg-emerald-600 hover:bg-emerald-700'
+                  ? 'bg-[#1E7AD2] hover:bg-[#1A6BB8]'
                   : 'bg-[#D9F95F] !text-[#111315] hover:brightness-95'
               }`}
             >
-              <Globe size={13} className="shrink-0" />
+              {draft.is_published ? (
+                <RefreshCw size={13} className={clsx('shrink-0', publishing && 'animate-spin')} />
+              ) : (
+                <Globe size={13} className="shrink-0" />
+              )}
               <span>
-                {draft.plan_code === 'free' && !isSuperAdmin
-                  ? 'Publish'
-                  : draft.is_published
-                    ? 'Publik'
-                    : 'Publish'}
+                {draft.is_published ? (updatedFlash ? 'Tayang ✓' : 'Perbarui') : 'Publish'}
               </span>
             </button>
             <button
@@ -584,27 +628,35 @@ export default function BuilderPage() {
               onClick={handlePublishClick}
               className={`inline-flex items-center gap-1.5 rounded-full px-4 py-1.5 text-xs font-semibold text-white shadow-xs transition disabled:opacity-60 ${
                 draft.is_published
-                  ? 'bg-emerald-600 hover:bg-emerald-700'
+                  ? 'bg-[#1E7AD2] hover:bg-[#1A6BB8]'
                   : 'bg-[#D9F95F] !text-[#111315] hover:brightness-95'
               }`}
             >
-              <Globe size={13} />
-              {draft.plan_code === 'free' && !isSuperAdmin
-                ? 'Pilih Paket & Publish'
-                : draft.is_published
-                  ? 'Publik'
+              {draft.is_published ? (
+                <RefreshCw size={13} className={clsx(publishing && 'animate-spin')} />
+              ) : (
+                <Globe size={13} />
+              )}
+              {draft.is_published
+                ? updatedFlash
+                  ? 'Tayang ✓'
+                  : draft.plan_code === 'silver' && draft.revision_limit !== null
+                    ? `Perbarui (${draft.revision_used}/${draft.revision_limit})`
+                    : 'Perbarui'
+                : draft.plan_code === 'free' && !isSuperAdmin
+                  ? 'Pilih Paket & Publish'
                   : 'Publikasikan'}
             </button>
 
-            {draft.is_published && draft.plan_code === 'silver' && !isSuperAdmin && (
+            {draft.is_published && (
               <button
                 type="button"
-                disabled={publishing || (draft.revision_limit !== null && draft.revision_used >= draft.revision_limit)}
-                onClick={handleRepublishRevision}
-                className="inline-flex items-center gap-1.5 rounded-full bg-[#1E7AD2] px-3.5 py-1.5 text-xs font-semibold text-white shadow-xs transition hover:brightness-95 disabled:opacity-50"
-                title="Terapkan perubahan terbaru ke link publik (menggunakan 1 kuota revisi)"
+                onClick={handleTakeDown}
+                disabled={publishing}
+                title="Tarik dari publik (jadikan draft)"
+                className={`flex h-8 w-8 items-center justify-center rounded-full ${subSurface} hover:bg-rose-500/15 hover:text-rose-600`}
               >
-                Update Tayang ({draft.revision_used}/{draft.revision_limit ?? 3})
+                <EyeOff size={14} />
               </button>
             )}
 
@@ -1227,6 +1279,19 @@ export default function BuilderPage() {
                 >
                   <ExternalLink size={15} className="text-emerald-600" /> Buka Halaman Undangan Publik
                 </a>
+              )}
+
+              {draft.is_published && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setShowMobileActions(false)
+                    handleTakeDown()
+                  }}
+                  className={`flex w-full items-center gap-2.5 rounded-2xl px-3.5 py-3 text-xs font-semibold ${subSurface}`}
+                >
+                  <EyeOff size={15} className="text-rose-500" /> Tarik dari Publik (Jadikan Draft)
+                </button>
               )}
 
               <button

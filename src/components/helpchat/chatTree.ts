@@ -48,13 +48,14 @@ export const CHAT_TREE: Record<string, ChatNode> = {
 
   // ── Undangan digital ─────────────────────────────────────────────
   inv: {
-    text: 'SAISFI Invitation cocok untuk undangan pernikahan, aqiqah, wisuda, dan acara spesial lainnya. Kamu ingin tahu soal apa?',
+    text: 'SAISFI Invitation cocok untuk undangan pernikahan, aqiqah, wisuda, dan acara spesial lainnya. Kamu lebih suka membuat sendiri atau dibuatkan admin?',
     options: [
+      { label: 'Buat sendiri (gratis coba dulu)', next: 'how' },
+      { label: 'Dibuatkan admin (Terima Beres)', next: 'done_for_you' },
       { label: 'Fitur apa saja yang ada?', next: 'inv_features' },
       { label: 'Bagaimana cara menyebar ke tamu?', next: 'inv_share' },
       { label: 'Bisa diedit setelah dipublikasi?', next: 'inv_edit' },
       { label: 'Lihat contoh undangan', action: 'route', path: '/contoh' },
-      { label: 'Mulai buat undangan', action: 'app', path: '/login' },
     ],
   },
   inv_features: {
@@ -130,7 +131,7 @@ export const CHAT_TREE: Record<string, ChatNode> = {
     text: 'Daftar dengan akun Google, lalu susun undangan dan lihat preview langsung tanpa biaya. Pembayaran baru dilakukan saat siap dipublikasikan. Rata-rata selesai dalam 5 sampai 10 menit.',
     options: [
       { label: 'Mulai sekarang (gratis)', action: 'app', path: '/login' },
-      { label: 'Bisa dibuatkan admin?', next: 'done_for_you' },
+      { label: 'Lebih suka dibuatkan admin?', next: 'done_for_you' },
     ],
   },
   done_for_you: {
