@@ -51,6 +51,26 @@ export function superAdminUrl(path = '/'): string {
 }
 
 /**
+ * Mengarahkan browser ke admin.saisfi.my.id sambil meneruskan token sesi aktif
+ * melalui URL fragment (#) yang langsung dihapus di sisi penerima (tidak pernah dikirim ke jaringan/server).
+ */
+export function redirectToSuperAdminWithSession(
+  session: { access_token?: string; refresh_token?: string } | null | undefined,
+  path = '/',
+): void {
+  const dest = superAdminUrl(path)
+  if (isSplitDomainMode() && session?.access_token && session?.refresh_token) {
+    const hash = new URLSearchParams({
+      handoff_at: session.access_token,
+      handoff_rt: session.refresh_token,
+    }).toString()
+    window.location.replace(`${dest}#${hash}`)
+    return
+  }
+  window.location.replace(dest)
+}
+
+/**
  * Mengembalikan path internal router sesuai hostname aktif:
  * - Di app.saisfi.my.id & admin.saisfi.my.id: rute bersih (/login, /invitations, /pages, /)
  * - Di localhost / *.pages.dev: rute legacy (/admin/login, /admin/invitations, /admin/pages, /superadmin)

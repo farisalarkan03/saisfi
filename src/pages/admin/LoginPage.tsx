@@ -1,7 +1,7 @@
-import { useState, type FormEvent } from 'react'
+import { useEffect, useState, type FormEvent } from 'react'
 import { Navigate, useNavigate } from 'react-router-dom'
 import { Heart, Loader2 } from 'lucide-react'
-import { getAppRoutes, getHostSurface, publicUrl } from '@/lib/domains'
+import { getAppRoutes, getHostSurface, publicUrl, redirectToSuperAdminWithSession } from '@/lib/domains'
 import { isSupabaseConfigured, supabase } from '@/lib/supabase'
 import { getRoleRedirectPath, useProfile } from '@/hooks/useProfile'
 import { useSession } from '@/hooks/useSession'
@@ -21,8 +21,17 @@ export default function LoginPage() {
   const [error, setError] = useState<string | null>(null)
   const [info, setInfo] = useState<string | null>(null)
 
+  const shouldHandoffToSuperAdmin =
+    !loading && !profileLoading && Boolean(session) && surface === 'app' && isSuperAdmin
+
+  useEffect(() => {
+    if (shouldHandoffToSuperAdmin) {
+      redirectToSuperAdminWithSession(session, '/')
+    }
+  }, [shouldHandoffToSuperAdmin, session])
+
   if (!loading && session) {
-    if (profileLoading) {
+    if (profileLoading || shouldHandoffToSuperAdmin) {
       return (
         <div className="flex min-h-dvh items-center justify-center bg-neutral-50 text-sm text-neutral-500">
           Mengarahkan ke dashboard…
@@ -51,6 +60,9 @@ export default function LoginPage() {
       provider: 'google',
       options: {
         redirectTo: `${window.location.origin}${routes.adminHome}`,
+        queryParams: {
+          prompt: 'select_account',
+        },
       },
     })
     if (err) {
