@@ -1,4 +1,4 @@
-import { MUSIC_PRESETS } from '@/lib/musicPresets'
+import { findPreset } from '@/lib/musicPresets'
 import { PLANS, type PaidPlanCode, type PlanCode } from '@/lib/plans'
 import { styleOf } from '@/templates'
 import type { Section, Theme } from '@/types/sections'
@@ -28,8 +28,12 @@ export function detectPremiumUsage(d: DraftLike): PremiumUse[] {
         break
       case 'music':
         if (s.props.url) {
-          const preset = MUSIC_PRESETS.some((p) => p.url === s.props.url)
-          out.push(preset ? { label: 'Musik Latar Preset', required: 'silver' } : { label: 'Custom Musik MP3', required: 'platinum' })
+          const preset = findPreset(s.props.url)
+          out.push(
+            preset
+              ? { label: `Musik Latar Preset (${preset.title})`, required: preset.minPlan }
+              : { label: 'Custom Musik MP3', required: 'platinum' },
+          )
         }
         break
       case 'gift':

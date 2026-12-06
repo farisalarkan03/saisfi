@@ -38,7 +38,7 @@ function inferContentTypeFromKey(key: string): string {
 }
 
 /**
- * GET / HEAD /media/users/<ownerId>/<images|audio>/<filename>
+ * GET / HEAD /media/users/<ownerId>/<images|audio>/<filename> atau /media/presets/audio/<filename> (musik preset)
  * Menyajikan gambar & streaming audio (HTTP Range 206 untuk Safari/iOS) langsung dari Cloudflare R2
  * dengan caching agresif CDN Cloudflare (max-age=31536000, immutable) dan bebas biaya egress.
  */
@@ -53,7 +53,7 @@ export const onRequestGet: PagesFunction<Env> = async ({ request, env, params })
   }
 
   const key = rawParts.join('/')
-  if (!key.startsWith('users/')) {
+  if (!key.startsWith('users/') && !key.startsWith('presets/audio/')) {
     return new Response('Not Found', { status: 404 })
   }
 

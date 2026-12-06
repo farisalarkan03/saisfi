@@ -4,7 +4,7 @@ import { useInvitation } from '@/components/InvitationContext'
 import { PlanLockBanner } from '@/components/PlanGateNotice'
 import { useSession } from '@/hooks/useSession'
 import { deleteMyMedia, formatBytes, listMyMedia, uploadAudio, type R2MediaItem } from '@/lib/image'
-import { MUSIC_PRESETS } from '@/lib/musicPresets'
+import { MUSIC_PRESETS, presetAllowed } from '@/lib/musicPresets'
 import { getPlan } from '@/lib/plans'
 import { useBuilder } from '@/stores/builderStore'
 import type { PropsOf } from '@/types/sections'
@@ -133,16 +133,18 @@ export function MusicEditor({
       )}
 
       {/* Pilihan Musik Preset (Silver, Gold, Platinum) */}
-      <FieldWrap label="Pilih Musik Preset Bawaan (Silver+)">
+      <FieldWrap label="Pilih Musik Preset Bawaan (Silver: 2 lagu · Gold+: semua)">
         <div className="grid grid-cols-1 gap-1.5">
           {MUSIC_PRESETS.map((preset) => {
             const active = props.url === preset.url
+            const locked = !presetAllowed(preset, entitlement.code)
             return (
               <button
                 key={preset.id}
                 type="button"
+                disabled={locked}
                 onClick={() => onChange({ url: preset.url, title: preset.title })}
-                className={`flex items-center justify-between rounded-lg border px-3 py-2 text-left text-xs transition ${
+                className={`flex items-center justify-between rounded-lg border px-3 py-2 text-left text-xs transition disabled:cursor-not-allowed disabled:opacity-50 ${
                   active
                     ? 'border-neutral-900 bg-neutral-900 text-white'
                     : 'border-neutral-200 bg-white text-neutral-700 hover:bg-neutral-50'
@@ -157,7 +159,11 @@ export function MusicEditor({
                     </span>
                   </span>
                 </span>
-                {active && <Check size={13} />}
+                {locked ? (
+                  <span className="text-[10px] font-semibold uppercase text-neutral-400">{preset.minPlan}</span>
+                ) : (
+                  active && <Check size={13} />
+                )}
               </button>
             )
           })}

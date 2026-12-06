@@ -4,7 +4,7 @@ import { ChevronsDown, Pause } from 'lucide-react'
 import { InvitationCtx } from '@/components/InvitationContext'
 import QrPassCard from '@/components/QrPassCard'
 import { getPlan, type PlanCode } from '@/lib/plans'
-import { MUSIC_PRESETS } from '@/lib/musicPresets'
+import { findPreset, presetAllowed } from '@/lib/musicPresets'
 import { themeToCssVars } from '@/lib/theme'
 import { sectionRegistry, type SectionDef } from '@/sections/registry'
 import { styleOf } from '@/templates'
@@ -147,8 +147,8 @@ export default function InvitationRenderer({
       return { ...section.props, accounts: [], qrisUrl: '' }
     }
     if (section.type === 'music' && !entitlement.customMusic) {
-      const isPreset = MUSIC_PRESETS.some((p) => p.url === section.props.url)
-      return isPreset ? section.props : { ...section.props, url: '' }
+      const preset = findPreset(section.props.url)
+      return preset && presetAllowed(preset, planCode) ? section.props : { ...section.props, url: '' }
     }
     return section.props
   }
