@@ -117,7 +117,7 @@ export default function AdminLayout({
                   to={item.to}
                   className={`inline-flex items-center gap-1.5 rounded-full px-4 py-1.5 text-xs font-medium transition ${item.match
                     ? dark
-                      ? 'bg-[#F4F4F5] text-[#111315] shadow-xs'
+                      ? 'bg-[#D9F95F] text-[#111315] shadow-xs'
                       : 'bg-[#111315] text-white shadow-xs'
                     : `${mutedText} hover:text-emerald-600`
                     }`}
@@ -251,7 +251,7 @@ export default function AdminLayout({
                   const Icon = item.icon
                   const cls = `flex h-10 w-10 items-center justify-center rounded-full transition ${item.match
                     ? dark
-                      ? 'bg-[#F4F4F5] text-[#111315] shadow-sm'
+                      ? 'bg-[#D9F95F] text-[#111315] shadow-sm'
                       : 'bg-[#111315] text-white shadow-sm'
                     : `${mutedText} hover:bg-black/5`
                     }`
@@ -319,7 +319,7 @@ export default function AdminLayout({
             const Icon = item.icon
             const cls = `flex h-11 w-11 items-center justify-center rounded-full transition ${item.match
               ? dark
-                ? 'bg-[#F4F4F5] text-[#111315] shadow-sm'
+                ? 'bg-[#D9F95F] text-[#111315] shadow-sm'
                 : 'bg-[#111315] text-white shadow-sm'
               : `${mutedText} hover:bg-black/5`
               }`

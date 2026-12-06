@@ -631,7 +631,7 @@ export default function SuperAdminPage() {
                       className={`relative flex h-10 w-10 items-center justify-center rounded-full transition ${
                         active
                           ? dark
-                            ? 'bg-[#F4F4F5] text-[#111315] shadow-sm'
+                            ? 'bg-[#D9F95F] text-[#111315] shadow-sm'
                             : 'bg-[#111315] text-white shadow-sm'
                           : `${mutedText} hover:bg-black/5`
                       }`}
