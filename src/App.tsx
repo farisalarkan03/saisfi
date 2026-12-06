@@ -6,6 +6,7 @@ import RequireSuperAdmin from '@/components/RequireSuperAdmin'
 import RoleRedirect from '@/components/RoleRedirect'
 import { appUrl, getHostSurface, stripAdminPrefix, superAdminUrl } from '@/lib/domains'
 import InvitationLanding from '@/pages/InvitationLanding'
+import LandingShell from '@/components/helpchat/LandingShell'
 import LandingPage from '@/pages/LandingPage'
 import PageLanding from '@/pages/PageLanding'
 import BuilderPage from '@/pages/admin/BuilderPage'
@@ -126,10 +127,12 @@ export default function App() {
     <BrowserRouter>
       <Routes>
         {/* Landing Page & Halaman Informasi SAISFI */}
-        <Route path="/" element={<LandingPage />} />
-        <Route path="/invitation" element={<InvitationLanding />} />
-        <Route path="/page" element={<PageLanding />} />
-        <Route path="/harga" element={<InvitationLanding />} />
+        <Route element={<LandingShell />}>
+          <Route path="/" element={<LandingPage />} />
+          <Route path="/invitation" element={<InvitationLanding />} />
+          <Route path="/page" element={<PageLanding />} />
+          <Route path="/harga" element={<InvitationLanding />} />
+        </Route>
         <Route path="/contoh" element={<ExamplesPage />} />
         <Route path="/syarat-ketentuan" element={<LegalPage kind="terms" />} />
         <Route path="/kebijakan-privasi" element={<LegalPage kind="privacy" />} />
