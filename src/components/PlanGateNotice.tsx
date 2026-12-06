@@ -30,27 +30,12 @@ const GEM_COLOR: Record<PaidPlanCode, string> = {
   platinum: 'text-violet-500',
 }
 
-/** Penanda premium: nama fitur + ikon permata kecil berwarna sesuai paket (tanpa teks). */
-export function PlanLockBanner({
-  required,
-  featureName,
-  onUpgrade,
-}: {
-  required: PaidPlanCode
-  featureName: string
-  onUpgrade?: () => void
-}) {
-  const gem = <Gem size={14} className={`shrink-0 ${GEM_COLOR[required]}`} aria-label={`Paket ${PLAN_LABEL[required]}`} />
+/** Penanda premium: nama fitur + ikon permata kecil berwarna sesuai paket. Hanya tanda, tidak bisa diklik. */
+export function PlanLockBanner({ required, featureName }: { required: PaidPlanCode; featureName: string }) {
   return (
     <div className="inline-flex items-center gap-1.5 text-xs font-semibold text-neutral-700">
       <span>{featureName}</span>
-      {onUpgrade ? (
-        <button type="button" onClick={onUpgrade} className="inline-flex p-1">
-          {gem}
-        </button>
-      ) : (
-        gem
-      )}
+      <Gem size={14} className={`shrink-0 ${GEM_COLOR[required]}`} aria-label={`Paket ${PLAN_LABEL[required]}`} />
     </div>
   )
 }

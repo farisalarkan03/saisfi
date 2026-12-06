@@ -857,7 +857,6 @@ export default function BuilderPage() {
                     <PlanLockBanner
                       required="gold"
                       featureName="Auto Scroll Undangan"
-                      onUpgrade={() => setShowUpgradeModal(true)}
                     />
                   )}
                   <label className="flex items-center justify-between gap-2 text-xs text-neutral-700">
@@ -886,7 +885,6 @@ export default function BuilderPage() {
                     <PlanLockBanner
                       required="platinum"
                       featureName="QR Code Check-in Tamu"
-                      onUpgrade={() => setShowUpgradeModal(true)}
                     />
                   )}
                   <label className="flex items-center justify-between gap-2 text-xs text-neutral-700">
@@ -910,7 +908,6 @@ export default function BuilderPage() {
                   <PlanLockBanner
                     required="platinum"
                     featureName="Custom Warna & Style Font Bebas"
-                    onUpgrade={() => setShowUpgradeModal(true)}
                   />
                 )}
 
