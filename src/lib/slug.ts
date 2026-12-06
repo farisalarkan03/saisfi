@@ -19,6 +19,8 @@ export const RESERVED_SLUGS = new Set([
   'robots',
   'functions',
   'contoh',
+  'invitation',
+  'page',
   'harga',
   'syarat-ketentuan',
   'kebijakan-privasi',

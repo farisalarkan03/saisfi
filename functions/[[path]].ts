@@ -39,6 +39,8 @@ const RESERVED = new Set([
   'robots',
   'functions',
   'contoh',
+  'invitation',
+  'page',
   'harga',
   'syarat-ketentuan',
   'kebijakan-privasi',
