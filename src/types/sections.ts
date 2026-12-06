@@ -125,7 +125,7 @@ export const SectionSchema = z.discriminatedUnion('type', [
       message: z.string(),
       arabicDoa: z.string().default(''),
       closingGreeting: z.string().default("Wassalamu'alaikum Warahmatullahi Wabarakatuh"),
-      signature: z.string().default(''),
+      signature: z.string().optional().default(''),
       familyNote: z.string().default('Beserta keluarga besar'),
     }),
   ),

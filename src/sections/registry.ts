@@ -195,7 +195,7 @@ export const sectionRegistry: { [K in SectionType]: SectionDef<K> } = {
       message: 'Merupakan kehormatan dan kebahagiaan bagi kami apabila Bapak/Ibu/Saudara/i berkenan hadir dan memberikan doa restu.',
       arabicDoa: 'بَارَكَ اللهُ لَكَ وَبَارَكَ عَلَيْكَ وَجَمَعَ بَيْنَكُمَا فِي خَيْرٍ',
       closingGreeting: "Wassalamu'alaikum Warahmatullahi Wabarakatuh",
-      signature: 'Kami yang berbahagia',
+      signature: '',
       familyNote: 'Beserta keluarga besar',
     },
     Render: Closing,

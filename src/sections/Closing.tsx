@@ -30,9 +30,7 @@ export default function Closing({ props }: { props: PropsOf<'closing'> }) {
             <p className="mt-3 text-sm italic opacity-85">{props.closingGreeting}</p>
           )}
 
-          {props.signature && <p className="inv-sc mt-8 text-[11px] opacity-75">{props.signature}</p>}
-
-          <p className="inv-heading mt-2 text-4xl" style={{ color: 'var(--c-primary)' }}>
+          <p className="inv-heading mt-7 text-4xl" style={{ color: 'var(--c-primary)' }}>
             {coupleTitle}
           </p>
 
@@ -75,11 +73,6 @@ export function ClosingEditor({
         label="Salam Penutup (opsional)"
         value={props.closingGreeting ?? ''}
         onChange={(closingGreeting) => onChange({ closingGreeting })}
-      />
-      <TextField
-        label="Tanda Tangan"
-        value={props.signature}
-        onChange={(signature) => onChange({ signature })}
       />
       <TextField
         label="Catatan Keluarga (opsional)"
