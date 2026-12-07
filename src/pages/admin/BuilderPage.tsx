@@ -125,10 +125,27 @@ export default function BuilderPage() {
   }
 
   const handleTourStep = (index: number) => {
-    if (index === 0) { setMobilePane('sections'); setEditSheet(false) }
-    else if (index === 1) { setMobilePane('sections'); setEditSheet(false) }
-    else if (index === 2) { setMobilePane('preview'); setEditSheet(false) }
-    else { setEditSheet(false) }
+    if (index === 0) {
+      // Tunjukkan daftar section (desktop: panel kiri sudah tampil; mobile: buka tab Section)
+      setMobilePane('sections')
+      setEditSheet(false)
+    } else if (index === 1) {
+      // Tunjukkan editor (desktop: panel kanan; mobile: buka sheet editor section)
+      setRightTab('section')
+      if (window.innerWidth < 1024) {
+        setMobilePane('preview')
+        setEditSheet(true)
+      } else {
+        setEditSheet(false)
+      }
+    } else if (index === 2) {
+      // Fokus ke preview
+      setMobilePane('preview')
+      setEditSheet(false)
+    } else {
+      setMobilePane('preview')
+      setEditSheet(false)
+    }
   }
 
   const startTour = () => {
@@ -139,21 +156,21 @@ export default function BuilderPage() {
 
   const builderTourSteps: TourStep[] = [
     {
-      target: ['[data-tour="builder-sections"]', '[data-tour="builder-mobile-nav"]'],
+      target: ['[data-tour="builder-sections"]', '[data-tour="builder-mobile-nav-sections"]'],
       title: 'Pilih bagian (Section)',
-      body: 'Pilih bagian undangan yang mau diedit (Cover, Couple, Acara, Galeri, dll). Di HP, gunakan menu Section di navbar bawah.',
+      body: 'Di sini kamu pilih bagian yang mau diedit (Cover, Couple, Acara, Galeri, dll). Di HP, pakai tab "Section" di navbar bawah.',
       placement: 'auto',
     },
     {
-      target: ['[data-tour="builder-editor"]', '[data-tour="builder-mobile-edit"]', '[data-tour="builder-preview"]'],
+      target: ['[data-tour="builder-editor-panel"]', '[data-tour="builder-editor-aside"]', '[data-tour="builder-mobile-edit"]'],
       title: 'Edit isi undangan',
-      body: 'Ubah teks, foto, dan detail di panel editor. Di HP, tap tombol "Edit Section". Perubahan tersimpan otomatis.',
+      body: 'Ubah teks, foto, dan detail di panel editor ini. Di HP, tap tombol "Edit Section" lalu isi form-nya. Perubahan tersimpan otomatis.',
       placement: 'auto',
     },
     {
       target: '[data-tour="builder-preview"]',
       title: 'Preview langsung',
-      body: 'Lihat hasil undanganmu secara real-time di tampilan HP ini sebelum dibagikan ke tamu.',
+      body: 'Hasil edit langsung tampil di preview HP ini, jadi kamu bisa cek tampilannya sebelum dibagikan.',
       placement: 'auto',
     },
     {
@@ -882,6 +899,7 @@ export default function BuilderPage() {
 
         {/* KANAN: Editor Properti */}
         <aside
+          data-tour="builder-editor-aside"
           className={clsx(
             'flex min-h-0 flex-col overflow-hidden rounded-[24px]',
             cardBg,
@@ -934,7 +952,7 @@ export default function BuilderPage() {
               <>
                 {selectedSection && SelectedDef ? (
                   <div className="space-y-4">
-                    <div className="sticky -top-3 z-10 -mx-3 -mt-3 flex items-center justify-between border-b border-neutral-100 bg-white px-3 py-2.5 sm:-top-4 sm:-mx-4 sm:-mt-4 sm:px-4 lg:static lg:mx-0 lg:mt-0 lg:px-0 lg:pt-0">
+                    <div data-tour="builder-editor-panel" className="sticky -top-3 z-10 -mx-3 -mt-3 flex items-center justify-between border-b border-neutral-100 bg-white px-3 py-2.5 sm:-top-4 sm:-mx-4 sm:-mt-4 sm:px-4 lg:static lg:mx-0 lg:mt-0 lg:px-0 lg:pt-0">
                       <div className="flex items-center gap-2">
                         <span className="flex h-7 w-7 items-center justify-center rounded-full bg-emerald-500/12 text-emerald-600">
                           <SelectedDef.icon size={14} />
@@ -1240,6 +1258,7 @@ export default function BuilderPage() {
               <button
                 key={key}
                 type="button"
+                data-tour={key === 'sections' ? 'builder-mobile-nav-sections' : key === 'design' ? 'builder-mobile-nav-design' : 'builder-mobile-nav-preview'}
                 onClick={() => {
                   setMobilePane(key)
                   if (key !== 'design') setEditSheet(false)

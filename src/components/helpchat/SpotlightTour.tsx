@@ -75,14 +75,12 @@ export default function SpotlightTour({ steps, open, onClose, onStepChange }: Pr
     update()
     const el = resolveTarget(step.target)
     if (el) el.scrollIntoView({ block: 'center', inline: 'center', behavior: 'smooth' })
-    // re-measure after scroll/animations
-    const t1 = window.setTimeout(update, 120)
-    const t2 = window.setTimeout(update, 350)
+    // re-measure after scroll/animations/layout changes (mobile pane switch)
+    const timers = [60, 160, 350, 700].map((ms) => window.setTimeout(update, ms))
     window.addEventListener('resize', update)
     window.addEventListener('scroll', update, true)
     return () => {
-      window.clearTimeout(t1)
-      window.clearTimeout(t2)
+      timers.forEach(window.clearTimeout)
       window.removeEventListener('resize', update)
       window.removeEventListener('scroll', update, true)
     }
