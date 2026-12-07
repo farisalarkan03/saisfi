@@ -24,6 +24,7 @@ export type ChatOption =
   | { label: string; action: 'route'; path: string }
   | { label: string; action: 'app'; path: '/' | '/login' | '/pages' }
   | { label: string; action: 'whatsapp'; message: string }
+  | { label: string; action: 'tour' }
 
 export interface ChatNode {
   text: string

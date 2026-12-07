@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { AlignLeft, MessageCircle, RotateCcw, X } from 'lucide-react'
 import { appUrl, isSplitDomainMode } from '@/lib/domains'
-import { ADMIN_WA, AUTO_OPEN_SECONDS, CHAT_TREE, TYPING_MS, type ChatOption } from './chatTree'
+import { ADMIN_WA, AUTO_OPEN_SECONDS, CHAT_TREE, TYPING_MS, type ChatNode, type ChatOption } from './chatTree'
 
 interface Msg {
   id: number
@@ -10,36 +10,74 @@ interface Msg {
   text: string
 }
 
-const SEEN_KEY = 'saisfi_help_auto_opened'
+const DEFAULT_SEEN_KEY = 'saisfi_help_auto_opened'
 const BACK_TO_MENU: ChatOption = { label: 'Kembali ke menu awal', next: 'start' }
 
-/** Chat bantuan statis (tanpa AI) untuk halaman landing SAISFI. */
-export default function HelpChat() {
+type HelpChatProps = {
+  tree?: Record<string, ChatNode>
+  startKey?: string
+  storageKey?: string
+  autoOpenSeconds?: number
+  autoOpen?: boolean
+  teaserText?: string | null
+  title?: string
+  titleAccent?: string
+  whatsappMessage?: string
+  /** floating: tombol bubble mengambang (default). embedded: tanpa tombol mengambang, dikontrol dari luar. */
+  mode?: 'floating' | 'embedded'
+  open?: boolean
+  onOpenChange?: (open: boolean) => void
+  onStartTour?: () => void
+}
+
+/** Chat bantuan statis (tanpa AI) bergaya bubble. Dipakai di landing dan bisa dikonfigurasi untuk halaman lain. */
+export default function HelpChat({
+  tree = CHAT_TREE,
+  startKey = 'start',
+  storageKey = DEFAULT_SEEN_KEY,
+  autoOpenSeconds = AUTO_OPEN_SECONDS,
+  autoOpen = true,
+  teaserText = 'Halo! Butuh bantuan membuat undangan atau halaman web?',
+  title = 'SAISFI',
+  titleAccent = 'Bantuan',
+  whatsappMessage = 'Halo Admin SAISFI, saya ingin bertanya seputar layanan SAISFI.',
+  mode = 'floating',
+  open: controlledOpen,
+  onOpenChange,
+  onStartTour,
+}: HelpChatProps) {
   const navigate = useNavigate()
-  const [open, setOpen] = useState(false)
+  const [uncontrolledOpen, setUncontrolledOpen] = useState(false)
+  const open = controlledOpen ?? uncontrolledOpen
+  const setOpen = useCallback((v: boolean | ((prev: boolean) => boolean)) => {
+    const next = typeof v === 'function' ? v(controlledOpen ?? uncontrolledOpen) : v
+    if (onOpenChange) onOpenChange(next)
+    else setUncontrolledOpen(next)
+  }, [controlledOpen, uncontrolledOpen, onOpenChange])
   const [teaser, setTeaser] = useState(false)
-  const [msgs, setMsgs] = useState<Msg[]>([{ id: 0, role: 'bot', text: CHAT_TREE.start.text }])
-  const [nodeKey, setNodeKey] = useState('start')
+  const [msgs, setMsgs] = useState<Msg[]>([{ id: 0, role: 'bot', text: (tree[startKey] ?? Object.values(tree)[0]).text }])
+  const [nodeKey, setNodeKey] = useState(startKey)
   const [typing, setTyping] = useState(false)
   const idRef = useRef(1)
   const timerRef = useRef<number | null>(null)
   const listRef = useRef<HTMLDivElement>(null)
   const interactedRef = useRef(false)
 
-  // Buka otomatis sekali per sesi setelah beberapa detik; selanjutnya cukup ikon di pojok
+  // Buka otomatis sekali per sesi setelah beberapa detik; selanjutnya cukup ikon/menu.
   useEffect(() => {
-    if (sessionStorage.getItem(SEEN_KEY)) return
-    const t1 = window.setTimeout(() => setTeaser(true), Math.max(0, AUTO_OPEN_SECONDS - 2) * 1000)
+    if (!autoOpen) return
+    if (sessionStorage.getItem(storageKey)) return
+    const t1 = window.setTimeout(() => { if (teaserText && mode === 'floating') setTeaser(true) }, Math.max(0, autoOpenSeconds - 2) * 1000)
     const t2 = window.setTimeout(() => {
       if (!interactedRef.current) setOpen(true)
       setTeaser(false)
-      sessionStorage.setItem(SEEN_KEY, '1')
-    }, AUTO_OPEN_SECONDS * 1000)
+      sessionStorage.setItem(storageKey, '1')
+    }, autoOpenSeconds * 1000)
     return () => {
       window.clearTimeout(t1)
       window.clearTimeout(t2)
     }
-  }, [])
+  }, [autoOpen, autoOpenSeconds, mode, setOpen, storageKey, teaserText])
 
   useEffect(() => () => {
     if (timerRef.current) window.clearTimeout(timerRef.current)
@@ -53,8 +91,8 @@ export default function HelpChat() {
 
   const close = useCallback(() => {
     setOpen(false)
-    sessionStorage.setItem(SEEN_KEY, '1')
-  }, [])
+    sessionStorage.setItem(storageKey, '1')
+  }, [setOpen, storageKey])
 
   useEffect(() => {
     if (!open) return
@@ -66,7 +104,7 @@ export default function HelpChat() {
   const toggle = () => {
     interactedRef.current = true
     setTeaser(false)
-    sessionStorage.setItem(SEEN_KEY, '1')
+    sessionStorage.setItem(storageKey, '1')
     setOpen((v) => !v)
   }
 
@@ -76,8 +114,9 @@ export default function HelpChat() {
   const restart = () => {
     if (timerRef.current) window.clearTimeout(timerRef.current)
     setTyping(false)
-    setNodeKey('start')
-    setMsgs([{ id: idRef.current++, role: 'bot', text: CHAT_TREE.start.text }])
+    setNodeKey(startKey)
+    const startNode = tree[startKey] ?? Object.values(tree)[0]
+    setMsgs([{ id: idRef.current++, role: 'bot', text: startNode.text }])
   }
 
   const openWhatsApp = (message: string) =>
@@ -86,7 +125,7 @@ export default function HelpChat() {
   const pick = (opt: ChatOption) => {
     if (typing) return
     if ('next' in opt) {
-      const node = CHAT_TREE[opt.next]
+      const node = tree[opt.next]
       if (!node) return
       push('user', opt.label)
       setTyping(true)
@@ -98,6 +137,11 @@ export default function HelpChat() {
       return
     }
     if (opt.action === 'whatsapp') return openWhatsApp(opt.message)
+    if (opt.action === 'tour') {
+      onStartTour?.()
+      close()
+      return
+    }
     if (opt.action === 'route') {
       navigate(opt.path)
       if (window.innerWidth < 640) close()
@@ -108,17 +152,13 @@ export default function HelpChat() {
     window.location.href = isSplitDomainMode() ? appUrl(opt.path) : legacy
   }
 
-  const node = CHAT_TREE[nodeKey] ?? CHAT_TREE.start
-  const options = nodeKey === 'start' ? node.options : [...node.options, BACK_TO_MENU]
+  const node = tree[nodeKey] ?? tree[startKey] ?? Object.values(tree)[0]
+  const options = nodeKey === startKey ? node.options : [...node.options, BACK_TO_MENU]
 
-  return (
-    <div
-      className="pointer-events-none fixed right-4 bottom-[max(1rem,env(safe-area-inset-bottom))] z-50 flex flex-col items-end gap-3 font-['Plus_Jakarta_Sans',sans-serif] sm:right-6"
-    >
-      {open && (
+  const panel = open ? (
         <section
           role="dialog"
-          aria-label="Bantuan SAISFI"
+          aria-label={title + ' ' + titleAccent}
           className="pointer-events-auto flex max-h-[min(80vh,640px)] w-[calc(100vw-2rem)] flex-col overflow-hidden rounded-[28px] border border-slate-200/70 bg-white shadow-[0_20px_60px_rgba(11,17,21,0.22)] sm:w-[360px]"
         >
           {/* Header */}
@@ -132,7 +172,7 @@ export default function HelpChat() {
               <AlignLeft size={18} />
             </button>
             <h2 className="flex-1 text-[15px] font-extrabold tracking-tight text-[#0B1115]">
-              SAISFI <span className="font-semibold text-slate-400">Bantuan</span>
+              {title} <span className="font-semibold text-slate-400">{titleAccent}</span>
             </h2>
             <button
               type="button"
@@ -215,7 +255,7 @@ export default function HelpChat() {
               </button>
               <button
                 type="button"
-                onClick={() => openWhatsApp('Halo Admin SAISFI, saya ingin bertanya seputar layanan SAISFI.')}
+                onClick={() => openWhatsApp(whatsappMessage)}
                 className="inline-flex h-10 flex-1 items-center justify-center gap-1.5 rounded-full bg-[#D2F865] px-4 text-xs font-bold text-[#0B1115] transition hover:bg-[#C4EE4E] focus-visible:ring-2 focus-visible:ring-[#0B1115] focus-visible:outline-none"
               >
                 <MessageCircle size={14} /> Hubungi via WhatsApp
@@ -223,12 +263,26 @@ export default function HelpChat() {
             </div>
           </footer>
         </section>
-      )}
+      ) : null
+
+  if (mode === 'embedded') {
+    return open ? (
+      <div className="pointer-events-none fixed right-4 bottom-[max(1rem,env(safe-area-inset-bottom))] z-50 flex flex-col items-end gap-3 font-['Plus_Jakarta_Sans',sans-serif] sm:right-6">
+        {panel}
+      </div>
+    ) : null
+  }
+
+  return (
+    <div
+      className="pointer-events-none fixed right-4 bottom-[max(1rem,env(safe-area-inset-bottom))] z-50 flex flex-col items-end gap-3 font-['Plus_Jakarta_Sans',sans-serif] sm:right-6"
+    >
+      {panel}
 
       {/* Teaser singkat sebelum chat terbuka otomatis */}
-      {teaser && !open && (
+      {teaser && !open && teaserText && (
         <p className="pointer-events-auto max-w-[220px] animate-[invFadeUp_.35s_ease] rounded-2xl rounded-br-md bg-white px-3.5 py-2.5 text-xs font-semibold text-[#0B1115] shadow-lg">
-          Halo! Butuh bantuan membuat undangan atau halaman web?
+          {teaserText}
         </p>
       )}
 

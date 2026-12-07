@@ -22,6 +22,7 @@ import {
   GripVertical,
   Heart,
   Layers,
+  MessageCircle,
   Moon,
   MoreVertical,
   Palette,
@@ -42,6 +43,9 @@ import { PlanBadge, PlanLockBanner } from '@/components/PlanGateNotice'
 import { detectPremiumUsage, planCovers, type PremiumUse } from '@/lib/premiumUsage'
 import UpgradePlanModal from '@/components/UpgradePlanModal'
 import PaymentSuccessModal, { type PaymentReceipt } from '@/components/PaymentSuccess'
+import HelpChat from '@/components/helpchat/HelpChat'
+import { BUILDER_CHAT_TREE } from '@/components/helpchat/builderChatTree'
+import SpotlightTour, { type TourStep } from '@/components/helpchat/SpotlightTour'
 import { useDashboardTheme } from '@/hooks/useDashboardTheme'
 import { useProfile } from '@/hooks/useProfile'
 import { getAppRoutes, publicUrl } from '@/lib/domains'
@@ -100,6 +104,65 @@ export default function BuilderPage() {
   const [showAddMenu, setShowAddMenu] = useState(false)
   const [showMobileActions, setShowMobileActions] = useState(false)
   const [showUpgradeModal, setShowUpgradeModal] = useState(false)
+  const [showHelp, setShowHelp] = useState(false)
+  const [helpMounted, setHelpMounted] = useState(false)
+  const [showTour, setShowTour] = useState(false)
+
+  // Buka bantuan otomatis sekali untuk user baru yang pertama kali masuk builder.
+  useEffect(() => {
+    if (!draft) return
+    const key = 'saisfi_builder_help_seen'
+    if (!sessionStorage.getItem(key)) {
+      setHelpMounted(true)
+      setShowHelp(true)
+      sessionStorage.setItem(key, '1')
+    }
+  }, [draft?.id])
+
+  const openHelp = () => {
+    setHelpMounted(true)
+    setShowHelp(true)
+  }
+
+  const handleTourStep = (index: number) => {
+    if (index === 0) { setMobilePane('sections'); setEditSheet(false) }
+    else if (index === 1) { setMobilePane('sections'); setEditSheet(false) }
+    else if (index === 2) { setMobilePane('preview'); setEditSheet(false) }
+    else { setEditSheet(false) }
+  }
+
+  const startTour = () => {
+    setShowHelp(false)
+    setShowTour(true)
+    handleTourStep(0)
+  }
+
+  const builderTourSteps: TourStep[] = [
+    {
+      target: ['[data-tour="builder-sections"]', '[data-tour="builder-mobile-nav"]'],
+      title: 'Pilih bagian (Section)',
+      body: 'Di sini kamu memilih bagian undangan yang mau diedit (Cover, Couple, Acara, Galeri, dll). Di HP, buka tab Section di bawah.',
+      placement: 'right',
+    },
+    {
+      target: ['[data-tour="builder-editor"]', '[data-tour="builder-mobile-edit"]', '[data-tour="builder-mobile-nav"]'],
+      title: 'Edit isi undangan',
+      body: 'Ubah teks, foto, dan detail di panel ini. Setiap perubahan langsung tersimpan otomatis.',
+      placement: 'left',
+    },
+    {
+      target: '[data-tour="builder-preview"]',
+      title: 'Preview langsung',
+      body: 'Lihat hasil undanganmu secara real-time di tampilan HP ini sebelum dibagikan ke tamu.',
+      placement: 'left',
+    },
+    {
+      target: ['[data-tour="builder-actions"]', '[data-tour="builder-mobile-actions"]'],
+      title: 'Simpan & Publikasikan',
+      body: 'Kalau sudah siap, tekan Publikasikan/Perbarui. Setelah tayang, bagikan link dari menu Tamu/QR Check-in.',
+      placement: 'bottom',
+    },
+  ]
   const [publishing, setPublishing] = useState(false)
   const [paymentBanner, setPaymentBanner] = useState<{ kind: 'pending' | 'paid'; text: string } | null>(null)
   const [paymentReceipt, setPaymentReceipt] = useState<PaymentReceipt | null>(null)
@@ -551,7 +614,7 @@ export default function BuilderPage() {
           </div>
 
           {/* Kanan Desktop (lg+): Semua aksi dalam 1 baris */}
-          <div className="hidden shrink-0 items-center gap-1.5 lg:flex">
+          <div data-tour="builder-actions" className="hidden shrink-0 items-center gap-1.5 lg:flex">
             <button
               type="button"
               onClick={undo}
@@ -569,6 +632,15 @@ export default function BuilderPage() {
               className={`flex h-8 w-8 items-center justify-center rounded-full disabled:opacity-30 ${subSurface}`}
             >
               <Redo2 size={14} />
+            </button>
+            <button
+              type="button"
+              onClick={openHelp}
+              title="Chat Help"
+              aria-label="Buka Chat Help"
+              className={`flex h-8 w-8 items-center justify-center rounded-full ${subSurface}`}
+            >
+              <MessageCircle size={14} />
             </button>
             <button
               type="button"
@@ -1155,7 +1227,7 @@ export default function BuilderPage() {
           dark ? 'border-white/10 bg-[#181A20]' : 'border-neutral-200/80 bg-white'
         }`}
       >
-        <div className="grid grid-cols-3 gap-1">
+        <div data-tour="builder-mobile-nav" className="grid grid-cols-3 gap-1">
           {(
             [
               ['preview', 'Preview', Eye],
@@ -1306,6 +1378,14 @@ export default function BuilderPage() {
                 {dark ? 'Ganti ke Mode Terang' : 'Ganti ke Mode Gelap'}
               </button>
 
+              <button
+                type="button"
+                onClick={() => { setShowMobileActions(false); openHelp() }}
+                className={`flex w-full items-center gap-2.5 rounded-2xl px-3.5 py-3 text-xs font-semibold ${subSurface}`}
+              >
+                <MessageCircle size={15} className="text-[#0A74DA]" /> Chat Help
+              </button>
+
               {isSuperAdmin && (
                 <button
                   type="button"
@@ -1416,6 +1496,30 @@ export default function BuilderPage() {
       {paymentReceipt && (
         <PaymentSuccessModal receipt={paymentReceipt} onClose={() => setPaymentReceipt(null)} />
       )}
+
+      {helpMounted && (
+        <HelpChat
+          mode="embedded"
+          tree={BUILDER_CHAT_TREE}
+          startKey="start"
+          storageKey="saisfi_builder_help_seen"
+          autoOpen={false}
+          teaserText={null}
+          title="SAISFI"
+          titleAccent="Bantuan"
+          whatsappMessage="Halo Admin SAISFI, saya butuh bantuan saat membuat undangan di builder."
+          open={showHelp}
+          onOpenChange={setShowHelp}
+          onStartTour={startTour}
+        />
+      )}
+
+      <SpotlightTour
+        steps={builderTourSteps}
+        open={showTour}
+        onClose={() => setShowTour(false)}
+        onStepChange={(i) => handleTourStep(i)}
+      />
     </div>
   )
 }
