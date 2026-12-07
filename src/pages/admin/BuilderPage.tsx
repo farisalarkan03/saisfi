@@ -141,26 +141,26 @@ export default function BuilderPage() {
     {
       target: ['[data-tour="builder-sections"]', '[data-tour="builder-mobile-nav"]'],
       title: 'Pilih bagian (Section)',
-      body: 'Di sini kamu memilih bagian undangan yang mau diedit (Cover, Couple, Acara, Galeri, dll). Di HP, buka tab Section di bawah.',
-      placement: 'right',
+      body: 'Pilih bagian undangan yang mau diedit (Cover, Couple, Acara, Galeri, dll). Di HP, gunakan menu Section di navbar bawah.',
+      placement: 'auto',
     },
     {
-      target: ['[data-tour="builder-editor"]', '[data-tour="builder-mobile-edit"]', '[data-tour="builder-mobile-nav"]'],
+      target: ['[data-tour="builder-editor"]', '[data-tour="builder-mobile-edit"]', '[data-tour="builder-preview"]'],
       title: 'Edit isi undangan',
-      body: 'Ubah teks, foto, dan detail di panel ini. Setiap perubahan langsung tersimpan otomatis.',
-      placement: 'left',
+      body: 'Ubah teks, foto, dan detail di panel editor. Di HP, tap tombol "Edit Section". Perubahan tersimpan otomatis.',
+      placement: 'auto',
     },
     {
       target: '[data-tour="builder-preview"]',
       title: 'Preview langsung',
       body: 'Lihat hasil undanganmu secara real-time di tampilan HP ini sebelum dibagikan ke tamu.',
-      placement: 'left',
+      placement: 'auto',
     },
     {
       target: ['[data-tour="builder-actions"]', '[data-tour="builder-mobile-actions"]'],
       title: 'Simpan & Publikasikan',
       body: 'Kalau sudah siap, tekan Publikasikan/Perbarui. Setelah tayang, bagikan link dari menu Tamu/QR Check-in.',
-      placement: 'bottom',
+      placement: 'auto',
     },
   ]
   const [publishing, setPublishing] = useState(false)
