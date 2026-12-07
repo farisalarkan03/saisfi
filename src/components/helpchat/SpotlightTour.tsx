@@ -104,24 +104,43 @@ export default function SpotlightTour({ steps, open, onClose, onStepChange }: Pr
   // Tooltip placement
   const vw = typeof window !== 'undefined' ? window.innerWidth : 1024
   const vh = typeof window !== 'undefined' ? window.innerHeight : 768
-  const tooltipWidth = Math.min(340, vw - 24)
+  const margin = 12
+  let tooltipWidth = Math.min(340, vw - margin * 2)
   const tipH = 220 // perkiraan tinggi tooltip
   let tooltipStyle: CSSProperties = { top: vh / 2 - 80, left: (vw - tooltipWidth) / 2 }
   let arrow: 'top' | 'bottom' | 'left' | 'right' | null = null
   if (rect) {
     const spaceBelow = vh - (rect.top + rect.height)
     const spaceAbove = rect.top
+    const spaceRight = vw - (rect.left + rect.width)
+    const spaceLeft = rect.left
     const centerY = rect.top + rect.height / 2
     const preferTop = centerY > vh * 0.55
     let place = step.placement && step.placement !== 'auto' ? step.placement : (preferTop ? 'top' : 'bottom')
-    // Jika ruang tidak cukup (penting untuk nav bawah di mobile), balik otomatis.
-    if (place === 'bottom' && spaceBelow < tipH && spaceAbove > spaceBelow) place = 'top'
-    if (place === 'top' && spaceAbove < tipH && spaceBelow > spaceAbove) place = 'bottom'
-    if (place === 'left' && rect.left < tooltipWidth + 24) place = preferTop ? 'top' : 'bottom'
-    if (place === 'right' && vw - (rect.left + rect.width) < tooltipWidth + 24) place = preferTop ? 'top' : 'bottom'
 
-    const clampLeft = (v: number) => Math.min(vw - tooltipWidth - 12, Math.max(12, v))
-    const clampTop = (v: number) => Math.min(vh - tipH - 12, Math.max(12, v))
+    const isLarge = rect.height > vh * 0.45 && rect.width > vw * 0.25
+
+    // Untuk target besar (panel), pakai sisi yang diminta kalau muat; jangan paksa balik ke sisi yang menutupi target.
+    if (isLarge) {
+      const fitsRight = spaceRight >= 180
+      const fitsLeft = spaceLeft >= 180
+      if (place === 'right' && !fitsRight && fitsLeft) place = 'left'
+      else if (place === 'left' && !fitsLeft && fitsRight) place = 'right'
+      else if (place !== 'left' && place !== 'right') {
+        place = fitsRight ? 'right' : fitsLeft ? 'left' : (preferTop ? 'top' : 'bottom')
+      }
+      // sesuaikan lebar tooltip dengan ruang tersedia agar tidak menutupi target
+      const avail = place === 'right' ? spaceRight - 24 : place === 'left' ? spaceLeft - 24 : vw - margin * 2
+      tooltipWidth = Math.max(260, Math.min(340, avail, vw - margin * 2))
+    } else {
+      if (place === 'bottom' && spaceBelow < tipH + 16 && spaceAbove >= tipH + 16) place = 'top'
+      if (place === 'top' && spaceAbove < tipH + 16 && spaceBelow >= tipH + 16) place = 'bottom'
+      if (place === 'left' && spaceLeft < tooltipWidth + 20 && spaceRight >= tooltipWidth + 20) place = 'right'
+      if (place === 'right' && spaceRight < tooltipWidth + 20 && spaceLeft >= tooltipWidth + 20) place = 'left'
+    }
+
+    const clampLeft = (v: number) => Math.min(vw - tooltipWidth - margin, Math.max(margin, v))
+    const clampTop = (v: number) => Math.min(vh - tipH - margin, Math.max(margin, v))
 
     if (place === 'bottom') {
       tooltipStyle = { top: clampTop(rect.top + rect.height + 14), left: clampLeft(rect.left + rect.width / 2 - tooltipWidth / 2) }
@@ -130,10 +149,14 @@ export default function SpotlightTour({ steps, open, onClose, onStepChange }: Pr
       tooltipStyle = { top: clampTop(rect.top - tipH - 14), left: clampLeft(rect.left + rect.width / 2 - tooltipWidth / 2) }
       arrow = 'bottom'
     } else if (place === 'right') {
-      tooltipStyle = { top: clampTop(rect.top + rect.height / 2 - tipH / 2), left: clampLeft(rect.left + rect.width + 14) }
+      const top = isLarge ? clampTop(rect.top + 24) : clampTop(rect.top + rect.height / 2 - tipH / 2)
+      const left = clampLeft(rect.left + rect.width + 14)
+      tooltipStyle = { top, left }
       arrow = 'left'
     } else {
-      tooltipStyle = { top: clampTop(rect.top + rect.height / 2 - tipH / 2), left: clampLeft(rect.left - tooltipWidth - 14) }
+      const top = isLarge ? clampTop(rect.top + 24) : clampTop(rect.top + rect.height / 2 - tipH / 2)
+      const left = clampLeft(rect.left - tooltipWidth - 14)
+      tooltipStyle = { top, left }
       arrow = 'right'
     }
   }

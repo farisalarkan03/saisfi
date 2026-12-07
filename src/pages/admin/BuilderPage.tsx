@@ -161,20 +161,20 @@ export default function BuilderPage() {
     {
       target: ['[data-tour="builder-sections"]', '[data-tour="builder-mobile-nav-sections"]'],
       title: 'Pilih bagian (Section)',
-      body: 'Panel ini berisi daftar bagian undangan (Cover, Couple, Acara, Galeri, dll). Klik bagian untuk mulai mengedit. Di HP, pakai tab "Section" di navbar bawah.',
+      body: 'Panel ini berisi daftar section undangan (Cover, Couple, Acara, Galeri, dll). Klik salah satu section untuk mulai mengedit isinya.',
       placement: 'right',
     },
     {
       target: ['[data-tour="builder-editor-aside"]', '[data-tour="builder-editor-panel"]', '[data-tour="builder-mobile-edit"]'],
       title: 'Edit isi undangan',
-      body: 'Di panel ini kamu ubah teks, foto, dan detail section. Di HP, tap tombol "Edit Section" lalu isi form-nya. Perubahan tersimpan otomatis.',
+      body: 'Di panel ini kamu ubah teks, foto, dan detail section yang dipilih. Perubahan tersimpan otomatis.',
       placement: 'left',
     },
     {
       target: '[data-tour="builder-preview"]',
       title: 'Preview langsung',
       body: 'Hasil edit langsung tampil di preview HP ini, jadi kamu bisa cek tampilannya sebelum dibagikan.',
-      placement: 'left',
+      placement: 'right',
     },
     {
       target: ['[data-tour="builder-actions"]', '[data-tour="builder-mobile-actions"]'],
@@ -583,7 +583,7 @@ export default function BuilderPage() {
           </div>
 
           {/* Kanan Mobile (< lg): 1 tombol utama + menu titik tiga agar tidak bertumpuk */}
-          <div className="flex shrink-0 items-center gap-1 lg:hidden">
+          <div data-tour="builder-mobile-actions" className="flex shrink-0 items-center gap-1 lg:hidden">
             <button
               type="button"
               onClick={undo}
@@ -804,6 +804,7 @@ export default function BuilderPage() {
       <div className="grid min-h-0 flex-1 gap-3 p-2.5 sm:gap-4 sm:p-4 lg:grid-cols-[285px_1fr_360px]">
         {/* KIRI: Daftar Section */}
         <aside
+          data-tour="builder-sections"
           className={clsx(
             'flex min-h-0 flex-col overflow-hidden rounded-[24px]',
             cardBg,
@@ -871,6 +872,7 @@ export default function BuilderPage() {
 
         {/* TENGAH: Preview HP */}
         <main
+          data-tour="builder-preview"
           className={clsx(
             'min-h-0 overflow-y-auto rounded-[20px] p-2 sm:rounded-[24px] sm:p-6',
             dark ? 'bg-[#14161B] border border-white/[0.05]' : 'bg-[#EAECEF]/70 border border-black/[0.03]',
