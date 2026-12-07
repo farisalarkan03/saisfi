@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { BookmarkPlus, Image as ImageIcon, Plus, Trash2 } from 'lucide-react'
+import { BookmarkPlus, ChevronDown, Image as ImageIcon, Layers, Plus, SlidersHorizontal, Trash2, X } from 'lucide-react'
 import { nanoid } from 'nanoid'
 import { SAISFI_DESIGN_TOKENS } from './tokens'
 import { BUILDER_BRAND_LOGOS, BUILDER_ICON_OPTIONS } from './widgets/iconRegistry'
@@ -55,18 +55,24 @@ function TokenColorPicker({
 export default function InspectorPanel({
   onOpenMedia,
   onSaveSectionAsTemplate,
+  onCloseMobileSheet,
+  onOpenElementsForSection,
 }: {
   onOpenMedia: (cb: (url: string) => void) => void
   onSaveSectionAsTemplate: (sec: BuilderSection) => void
+  onCloseMobileSheet?: () => void
+  onOpenElementsForSection?: (sectionId: string, columnId?: string) => void
 }) {
   const [tab, setTab] = useState<InspectorTab>('content')
   const {
     doc,
     device,
     selection,
+    select,
     commitDoc,
     setSectionColumns,
     resizeColumnWidth,
+    removeWidget,
   } = usePageBuilderStore()
 
   if (!selection) {
@@ -116,14 +122,36 @@ export default function InspectorPanel({
     })
   }
 
+  function patchWidgetPropsById(widgetId: string, patch: Record<string, unknown>) {
+    commitDoc((d) => {
+      for (const s of d.sections) {
+        for (const c of s.columns) {
+          const found = c.widgets.find((x) => x.id === widgetId)
+          if (found) {
+            found.props = { ...found.props, ...patch }
+            return
+          }
+        }
+      }
+    })
+  }
+
+  const sectionWidgets = sec.columns.flatMap((c, colIdx) =>
+    c.widgets.map((w) => ({
+      colId: c.id,
+      colLabel: sec.columns.length > 1 ? `Kolom ${colIdx + 1}` : null,
+      widget: w,
+    })),
+  )
+
   const inputCls =
     'w-full rounded-xl border border-neutral-200 bg-white px-3 py-2 text-xs text-[#111315] focus:border-[#1E7AD2] focus:outline-none'
 
   return (
     <div className="flex h-full flex-col">
-      {/* 3 Tab Header: Konten / Gaya / Lanjutan */}
-      <div className="border-b border-neutral-100 p-2.5">
-        <div className="grid grid-cols-3 gap-1 rounded-full bg-[#F6F8FB] p-1 text-[11px] font-bold">
+      {/* 3 Tab Header: Konten / Gaya / Lanjutan + Mobile Close */}
+      <div className="sticky top-0 z-10 flex items-center gap-2 border-b border-neutral-100 bg-white px-3 py-2">
+        <div className="grid flex-1 grid-cols-3 gap-1 rounded-full bg-[#F6F8FB] p-1 text-[11px] font-bold">
           {(
             [
               ['content', 'Konten'],
@@ -143,139 +171,298 @@ export default function InspectorPanel({
             </button>
           ))}
         </div>
+        {onCloseMobileSheet && (
+          <button
+            type="button"
+            onClick={onCloseMobileSheet}
+            aria-label="Tutup editor"
+            className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-neutral-100 text-neutral-700 hover:bg-neutral-200 lg:hidden"
+          >
+            <X size={16} />
+          </button>
+        )}
       </div>
 
-      <div className="min-h-0 flex-1 space-y-4 overflow-y-auto p-4 text-xs">
-        <div className="flex items-center justify-between border-b border-neutral-100 pb-2.5">
-          <div>
-            <span className="text-[10px] font-bold tracking-wider text-[#1E7AD2] uppercase">{selection.kind}</span>
-            <h3 className="text-sm font-bold text-[#111315]">{wid?.name ?? col?.name ?? sec.name}</h3>
+      <div className="min-h-0 flex-1 space-y-4 overflow-y-auto overscroll-contain p-4 text-xs">
+        <div className="flex items-center justify-between gap-2 border-b border-neutral-100 pb-2.5">
+          <div className="min-w-0">
+            <span className="text-[10px] font-bold tracking-wider text-[#1E7AD2] uppercase">
+              {selection.kind === 'section' ? 'Section' : selection.kind === 'column' ? 'Kolom' : 'Elemen'}
+            </span>
+            <h3 className="truncate text-sm font-bold text-[#111315]">{wid?.name ?? col?.name ?? sec.name}</h3>
           </div>
-          <span className="rounded-full bg-[#F3FDD0] px-2.5 py-0.5 text-[10px] font-bold text-[#111315] uppercase">
-            {device}
-          </span>
+          <div className="flex shrink-0 items-center gap-1.5">
+            {selection.kind !== 'section' && (
+              <button
+                type="button"
+                onClick={() => {
+                  select({ kind: 'section', sectionId: sec.id })
+                  setTab('content')
+                }}
+                className="inline-flex items-center gap-1 rounded-full bg-[#D9F95F] px-2.5 py-1 text-[10px] font-extrabold text-[#111315] hover:brightness-95"
+              >
+                <Layers size={11} />
+                Semua Isi ({sectionWidgets.length})
+              </button>
+            )}
+            <span className="rounded-full bg-[#F6F8FB] px-2 py-0.5 text-[10px] font-bold text-neutral-500 uppercase">
+              {device}
+            </span>
+          </div>
         </div>
+
+        {/* Quick element switcher chips inside current section */}
+        {sectionWidgets.length > 1 && (
+          <div className="flex items-center gap-1.5 overflow-x-auto pb-1">
+            <button
+              type="button"
+              onClick={() => {
+                select({ kind: 'section', sectionId: sec.id })
+                setTab('content')
+              }}
+              className={`shrink-0 rounded-full border px-2.5 py-1 text-[11px] font-bold transition ${
+                selection.kind === 'section'
+                  ? 'border-[#111315] bg-[#111315] text-white'
+                  : 'border-neutral-200 bg-white text-neutral-600 hover:border-neutral-400'
+              }`}
+            >
+              Semua ({sectionWidgets.length})
+            </button>
+            {sectionWidgets.map(({ colId, widget: itemW }) => {
+              const active = selection.kind === 'widget' && selection.widgetId === itemW.id
+              return (
+                <button
+                  key={itemW.id}
+                  type="button"
+                  onClick={() =>
+                    select({ kind: 'widget', sectionId: sec.id, columnId: colId, widgetId: itemW.id })
+                  }
+                  className={`max-w-36 shrink-0 truncate rounded-full border px-2.5 py-1 text-[11px] font-semibold transition ${
+                    active
+                      ? 'border-[#1E7AD2] bg-[#1E7AD2] text-white'
+                      : 'border-neutral-200 bg-white text-neutral-600 hover:border-neutral-400'
+                  }`}
+                >
+                  {itemW.name}
+                </button>
+              )
+            })}
+          </div>
+        )}
 
         {/* ═══════════════════ PENGATURAN SECTION ═══════════════════ */}
         {selection.kind === 'section' && (
           <>
             {tab === 'content' && (
-              <div className="space-y-3.5">
-                <label className="block space-y-1">
-                  <span className="font-semibold">Nama Section (Navigator)</span>
-                  <input
-                    value={sec.name}
-                    onChange={(e) => updateSection((s) => void (s.name = e.target.value))}
-                    className={inputCls}
-                  />
-                </label>
-
-                <div>
-                  <span className="mb-1.5 block font-semibold">Jumlah Kolom</span>
-                  <div className="grid grid-cols-4 gap-1.5">
-                    {[1, 2, 3, 4].map((n) => (
+              <div className="space-y-4">
+                {/* 1. KONTEN LANGSUNG SEMUA ELEMEN DI SECTION INI (seperti Invitation Builder) */}
+                <div className="space-y-3">
+                  <div className="flex items-center justify-between">
+                    <span className="text-[11px] font-extrabold tracking-wider text-neutral-500 uppercase">
+                      Isi Konten Section ({sectionWidgets.length})
+                    </span>
+                    {onOpenElementsForSection && (
                       <button
-                        key={n}
                         type="button"
-                        onClick={() => setSectionColumns(sec.id, n)}
-                        className={`rounded-xl border py-2 font-bold transition ${
-                          sec.columns.length === n
-                            ? 'border-[#111315] bg-[#D9F95F] text-[#111315]'
-                            : 'border-neutral-200 bg-white hover:border-neutral-400'
-                        }`}
+                        onClick={() => onOpenElementsForSection(sec.id, sec.columns[0]?.id)}
+                        className="inline-flex items-center gap-1 rounded-full bg-[#111315] px-2.5 py-1 text-[10px] font-bold text-white hover:bg-[#1E7AD2]"
                       >
-                        {n} Kol
+                        <Plus size={11} /> Tambah Elemen
                       </button>
-                    ))}
+                    )}
                   </div>
-                </div>
 
-                {sec.columns.length >= 2 && (
-                  <div className="space-y-2 rounded-2xl bg-[#F6F8FB] p-3">
-                    <span className="block text-[11px] font-bold">Proporsi Lebar Kolom (%)</span>
-                    {sec.columns.map((c, idx) => (
-                      <div key={c.id} className="space-y-1">
-                        <div className="flex justify-between text-[11px]">
-                          <span>Kolom {idx + 1}</span>
-                          <span className="font-mono font-bold">{Math.round(c.widthPct)}%</span>
+                  {sectionWidgets.length === 0 ? (
+                    <div className="rounded-2xl border border-dashed border-neutral-300 bg-[#F6F8FB] p-4 text-center text-neutral-500">
+                      <p>Section ini belum memiliki elemen konten.</p>
+                      {onOpenElementsForSection && (
+                        <button
+                          type="button"
+                          onClick={() => onOpenElementsForSection(sec.id, sec.columns[0]?.id)}
+                          className="mt-2.5 inline-flex items-center gap-1 rounded-full bg-[#D9F95F] px-3.5 py-1.5 text-[11px] font-extrabold text-[#111315]"
+                        >
+                          <Plus size={12} /> Pilih Elemen untuk Ditambahkan
+                        </button>
+                      )}
+                    </div>
+                  ) : (
+                    sectionWidgets.map(({ colId, colLabel, widget: itemWidget }) => (
+                      <div
+                        key={itemWidget.id}
+                        className="space-y-2.5 rounded-2xl border border-neutral-200 bg-[#FAFBFC] p-3"
+                      >
+                        <div className="flex items-center justify-between gap-2 border-b border-neutral-200/70 pb-2">
+                          <div className="flex min-w-0 items-center gap-1.5">
+                            <span className="truncate font-bold text-[#111315]">{itemWidget.name}</span>
+                            {colLabel && (
+                              <span className="shrink-0 rounded-full bg-neutral-200/80 px-2 py-0.5 text-[10px] font-semibold text-neutral-600">
+                                {colLabel}
+                              </span>
+                            )}
+                          </div>
+                          <div className="flex shrink-0 items-center gap-1">
+                            <button
+                              type="button"
+                              onClick={() => {
+                                select({
+                                  kind: 'widget',
+                                  sectionId: sec.id,
+                                  columnId: colId,
+                                  widgetId: itemWidget.id,
+                                })
+                                setTab('style')
+                              }}
+                              title="Atur gaya warna & font elemen ini"
+                              className="inline-flex items-center gap-1 rounded-full border border-neutral-200 bg-white px-2 py-0.5 text-[10px] font-semibold text-neutral-700 hover:border-[#1E7AD2] hover:text-[#1E7AD2]"
+                            >
+                              <SlidersHorizontal size={10} /> Gaya
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => removeWidget(itemWidget.id)}
+                              title="Hapus elemen ini"
+                              className="rounded-full p-1 text-rose-500 hover:bg-rose-50"
+                            >
+                              <Trash2 size={12} />
+                            </button>
+                          </div>
                         </div>
-                        <input
-                          type="range"
-                          min={15}
-                          max={85}
-                          value={Math.round(c.widthPct)}
-                          onChange={(e) => resizeColumnWidth(sec.id, c.id, Number(e.target.value))}
-                          className="w-full accent-[#1E7AD2]"
+
+                        <WidgetContentFields
+                          widget={itemWidget}
+                          inputCls={inputCls}
+                          onOpenMedia={onOpenMedia}
+                          onPatchProps={(patch) => patchWidgetPropsById(itemWidget.id, patch)}
                         />
                       </div>
-                    ))}
-                  </div>
-                )}
-
-                <label className="block space-y-1">
-                  <span className="font-semibold">Lebar Konten</span>
-                  <select
-                    value={sec.layout.contentWidth}
-                    onChange={(e) =>
-                      updateSection((s) => void (s.layout.contentWidth = e.target.value as 'boxed' | 'full'))
-                    }
-                    className={inputCls}
-                  >
-                    <option value="boxed">Terbatas (Boxed)</option>
-                    <option value="full">Lebar Penuh (Full Width)</option>
-                  </select>
-                </label>
-
-                {sec.layout.contentWidth === 'boxed' && (
-                  <label className="block space-y-1">
-                    <span className="font-semibold">Lebar Maksimum (px)</span>
-                    <input
-                      type="number"
-                      value={sec.layout.maxWidth}
-                      onChange={(e) => updateSection((s) => void (s.layout.maxWidth = Number(e.target.value) || 1120))}
-                      className={inputCls}
-                    />
-                  </label>
-                )}
-
-                <div className="grid grid-cols-2 gap-2">
-                  <label className="block space-y-1">
-                    <span className="font-semibold">Jarak Kolom (px)</span>
-                    <input
-                      type="number"
-                      value={sec.layout.gap}
-                      onChange={(e) => updateSection((s) => void (s.layout.gap = Number(e.target.value) || 0))}
-                      className={inputCls}
-                    />
-                  </label>
-                  <label className="block space-y-1">
-                    <span className="font-semibold">Tinggi Min (px)</span>
-                    <input
-                      type="number"
-                      value={sec.layout.minHeight}
-                      onChange={(e) => updateSection((s) => void (s.layout.minHeight = Number(e.target.value) || 0))}
-                      className={inputCls}
-                    />
-                  </label>
+                    ))
+                  )}
                 </div>
 
-                <label className="flex items-center gap-2 rounded-xl bg-[#F6F8FB] p-2.5">
-                  <input
-                    type="checkbox"
-                    checked={Boolean(sec.layout.reverseOnMobile)}
-                    onChange={(e) => updateSection((s) => void (s.layout.reverseOnMobile = e.target.checked))}
-                    className="h-4 w-4 rounded accent-[#1E7AD2]"
-                  />
-                  <span>Balik urutan kolom saat di layar HP</span>
-                </label>
+                {/* 2. PENGATURAN STRUKTUR & TATA LETAK KOLOM SECTION */}
+                <details className="group rounded-2xl border border-neutral-200 bg-white">
+                  <summary className="flex cursor-pointer list-none items-center justify-between px-3.5 py-2.5 text-xs font-bold text-neutral-700">
+                    <span>Tata Letak &amp; Kolom Section</span>
+                    <ChevronDown size={14} className="text-neutral-400 transition group-open:rotate-180" />
+                  </summary>
+                  <div className="space-y-3.5 border-t border-neutral-100 p-3.5">
+                    <label className="block space-y-1">
+                      <span className="font-semibold">Nama Section (Navigator)</span>
+                      <input
+                        value={sec.name}
+                        onChange={(e) => updateSection((s) => void (s.name = e.target.value))}
+                        className={inputCls}
+                      />
+                    </label>
 
-                <button
-                  type="button"
-                  onClick={() => onSaveSectionAsTemplate(sec)}
-                  className="inline-flex w-full items-center justify-center gap-1.5 rounded-full bg-[#111315] py-2.5 text-xs font-bold text-white hover:bg-[#1E7AD2]"
-                >
-                  <BookmarkPlus size={14} /> Simpan Section sebagai Template Blok
-                </button>
+                    <div>
+                      <span className="mb-1.5 block font-semibold">Jumlah Kolom</span>
+                      <div className="grid grid-cols-4 gap-1.5">
+                        {[1, 2, 3, 4].map((n) => (
+                          <button
+                            key={n}
+                            type="button"
+                            onClick={() => setSectionColumns(sec.id, n)}
+                            className={`rounded-xl border py-2 font-bold transition ${
+                              sec.columns.length === n
+                                ? 'border-[#111315] bg-[#D9F95F] text-[#111315]'
+                                : 'border-neutral-200 bg-white hover:border-neutral-400'
+                            }`}
+                          >
+                            {n} Kol
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+
+                    {sec.columns.length >= 2 && (
+                      <div className="space-y-2 rounded-2xl bg-[#F6F8FB] p-3">
+                        <span className="block text-[11px] font-bold">Proporsi Lebar Kolom (%)</span>
+                        {sec.columns.map((c, idx) => (
+                          <div key={c.id} className="space-y-1">
+                            <div className="flex justify-between text-[11px]">
+                              <span>Kolom {idx + 1}</span>
+                              <span className="font-mono font-bold">{Math.round(c.widthPct)}%</span>
+                            </div>
+                            <input
+                              type="range"
+                              min={15}
+                              max={85}
+                              value={Math.round(c.widthPct)}
+                              onChange={(e) => resizeColumnWidth(sec.id, c.id, Number(e.target.value))}
+                              className="w-full accent-[#1E7AD2]"
+                            />
+                          </div>
+                        ))}
+                      </div>
+                    )}
+
+                    <label className="block space-y-1">
+                      <span className="font-semibold">Lebar Konten</span>
+                      <select
+                        value={sec.layout.contentWidth}
+                        onChange={(e) =>
+                          updateSection((s) => void (s.layout.contentWidth = e.target.value as 'boxed' | 'full'))
+                        }
+                        className={inputCls}
+                      >
+                        <option value="boxed">Terbatas (Boxed)</option>
+                        <option value="full">Lebar Penuh (Full Width)</option>
+                      </select>
+                    </label>
+
+                    {sec.layout.contentWidth === 'boxed' && (
+                      <label className="block space-y-1">
+                        <span className="font-semibold">Lebar Maksimum (px)</span>
+                        <input
+                          type="number"
+                          value={sec.layout.maxWidth}
+                          onChange={(e) => updateSection((s) => void (s.layout.maxWidth = Number(e.target.value) || 1120))}
+                          className={inputCls}
+                        />
+                      </label>
+                    )}
+
+                    <div className="grid grid-cols-2 gap-2">
+                      <label className="block space-y-1">
+                        <span className="font-semibold">Jarak Kolom (px)</span>
+                        <input
+                          type="number"
+                          value={sec.layout.gap}
+                          onChange={(e) => updateSection((s) => void (s.layout.gap = Number(e.target.value) || 0))}
+                          className={inputCls}
+                        />
+                      </label>
+                      <label className="block space-y-1">
+                        <span className="font-semibold">Tinggi Min (px)</span>
+                        <input
+                          type="number"
+                          value={sec.layout.minHeight}
+                          onChange={(e) => updateSection((s) => void (s.layout.minHeight = Number(e.target.value) || 0))}
+                          className={inputCls}
+                        />
+                      </label>
+                    </div>
+
+                    <label className="flex items-center gap-2 rounded-xl bg-[#F6F8FB] p-2.5">
+                      <input
+                        type="checkbox"
+                        checked={Boolean(sec.layout.reverseOnMobile)}
+                        onChange={(e) => updateSection((s) => void (s.layout.reverseOnMobile = e.target.checked))}
+                        className="h-4 w-4 rounded accent-[#1E7AD2]"
+                      />
+                      <span>Balik urutan kolom saat di layar HP</span>
+                    </label>
+
+                    <button
+                      type="button"
+                      onClick={() => onSaveSectionAsTemplate(sec)}
+                      className="inline-flex w-full items-center justify-center gap-1.5 rounded-full bg-[#111315] py-2.5 text-xs font-bold text-white hover:bg-[#1E7AD2]"
+                    >
+                      <BookmarkPlus size={14} /> Simpan Section sebagai Template Blok
+                    </button>
+                  </div>
+                </details>
               </div>
             )}
 

@@ -149,7 +149,28 @@ export default function PageEditorPage() {
 
   const [leftTab, setLeftTab] = useState<LeftTab>('elements')
   const [mobilePane, setMobilePane] = useState<MobilePane>('canvas')
+  const [editSheet, setEditSheet] = useState(false)
   const [widgetQuery, setWidgetQuery] = useState('')
+
+  const handleCanvasSelect = useCallback(
+    (sel: ReturnType<typeof usePageBuilderStore.getState>['selection']) => {
+      if (!sel) {
+        select(null)
+        setEditSheet(false)
+        return
+      }
+      const isMobileViewport = typeof window !== 'undefined' && window.innerWidth < 1024
+      if (isMobileViewport) {
+        // Di layar HP/tablet, ketuk area mana pun pada section langsung menampilkan semua konten section yang bisa diedit (seperti Invitation Builder)
+        select({ kind: 'section', sectionId: sel.sectionId })
+        setEditSheet(true)
+        setMobilePane('canvas')
+        return
+      }
+      select(sel)
+    },
+    [select],
+  )
 
   // Modals
   const [mediaCallback, setMediaCallback] = useState<((url: string) => void) | null>(null)
@@ -213,6 +234,9 @@ export default function PageEditorPage() {
         seo: row.seo ?? {},
         settings: row.settings ?? { showHeader: true, showFooter: true, customCss: '' },
       })
+      if (typeof window !== 'undefined' && window.innerWidth < 768) {
+        setDevice('mobile')
+      }
       setRevisions(Array.isArray(row.revisions) ? row.revisions : [])
       setLoadingPage(false)
     }
@@ -220,7 +244,7 @@ export default function PageEditorPage() {
     return () => {
       active = false
     }
-  }, [id, initPage])
+  }, [id, initPage, setDevice])
 
   // Persist draft (manual or autosave)
   const saveDraft = useCallback(
@@ -432,6 +456,7 @@ export default function PageEditorPage() {
       addWidget(w)
     }
     setMobilePane('canvas')
+    setEditSheet(true)
   }
 
   // Drag & Drop handlers
@@ -880,6 +905,7 @@ export default function PageEditorPage() {
                   onSelect={(sel) => {
                     select(sel)
                     setMobilePane('canvas')
+                    setEditSheet(true)
                   }}
                   commitDoc={commitDoc}
                   moveSection={moveSection}
@@ -890,15 +916,22 @@ export default function PageEditorPage() {
 
           {/* CENTER PANEL: LIVE WYSIWYG CANVAS */}
           <main
-            onClick={() => select(null)}
-            className={`min-w-0 flex-1 overflow-y-auto p-3 pb-24 sm:p-6 lg:pb-10 ${
+            onClick={() => {
+              select(null)
+              setEditSheet(false)
+            }}
+            className={`min-w-0 flex-1 overflow-y-auto p-3 sm:p-6 ${
               mobilePane === 'canvas' ? 'block' : 'hidden lg:block'
+            } ${
+              mobilePane === 'canvas' && editSheet && selection
+                ? 'pb-[64dvh] lg:pb-10'
+                : 'pb-24 lg:pb-10'
             }`}
           >
-            {/* Mobile compact device bar */}
+            {/* Mobile compact device & template bar */}
             <div
               onClick={(e) => e.stopPropagation()}
-              className="mb-3 flex items-center justify-between rounded-2xl bg-white px-3 py-2 shadow-2xs xl:hidden"
+              className="mb-3 flex flex-wrap items-center justify-between gap-2 rounded-2xl bg-white px-3 py-2 shadow-2xs xl:hidden"
             >
               <div className="flex items-center gap-1">
                 <button type="button" disabled={past.length === 0} onClick={undo} className="rounded-lg p-1.5 disabled:opacity-35">
@@ -906,6 +939,13 @@ export default function PageEditorPage() {
                 </button>
                 <button type="button" disabled={future.length === 0} onClick={redo} className="rounded-lg p-1.5 disabled:opacity-35">
                   <Redo2 size={14} />
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setTplModalMode({ open: true, kind: 'page' })}
+                  className="ml-1 inline-flex items-center gap-1 rounded-full bg-[#F6F8FB] px-2.5 py-1 text-[10px] font-bold text-[#1E7AD2] md:hidden"
+                >
+                  <FolderHeart size={12} /> Template
                 </button>
               </div>
               <div className="flex items-center gap-1">
@@ -985,7 +1025,7 @@ export default function PageEditorPage() {
                         pageSlug={slug}
                         selection={selection}
                         overTargetId={overTargetId}
-                        onSelect={select}
+                        onSelect={handleCanvasSelect}
                         onMoveSectionUp={() => {
                           if (secIdx > 0) moveSection(sec.id, doc.sections[secIdx - 1].id)
                         }}
@@ -1064,14 +1104,25 @@ export default function PageEditorPage() {
             </div>
           </main>
 
-          {/* RIGHT PANEL: INSPECTOR PROPERTIES */}
+          {/* RIGHT PANEL: INSPECTOR PROPERTIES (Desktop sidebar + Mobile slide-up sheet like Invitation Builder) */}
           {!fullscreen && (
             <aside
-              className={`w-full shrink-0 flex-col border-l border-black/[0.06] bg-white lg:flex lg:w-80 ${
-                mobilePane === 'inspector' ? 'flex' : 'hidden'
+              className={`shrink-0 flex-col border-l border-black/[0.06] bg-white lg:flex lg:w-80 ${
+                mobilePane === 'inspector'
+                  ? 'flex w-full'
+                  : mobilePane === 'canvas' && editSheet && selection
+                    ? 'fixed inset-x-0 bottom-[58px] z-40 flex max-h-[56dvh] w-full rounded-t-[24px] border-t border-l-0 border-black/10 shadow-[0_-10px_32px_rgba(0,0,0,0.22)] lg:static lg:max-h-none lg:rounded-none lg:border-t-0 lg:border-l lg:shadow-none'
+                    : 'hidden'
               }`}
             >
-              <div className="flex items-center justify-between border-b border-neutral-100 px-4 py-3">
+              {/* Drag-handle pill indicator on mobile bottom sheet */}
+              {mobilePane === 'canvas' && editSheet && selection && (
+                <div className="flex justify-center pt-2 pb-0.5 lg:hidden">
+                  <span className="h-1 w-10 rounded-full bg-neutral-300" />
+                </div>
+              )}
+
+              <div className="hidden items-center justify-between border-b border-neutral-100 px-4 py-3 lg:flex">
                 <div className="flex items-center gap-1.5">
                   <SlidersHorizontal size={14} className="text-[#1E7AD2]" />
                   <span className="text-xs font-bold">Properti Elemen</span>
@@ -1080,9 +1131,26 @@ export default function PageEditorPage() {
                   {device}
                 </span>
               </div>
-              <div className="flex-1 overflow-y-auto pb-20 lg:pb-6">
+              <div
+                className={`min-h-0 flex-1 overflow-y-auto ${
+                  mobilePane === 'inspector' ? 'pb-20 lg:pb-6' : 'pb-4 lg:pb-6'
+                }`}
+              >
                 <InspectorPanel
                   onOpenMedia={(cb) => setMediaCallback(() => cb)}
+                  onCloseMobileSheet={
+                    mobilePane === 'canvas' ? () => setEditSheet(false) : undefined
+                  }
+                  onOpenElementsForSection={(sectionId, columnId) => {
+                    if (columnId) {
+                      select({ kind: 'column', sectionId, columnId })
+                    } else {
+                      select({ kind: 'section', sectionId })
+                    }
+                    setEditSheet(false)
+                    setLeftTab('elements')
+                    setMobilePane('elements')
+                  }}
                   onSaveSectionAsTemplate={(sec) =>
                     setSaveTplTarget({
                       kind: 'section',
@@ -1108,7 +1176,10 @@ export default function PageEditorPage() {
             <button
               key={item.id}
               type="button"
-              onClick={() => setMobilePane(item.id)}
+              onClick={() => {
+                setMobilePane(item.id)
+                if (item.id !== 'canvas') setEditSheet(false)
+              }}
               className={`flex flex-col items-center justify-center gap-0.5 rounded-xl py-1.5 text-[11px] font-bold ${
                 mobilePane === item.id ? 'bg-[#D9F95F] text-[#111315]' : 'text-neutral-500'
               }`}
@@ -1338,14 +1409,14 @@ function CanvasSectionBlock({
         <span className="max-w-28 truncate px-1">{sec.name}</span>
         {sec.locked && <Lock size={11} className="text-amber-400" />}
 
-        <span className="mx-0.5 h-3 w-px bg-white/20" />
+        <span className="hidden mx-0.5 h-3 w-px bg-white/20 sm:inline-block" />
         {[1, 2, 3, 4].map((n) => (
           <button
             key={n}
             type="button"
             onClick={() => onSetColumns(n)}
             title={`${n} Kolom`}
-            className={`rounded px-1.5 py-0.5 ${
+            className={`hidden rounded px-1.5 py-0.5 sm:inline-block ${
               sec.columns.length === n ? 'bg-[#D9F95F] text-[#111315]' : 'text-zinc-300 hover:text-white'
             }`}
           >
@@ -1448,7 +1519,9 @@ function CanvasSectionBlock({
       {/* Subtle Insert Between Sections Trigger */}
       <div
         onClick={(e) => e.stopPropagation()}
-        className="flex items-center justify-center gap-1.5 py-1 opacity-0 transition group-hover/sec:opacity-100"
+        className={`flex items-center justify-center gap-1.5 py-1 transition ${
+          isSelected ? 'opacity-100' : 'opacity-0 group-hover/sec:opacity-100'
+        }`}
       >
         <button
           type="button"
