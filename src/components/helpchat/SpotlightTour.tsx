@@ -105,7 +105,7 @@ export default function SpotlightTour({ steps, open, onClose, onStepChange }: Pr
   const vw = typeof window !== 'undefined' ? window.innerWidth : 1024
   const vh = typeof window !== 'undefined' ? window.innerHeight : 768
   const tooltipWidth = Math.min(340, vw - 24)
-  const tipH = 210 // perkiraan tinggi tooltip
+  const tipH = 220 // perkiraan tinggi tooltip
   let tooltipStyle: CSSProperties = { top: vh / 2 - 80, left: (vw - tooltipWidth) / 2 }
   let arrow: 'top' | 'bottom' | 'left' | 'right' | null = null
   if (rect) {

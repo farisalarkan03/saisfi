@@ -126,20 +126,23 @@ export default function BuilderPage() {
 
   const handleTourStep = (index: number) => {
     if (index === 0) {
-      // Tunjukkan daftar section (desktop: panel kiri sudah tampil; mobile: buka tab Section)
+      // Tunjukkan daftar section (desktop: panel kiri; mobile: tab Section)
       setMobilePane('sections')
       setEditSheet(false)
+      setRightTab('section')
     } else if (index === 1) {
-      // Tunjukkan editor (desktop: panel kanan; mobile: buka sheet editor section)
+      // Tunjukkan editor (desktop: panel kanan; mobile: sheet editor)
       setRightTab('section')
       if (window.innerWidth < 1024) {
         setMobilePane('preview')
         setEditSheet(true)
       } else {
+        // pastikan tidak dalam mode tab 'sections' mobile-state yang aneh; desktop pakai panel kanan
+        setMobilePane('preview')
         setEditSheet(false)
       }
     } else if (index === 2) {
-      // Fokus ke preview
+      // Fokus ke preview saja
       setMobilePane('preview')
       setEditSheet(false)
     } else {
@@ -158,26 +161,26 @@ export default function BuilderPage() {
     {
       target: ['[data-tour="builder-sections"]', '[data-tour="builder-mobile-nav-sections"]'],
       title: 'Pilih bagian (Section)',
-      body: 'Di sini kamu pilih bagian yang mau diedit (Cover, Couple, Acara, Galeri, dll). Di HP, pakai tab "Section" di navbar bawah.',
-      placement: 'auto',
+      body: 'Panel ini berisi daftar bagian undangan (Cover, Couple, Acara, Galeri, dll). Klik bagian untuk mulai mengedit. Di HP, pakai tab "Section" di navbar bawah.',
+      placement: 'right',
     },
     {
-      target: ['[data-tour="builder-editor-panel"]', '[data-tour="builder-editor-aside"]', '[data-tour="builder-mobile-edit"]'],
+      target: ['[data-tour="builder-editor-aside"]', '[data-tour="builder-editor-panel"]', '[data-tour="builder-mobile-edit"]'],
       title: 'Edit isi undangan',
-      body: 'Ubah teks, foto, dan detail di panel editor ini. Di HP, tap tombol "Edit Section" lalu isi form-nya. Perubahan tersimpan otomatis.',
-      placement: 'auto',
+      body: 'Di panel ini kamu ubah teks, foto, dan detail section. Di HP, tap tombol "Edit Section" lalu isi form-nya. Perubahan tersimpan otomatis.',
+      placement: 'left',
     },
     {
       target: '[data-tour="builder-preview"]',
       title: 'Preview langsung',
       body: 'Hasil edit langsung tampil di preview HP ini, jadi kamu bisa cek tampilannya sebelum dibagikan.',
-      placement: 'auto',
+      placement: 'left',
     },
     {
       target: ['[data-tour="builder-actions"]', '[data-tour="builder-mobile-actions"]'],
       title: 'Simpan & Publikasikan',
       body: 'Kalau sudah siap, tekan Publikasikan/Perbarui. Setelah tayang, bagikan link dari menu Tamu/QR Check-in.',
-      placement: 'auto',
+      placement: 'bottom',
     },
   ]
   const [publishing, setPublishing] = useState(false)
