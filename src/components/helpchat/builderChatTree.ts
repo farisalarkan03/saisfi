@@ -1,4 +1,4 @@
-import type { ChatNode, ChatOption } from './chatTree'
+import type { ChatNode } from './chatTree'
 import { ADMIN_WA } from './chatTree'
 
 export { ADMIN_WA }
