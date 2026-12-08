@@ -4,6 +4,7 @@ import { ArrowLeft, Check, CheckCircle2, Loader2, Shuffle, Sparkles } from 'luci
 import { nanoid } from 'nanoid'
 import AdminLayout from '@/components/AdminLayout'
 import { getAppRoutes } from '@/lib/domains'
+import { normalizeMusicProps } from '@/lib/musicPresets'
 import {
   buildSlugSuggestions,
   checkInvitationSlugAvailability,
@@ -123,7 +124,11 @@ export default function NewInvitationPage() {
       } = await supabase.auth.getUser()
       if (!user) throw new Error('Sesi berakhir, silakan login ulang')
 
-      const sections = tpl.default_sections.map((s) => ({ ...s, id: nanoid(8) }))
+      const sections = tpl.default_sections.map((s) =>
+        s.type === 'music'
+          ? { ...s, id: nanoid(8), props: normalizeMusicProps(s.props) }
+          : { ...s, id: nanoid(8) },
+      )
 
       // Daftar kandidat slug: coba pilihan user dulu, jika bentrok otomatis fallback ke variasi cantik / kode unik
       const fallbackQueue = [

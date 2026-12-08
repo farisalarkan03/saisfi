@@ -30,12 +30,24 @@ const GEM_COLOR: Record<PaidPlanCode, string> = {
   platinum: 'text-violet-500',
 }
 
+export function PlanGem({ required, size = 14 }: { required: PaidPlanCode; size?: number }) {
+  return (
+    <span
+      title={`Paket ${PLAN_LABEL[required]}`}
+      aria-label={`Paket ${PLAN_LABEL[required]}`}
+      className="inline-flex shrink-0 items-center"
+    >
+      <Gem size={size} className={`shrink-0 ${GEM_COLOR[required]}`} />
+    </span>
+  )
+}
+
 /** Penanda premium: nama fitur + ikon permata kecil berwarna sesuai paket. Hanya tanda, tidak bisa diklik. */
 export function PlanLockBanner({ required, featureName }: { required: PaidPlanCode; featureName: string }) {
   return (
     <div className="inline-flex items-center gap-1.5 text-xs font-semibold text-neutral-700">
       <span>{featureName}</span>
-      <Gem size={14} className={`shrink-0 ${GEM_COLOR[required]}`} aria-label={`Paket ${PLAN_LABEL[required]}`} />
+      <PlanGem required={required} size={14} />
     </div>
   )
 }

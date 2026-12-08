@@ -1,50 +1,111 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { Check, Disc3, Loader2, Music2, Pause, Play, Trash2, Upload, X } from 'lucide-react'
+import { Check, Disc3, Loader2, Pause, Play, Trash2, Upload, Volume2, X } from 'lucide-react'
 import { useInvitation } from '@/components/InvitationContext'
-import { PlanLockBanner } from '@/components/PlanGateNotice'
+import { PlanGem, PlanLockBanner } from '@/components/PlanGateNotice'
 import { useSession } from '@/hooks/useSession'
 import { deleteMyMedia, formatBytes, listMyMedia, uploadAudio, type R2MediaItem } from '@/lib/image'
-import { MUSIC_PRESETS, presetAllowed } from '@/lib/musicPresets'
+import { MUSIC_PRESETS, normalizeMusicUrl, presetAllowed } from '@/lib/musicPresets'
 import { getPlan } from '@/lib/plans'
 import { useBuilder } from '@/stores/builderStore'
 import type { PropsOf } from '@/types/sections'
 import { FieldWrap, TextField } from './fields/Fields'
 
+function pauseOtherAudios(current: HTMLAudioElement) {
+  if (typeof document === 'undefined') return
+  document.querySelectorAll('audio').forEach((el) => {
+    if (el !== current && !el.paused) {
+      el.pause()
+    }
+  })
+}
+
 export default function Music({ props }: { props: PropsOf<'music'> }) {
   const { opened, preview } = useInvitation()
   const audioRef = useRef<HTMLAudioElement>(null)
+  const wasPlayingRef = useRef(false)
   const [playing, setPlaying] = useState(false)
+  const resolvedUrl = normalizeMusicUrl(props.url)
 
   useEffect(() => {
     const audio = audioRef.current
-    if (!audio || !props.url) return
+    if (!audio || !resolvedUrl) return
     if (!preview && opened && props.autoplay) {
       audio
         .play()
         .then(() => setPlaying(true))
         .catch(() => setPlaying(false))
     }
-  }, [opened, preview, props.autoplay, props.url])
+  }, [opened, preview, props.autoplay, resolvedUrl])
 
-  if (!props.url) return null
-
-  function togglePlay() {
+  useEffect(() => {
     const audio = audioRef.current
     if (!audio) return
-    if (playing) {
+    if (!resolvedUrl) {
       audio.pause()
       setPlaying(false)
-    } else {
+      wasPlayingRef.current = false
+      return
+    }
+    if (wasPlayingRef.current) {
       audio
         .play()
         .then(() => setPlaying(true))
         .catch(() => setPlaying(false))
     }
+  }, [resolvedUrl])
+
+  useEffect(() => {
+    const audio = audioRef.current
+    return () => {
+      audio?.pause()
+    }
+  }, [])
+
+  if (!resolvedUrl) return null
+
+  function togglePlay() {
+    const audio = audioRef.current
+    if (!audio) return
+    if (!audio.paused) {
+      audio.pause()
+      setPlaying(false)
+      wasPlayingRef.current = false
+    } else {
+      pauseOtherAudios(audio)
+      audio
+        .play()
+        .then(() => {
+          setPlaying(true)
+          wasPlayingRef.current = true
+        })
+        .catch(() => {
+          setPlaying(false)
+          wasPlayingRef.current = false
+        })
+    }
   }
 
   return (
-    <div className={preview ? 'sticky bottom-4 z-30 flex justify-end px-4 pb-4' : 'fixed right-5 bottom-5 z-40'}>
-      <audio ref={audioRef} src={props.url} loop preload="none" />
+    <div className={preview ? 'inline-flex' : 'fixed right-5 bottom-5 z-40'}>
+      <audio
+        ref={audioRef}
+        src={resolvedUrl}
+        loop
+        preload="metadata"
+        onPlay={(e) => {
+          pauseOtherAudios(e.currentTarget)
+          setPlaying(true)
+          wasPlayingRef.current = true
+        }}
+        onPause={() => {
+          setPlaying(false)
+          wasPlayingRef.current = false
+        }}
+        onEnded={() => {
+          setPlaying(false)
+          wasPlayingRef.current = false
+        }}
+      />
       <button
         type="button"
         onClick={togglePlay}
@@ -72,14 +133,19 @@ export function MusicEditor({
   const planCode = useBuilder((s) => s.draft?.plan_code)
   const entitlement = getPlan(planCode)
   const inputRef = useRef<HTMLInputElement>(null)
+  const previewAudioRef = useRef<HTMLAudioElement>(null)
+
   const [uploading, setUploading] = useState(false)
   const [myAudios, setMyAudios] = useState<R2MediaItem[]>([])
+  const [playingUrl, setPlayingUrl] = useState<string | null>(null)
+  const [loadingUrl, setLoadingUrl] = useState<string | null>(null)
   const [error, setError] = useState<string | null>(null)
 
+  const currentUrl = normalizeMusicUrl(props.url)
   const currentUserId = session?.user?.id ?? null
 
   const loadMyAudios = useCallback(async () => {
-    if (!currentUserId || !entitlement.customMusic) {
+    if (!currentUserId) {
       setMyAudios([])
       return
     }
@@ -89,11 +155,93 @@ export function MusicEditor({
     } catch {
       setMyAudios([])
     }
-  }, [currentUserId, entitlement.customMusic])
+  }, [currentUserId])
 
   useEffect(() => {
     loadMyAudios()
   }, [loadMyAudios])
+
+  useEffect(() => {
+    const audio = previewAudioRef.current
+    return () => {
+      audio?.pause()
+    }
+  }, [])
+
+  function playOrPauseTrack(targetUrl: string, targetTitle?: string) {
+    const normalizedTarget = normalizeMusicUrl(targetUrl)
+    if (!normalizedTarget) return
+    setError(null)
+
+    if (currentUrl !== normalizedTarget) {
+      onChange(
+        targetTitle !== undefined
+          ? { url: normalizedTarget, title: targetTitle }
+          : { url: normalizedTarget },
+      )
+    }
+
+    const audio = previewAudioRef.current
+    if (!audio) return
+
+    if (playingUrl === normalizedTarget && !audio.paused) {
+      audio.pause()
+      setPlayingUrl(null)
+      setLoadingUrl(null)
+      return
+    }
+
+    pauseOtherAudios(audio)
+    if (audio.getAttribute('src') !== normalizedTarget) {
+      audio.src = normalizedTarget
+      audio.load()
+    }
+    setLoadingUrl(normalizedTarget)
+    audio
+      .play()
+      .then(() => {
+        setPlayingUrl(normalizedTarget)
+        setLoadingUrl(null)
+      })
+      .catch(() => {
+        setPlayingUrl(null)
+        setLoadingUrl(null)
+        setError('Gagal memutar audio. Pastikan koneksi aktif atau URL audio valid.')
+      })
+  }
+
+  function selectTrack(targetUrl: string, targetTitle: string) {
+    const normalizedTarget = normalizeMusicUrl(targetUrl)
+    setError(null)
+    onChange({ url: normalizedTarget, title: targetTitle })
+    const audio = previewAudioRef.current
+    if (audio && !audio.paused && playingUrl && playingUrl !== normalizedTarget) {
+      audio.src = normalizedTarget
+      audio.load()
+      setLoadingUrl(normalizedTarget)
+      audio
+        .play()
+        .then(() => {
+          setPlayingUrl(normalizedTarget)
+          setLoadingUrl(null)
+        })
+        .catch(() => {
+          setPlayingUrl(null)
+          setLoadingUrl(null)
+        })
+    }
+  }
+
+  function clearMusic() {
+    const audio = previewAudioRef.current
+    if (audio) {
+      audio.pause()
+    }
+    setPlayingUrl(null)
+    setLoadingUrl(null)
+    setError(null)
+    onChange({ url: '' })
+  }
 
   async function handleFile(file: File | undefined) {
     if (!file) return
@@ -105,7 +253,8 @@ export function MusicEditor({
     setError(null)
     try {
       const url = await uploadAudio(session.user.id, invitationId, file)
-      onChange({ url, title: props.title || file.name.replace(/\.(mp3|m4a|ogg|wav)$/i, '') })
+      const nextTitle = file.name.replace(/\.(mp3|m4a|ogg|wav)$/i, '')
+      onChange({ url, title: nextTitle })
       await loadMyAudios()
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Gagal mengunggah audio')
@@ -120,7 +269,7 @@ export function MusicEditor({
     try {
       await deleteMyMedia(item.key)
       setMyAudios((prev) => prev.filter((x) => x.key !== item.key))
-      if (props.url === item.url) onChange({ url: '' })
+      if (currentUrl === item.url) clearMusic()
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Gagal menghapus musik')
     }
@@ -132,39 +281,98 @@ export function MusicEditor({
         <PlanLockBanner required="silver" featureName="Musik Latar Undangan" />
       )}
 
-      {/* Pilihan Musik Preset (Silver, Gold, Platinum) */}
-      <FieldWrap label="Pilih Musik Preset Bawaan (Silver: 2 lagu · Gold+: semua)">
+      {/* Pemutar Preview Musik Aktif */}
+      <div className={currentUrl ? 'space-y-2 rounded-xl border border-neutral-200 bg-neutral-50 p-3' : 'hidden'}>
+        <div className="flex items-center justify-between gap-2">
+          <div className="flex min-w-0 items-center gap-2 text-xs font-semibold text-neutral-800">
+            <Volume2 size={14} className="shrink-0 text-emerald-600" />
+            <span className="truncate">{props.title || 'Musik Latar Aktif'}</span>
+          </div>
+          <button
+            type="button"
+            onClick={clearMusic}
+            className="inline-flex shrink-0 items-center gap-1 rounded-lg border border-red-200 bg-white px-2 py-1 text-[11px] font-medium text-red-600 hover:bg-red-50"
+          >
+            <X size={12} /> Lepas
+          </button>
+        </div>
+        <audio
+          ref={previewAudioRef}
+          src={currentUrl || undefined}
+          controls
+          preload="metadata"
+          className="h-9 w-full"
+          onPlay={(e) => {
+            pauseOtherAudios(e.currentTarget)
+            setPlayingUrl(currentUrl || e.currentTarget.currentSrc)
+            setLoadingUrl(null)
+          }}
+          onPause={() => {
+            setPlayingUrl(null)
+            setLoadingUrl(null)
+          }}
+          onEnded={() => {
+            setPlayingUrl(null)
+            setLoadingUrl(null)
+          }}
+        />
+      </div>
+
+      {/* Pilihan Musik Preset (Silver: 2 lagu pertama, Gold+: semua lagu) */}
+      <FieldWrap label="Pilih Musik Preset Bawaan">
         <div className="grid grid-cols-1 gap-1.5">
           {MUSIC_PRESETS.map((preset) => {
-            const active = props.url === preset.url
-            const locked = !presetAllowed(preset, entitlement.code)
+            const active = currentUrl === preset.url
+            const isPlaying = playingUrl === preset.url
+            const isLoading = loadingUrl === preset.url
+            const needsUpgrade = !presetAllowed(preset, entitlement.code)
+
             return (
-              <button
+              <div
                 key={preset.id}
-                type="button"
-                disabled={locked}
-                onClick={() => onChange({ url: preset.url, title: preset.title })}
-                className={`flex items-center justify-between rounded-lg border px-3 py-2 text-left text-xs transition disabled:cursor-not-allowed disabled:opacity-50 ${
+                className={`flex items-center gap-2 rounded-lg border px-2.5 py-2 text-xs transition ${
                   active
                     ? 'border-neutral-900 bg-neutral-900 text-white'
                     : 'border-neutral-200 bg-white text-neutral-700 hover:bg-neutral-50'
                 }`}
               >
-                <span className="flex items-center gap-2">
-                  <Music2 size={13} />
-                  <span>
+                <button
+                  type="button"
+                  onClick={() => playOrPauseTrack(preset.url, preset.title)}
+                  aria-label={isPlaying ? `Jeda ${preset.title}` : `Putar ${preset.title}`}
+                  title={isPlaying ? 'Jeda preview' : 'Putar preview'}
+                  className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-full transition ${
+                    active
+                      ? 'bg-white/15 text-white hover:bg-white/25'
+                      : 'bg-neutral-100 text-neutral-700 hover:bg-emerald-500/15 hover:text-emerald-700'
+                  }`}
+                >
+                  {isLoading ? (
+                    <Loader2 size={13} className="animate-spin" />
+                  ) : isPlaying ? (
+                    <Pause size={13} />
+                  ) : (
+                    <Play size={13} className="translate-x-[0.5px]" />
+                  )}
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => selectTrack(preset.url, preset.title)}
+                  className="flex min-w-0 flex-1 items-center justify-between gap-2 text-left"
+                >
+                  <span className="min-w-0 truncate">
                     <span className="font-medium">{preset.title}</span>
                     <span className={`ml-1.5 text-[10px] ${active ? 'text-neutral-300' : 'text-neutral-400'}`}>
                       · {preset.mood}
                     </span>
                   </span>
-                </span>
-                {locked ? (
-                  <span className="text-[10px] font-semibold uppercase text-neutral-400">{preset.minPlan}</span>
-                ) : (
-                  active && <Check size={13} />
-                )}
-              </button>
+                  <span className="flex shrink-0 items-center gap-1.5">
+                    {needsUpgrade && <PlanGem required={preset.minPlan} size={14} />}
+                    {active && <Check size={13} className="shrink-0" />}
+                  </span>
+                </button>
+              </div>
             )
           })}
         </div>
@@ -177,12 +385,12 @@ export function MusicEditor({
         placeholder="contoh: Barakah Harmony"
       />
 
-      {/* Custom Upload MP3 (khusus Platinum) */}
+      {/* Custom Upload MP3 (Platinum) */}
       <div className="space-y-2 rounded-xl border border-neutral-200 p-3">
         {!entitlement.customMusic && (
           <PlanLockBanner required="platinum" featureName="Upload Custom Musik MP3 Sendiri" />
         )}
-        <FieldWrap label="Upload Custom MP3 / URL Sendiri (Platinum)">
+        <FieldWrap label="Upload Custom MP3 / URL Sendiri">
           <div className="space-y-2">
             <input
               ref={inputRef}
@@ -194,31 +402,24 @@ export function MusicEditor({
             <div className="flex items-center gap-2">
               <button
                 type="button"
-                disabled={uploading || !entitlement.customMusic}
+                disabled={uploading}
                 onClick={() => inputRef.current?.click()}
                 className="inline-flex items-center gap-1.5 rounded-lg border border-neutral-300 bg-white px-3 py-1.5 text-xs font-medium text-neutral-700 hover:bg-neutral-50 disabled:opacity-45"
               >
                 {uploading ? <Loader2 size={14} className="animate-spin" /> : <Upload size={14} />}
                 {uploading ? 'Mengunggah…' : 'Upload Musik'}
               </button>
-              {props.url && (
-                <button
-                  type="button"
-                  onClick={() => onChange({ url: '' })}
-                  className="inline-flex items-center gap-1 rounded-lg border border-red-200 px-2.5 py-1.5 text-xs text-red-600 hover:bg-red-50"
-                >
-                  <X size={13} /> Lepas
-                </button>
-              )}
             </div>
 
-            {entitlement.customMusic && myAudios.length > 0 && (
+            {myAudios.length > 0 && (
               <div className="space-y-1 rounded-lg bg-neutral-50 p-2">
                 <p className="text-[10px] font-semibold text-neutral-500">
                   Musik Unggahan Akun Saya ({myAudios.length})
                 </p>
                 {myAudios.map((aud) => {
-                  const active = props.url === aud.url
+                  const active = currentUrl === aud.url
+                  const isPlaying = playingUrl === aud.url
+                  const cleanName = aud.name.replace(/\.(mp3|m4a|ogg|wav)$/i, '')
                   return (
                     <div
                       key={aud.key}
@@ -228,12 +429,17 @@ export function MusicEditor({
                     >
                       <button
                         type="button"
-                        onClick={() =>
-                          onChange({
-                            url: aud.url,
-                            title: props.title || aud.name.replace(/\.(mp3|m4a|ogg|wav)$/i, ''),
-                          })
-                        }
+                        onClick={() => playOrPauseTrack(aud.url, cleanName)}
+                        aria-label={isPlaying ? `Jeda ${aud.name}` : `Putar ${aud.name}`}
+                        className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full ${
+                          active ? 'bg-white/15 text-white' : 'bg-neutral-100 text-neutral-700'
+                        }`}
+                      >
+                        {isPlaying ? <Pause size={11} /> : <Play size={11} className="translate-x-[0.5px]" />}
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => selectTrack(aud.url, cleanName)}
                         className="min-w-0 flex-1 truncate text-left"
                       >
                         {aud.name} <span className="opacity-60">({formatBytes(aud.size)})</span>
@@ -253,15 +459,14 @@ export function MusicEditor({
                 })}
               </div>
             )}
+
             <input
               type="url"
-              disabled={!entitlement.customMusic}
               value={props.url}
               onChange={(e) => onChange({ url: e.target.value })}
               placeholder="atau tempel URL MP3"
-              className="w-full rounded-lg border border-neutral-300 px-3 py-2 text-xs focus:border-neutral-900 focus:outline-none disabled:bg-neutral-100 disabled:opacity-60"
+              className="w-full rounded-lg border border-neutral-300 px-3 py-2 text-xs focus:border-neutral-900 focus:outline-none"
             />
-            {props.url && <audio src={props.url} controls className="w-full" />}
             {error && <p className="text-xs text-red-600">{error}</p>}
           </div>
         </FieldWrap>

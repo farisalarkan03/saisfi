@@ -17,7 +17,49 @@ export function presetAllowed(preset: MusicPreset, current: PlanCode): boolean {
 }
 
 export function findPreset(url: string): MusicPreset | undefined {
-  return MUSIC_PRESETS.find((p) => p.url === url)
+  const normalized = normalizeMusicUrl(url)
+  return MUSIC_PRESETS.find((p) => p.url === normalized)
+}
+
+const LEGACY_PRESET_MAP: Record<string, { url: string; title: string }> = {
+  '/audio/romantic-piano.m4a': {
+    url: '/media/presets/audio/barakah-harmony.mp3',
+    title: 'Barakah Harmony',
+  },
+  '/audio/soft-harp.m4a': {
+    url: '/media/presets/audio/timeless-waltz.mp3',
+    title: 'Timeless Waltz',
+  },
+  '/audio/serenity-strings.m4a': {
+    url: '/media/presets/audio/barakah-harmony.mp3',
+    title: 'Barakah Harmony',
+  },
+  '/audio/garden-melody.m4a': {
+    url: '/media/presets/audio/timeless-waltz.mp3',
+    title: 'Timeless Waltz',
+  },
+}
+
+/** Mengubah path audio lokal lama (/audio/*.m4a yang sudah dihapus) ke URL preset R2 aktif. */
+export function normalizeMusicUrl(url: string): string {
+  const trimmed = url.trim()
+  if (!trimmed) return ''
+  return LEGACY_PRESET_MAP[trimmed]?.url ?? trimmed
+}
+
+export function normalizeMusicProps<T extends { url: string; title: string }>(props: T): T {
+  const mapped = LEGACY_PRESET_MAP[props.url.trim()]
+  if (!mapped) return props
+  const isLegacyTitle =
+    !props.title ||
+    ['Romantic Piano', 'Soft Harp Arpeggio', 'Serenity Strings', 'Garden Acoustic Melody'].includes(
+      props.title.trim(),
+    )
+  return {
+    ...props,
+    url: mapped.url,
+    title: isLegacyTitle ? mapped.title : props.title,
+  }
 }
 
 // File audio disimpan di Cloudflare R2 (bucket saisfi-media, key presets/audio/<id>.mp3) dan disajikan lewat /media/*.

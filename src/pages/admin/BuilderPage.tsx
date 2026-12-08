@@ -49,6 +49,7 @@ import SpotlightTour, { type TourStep } from '@/components/helpchat/SpotlightTou
 import { useDashboardTheme } from '@/hooks/useDashboardTheme'
 import { useProfile } from '@/hooks/useProfile'
 import { getAppRoutes, publicUrl } from '@/lib/domains'
+import { normalizeMusicProps } from '@/lib/musicPresets'
 import { getPlan, type PlanCode } from '@/lib/plans'
 import { supabase } from '@/lib/supabase'
 import { buildSlugSuggestions, validateInvitationSlug, withShortCode } from '@/lib/slug'
@@ -277,7 +278,9 @@ export default function BuilderPage() {
       const rawSections = Array.isArray(row.sections) ? (row.sections as unknown[]) : []
       const sections = rawSections.flatMap((s) => {
         const parsed = SectionSchema.safeParse(s)
-        return parsed.success ? [parsed.data] : []
+        if (!parsed.success) return []
+        const sec = parsed.data
+        return [sec.type === 'music' ? { ...sec, props: normalizeMusicProps(sec.props) } : sec]
       })
       const theme = ThemeSchema.parse(row.theme)
       const meta = MetaSchema.parse(row.meta ?? {})

@@ -4,7 +4,7 @@ import { ChevronsDown, Pause } from 'lucide-react'
 import { InvitationCtx } from '@/components/InvitationContext'
 import QrPassCard from '@/components/QrPassCard'
 import { getPlan, type PlanCode } from '@/lib/plans'
-import { findPreset, presetAllowed } from '@/lib/musicPresets'
+import { findPreset, normalizeMusicProps, presetAllowed } from '@/lib/musicPresets'
 import { themeToCssVars } from '@/lib/theme'
 import { sectionRegistry, type SectionDef } from '@/sections/registry'
 import { styleOf } from '@/templates'
@@ -133,6 +133,12 @@ export default function InvitationRenderer({
   })
 
   function sanitizeProps(section: Section): Section['props'] {
+    if (section.type === 'music') {
+      const normalized = normalizeMusicProps(section.props)
+      if (preview || entitlement.customMusic) return normalized
+      const preset = findPreset(normalized.url)
+      return preset && presetAllowed(preset, planCode) ? normalized : { ...normalized, url: '' }
+    }
     if (preview) return section.props
     if (section.type === 'gallery') {
       return {
@@ -145,10 +151,6 @@ export default function InvitationRenderer({
     }
     if (section.type === 'gift' && !entitlement.giftAccount) {
       return { ...section.props, accounts: [], qrisUrl: '' }
-    }
-    if (section.type === 'music' && !entitlement.customMusic) {
-      const preset = findPreset(section.props.url)
-      return preset && presetAllowed(preset, planCode) ? section.props : { ...section.props, url: '' }
     }
     return section.props
   }
@@ -180,8 +182,32 @@ export default function InvitationRenderer({
         {list.map((s) => {
           const def = sectionRegistry[s.type] as unknown as SectionDef
           if (!def) return null
-          const node = <def.Render key={s.id} props={sanitizeProps(s) as never} />
-          if (!preview || !onSectionClick) return node
+          const sanitized = sanitizeProps(s)
+          const node = <def.Render key={s.id} props={sanitized as never} />
+          if (!preview) return node
+          if (s.type === 'music') {
+            if (!(sanitized as { url?: string }).url) return null
+            return (
+              <div
+                key={s.id}
+                data-section-id={s.id}
+                className="sticky bottom-4 z-30 flex justify-end px-4 pb-4 pointer-events-none"
+              >
+                <div
+                  className="pointer-events-auto rounded-full"
+                  style={
+                    onSectionClick && s.id === selectedSectionId
+                      ? { boxShadow: '0 0 0 3px #D9F95F, 0 0 0 4px #111315' }
+                      : undefined
+                  }
+                  onClick={onSectionClick ? () => onSectionClick(s.id) : undefined}
+                >
+                  {node}
+                </div>
+              </div>
+            )
+          }
+          if (!onSectionClick) return node
           return (
             <div
               key={s.id}
