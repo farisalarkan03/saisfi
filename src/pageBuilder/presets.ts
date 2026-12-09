@@ -318,6 +318,189 @@ function cloneSection(sec: BuilderSection): BuilderSection {
 
 export const BUILTIN_PAGE_TEMPLATES: BuilderTemplateRecord[] = [
   {
+    id: 'tpl-page-photographer-x',
+    name: 'Photographer X — Monochrome Photography Studio',
+    description:
+      'Template khusus fotografi monokrom elegan: navbar & split hero studio, kampanye produk terbaru ber-EXIF, kolase 3 foto About Me, paket layanan, galeri album & print store interaktif, testimoni klien, hingga footer lengkap.',
+    kind: 'page',
+    category: 'Fotografi',
+    tags: ['fotografi', 'photographer', 'monokrom', 'portofolio', 'studio', 'produk', 'dark'],
+    thumbnail_url: '/images/pages/photo-hero-photographer.jpg',
+    is_shared: true,
+    builtin: true,
+    defaultSettings: { showHeader: false, showFooter: false },
+    content: {
+      sections: [
+        {
+          id: `sec_${nanoid(7)}`,
+          name: 'Navbar & Hero Studio (Photographer X)',
+          layout: { contentWidth: 'boxed', maxWidth: 1080, minHeight: 0, gap: 24, verticalAlign: 'center' },
+          background: { kind: 'color', color: '#0A0A0A' },
+          advanced: {
+            htmlId: 'top',
+            cssClass: 'border-b border-white/[0.08]',
+            paddingY: { desktop: 18, tablet: 16, mobile: 14 },
+            paddingX: { desktop: 28, mobile: 18 },
+          },
+          columns: [
+            {
+              id: `col_${nanoid(7)}`,
+              name: 'Hero Fotografer',
+              widthPct: 100,
+              widgets: [
+                mkWidget('photo-hero', {}, { fontFamily: "'Plus Jakarta Sans', 'Inter', system-ui, sans-serif" }),
+              ],
+            },
+          ],
+        },
+        {
+          id: `sec_${nanoid(7)}`,
+          name: 'Karya Kampanye Terbaru (Browse My Latest Work)',
+          layout: { contentWidth: 'boxed', maxWidth: 1080, minHeight: 0, gap: 24, verticalAlign: 'start' },
+          background: { kind: 'color', color: '#050505' },
+          advanced: {
+            htmlId: 'work',
+            paddingY: { desktop: 88, tablet: 64, mobile: 48 },
+            paddingX: { desktop: 28, mobile: 18 },
+          },
+          columns: [
+            {
+              id: `col_${nanoid(7)}`,
+              name: '2 Kampanye Unggulan',
+              widthPct: 100,
+              widgets: [
+                mkWidget(
+                  'photo-latest-work',
+                  {},
+                  { fontFamily: "'Plus Jakarta Sans', 'Inter', system-ui, sans-serif" },
+                ),
+              ],
+            },
+          ],
+        },
+        {
+          id: `sec_${nanoid(7)}`,
+          name: 'Tentang Fotografer & Kolase 3 Foto (About Me)',
+          layout: { contentWidth: 'boxed', maxWidth: 1080, minHeight: 0, gap: 28, verticalAlign: 'center' },
+          background: { kind: 'color', color: '#232323' },
+          advanced: {
+            htmlId: 'about',
+            paddingY: { desktop: 88, tablet: 64, mobile: 48 },
+            paddingX: { desktop: 28, mobile: 18 },
+          },
+          columns: [
+            {
+              id: `col_${nanoid(7)}`,
+              name: 'Kolase About Me',
+              widthPct: 100,
+              widgets: [
+                mkWidget(
+                  'photo-about-collage',
+                  {},
+                  { fontFamily: "'Plus Jakarta Sans', 'Inter', system-ui, sans-serif" },
+                ),
+              ],
+            },
+          ],
+        },
+        {
+          id: `sec_${nanoid(7)}`,
+          name: 'Layanan & Paket Fotografi Komersial',
+          layout: { contentWidth: 'boxed', maxWidth: 1080, minHeight: 0, gap: 24, verticalAlign: 'start' },
+          background: { kind: 'color', color: '#080808' },
+          advanced: {
+            htmlId: 'services',
+            cssClass: 'border-b border-white/[0.06]',
+            paddingY: { desktop: 84, tablet: 64, mobile: 48 },
+            paddingX: { desktop: 28, mobile: 18 },
+          },
+          columns: [
+            {
+              id: `col_${nanoid(7)}`,
+              name: '3 Paket Fotografi',
+              widthPct: 100,
+              widgets: [
+                mkWidget('photo-services', {}, { fontFamily: "'Plus Jakarta Sans', 'Inter', system-ui, sans-serif" }),
+              ],
+            },
+          ],
+        },
+        {
+          id: `sec_${nanoid(7)}`,
+          name: 'Galeri Album & Fine Art Print Store',
+          layout: { contentWidth: 'boxed', maxWidth: 1080, minHeight: 0, gap: 24, verticalAlign: 'start' },
+          background: { kind: 'color', color: '#1A1A1A' },
+          advanced: {
+            htmlId: 'albums',
+            paddingY: { desktop: 84, tablet: 64, mobile: 48 },
+            paddingX: { desktop: 28, mobile: 18 },
+          },
+          columns: [
+            {
+              id: `col_${nanoid(7)}`,
+              name: 'Grid Album & Lightbox',
+              widthPct: 100,
+              widgets: [
+                mkWidget(
+                  'photo-albums-grid',
+                  {},
+                  { fontFamily: "'Plus Jakarta Sans', 'Inter', system-ui, sans-serif" },
+                ),
+              ],
+            },
+          ],
+        },
+        {
+          id: `sec_${nanoid(7)}`,
+          name: 'Testimoni Klien & Brand Partner',
+          layout: { contentWidth: 'boxed', maxWidth: 1080, minHeight: 0, gap: 24, verticalAlign: 'start' },
+          background: { kind: 'color', color: '#080808' },
+          advanced: {
+            htmlId: 'testimonials',
+            cssClass: 'border-b border-white/[0.06]',
+            paddingY: { desktop: 84, tablet: 64, mobile: 48 },
+            paddingX: { desktop: 28, mobile: 18 },
+          },
+          columns: [
+            {
+              id: `col_${nanoid(7)}`,
+              name: 'Slider Ulasan & Logo Studio',
+              widthPct: 100,
+              widgets: [
+                mkWidget(
+                  'photo-testimonials',
+                  {},
+                  { fontFamily: "'Plus Jakarta Sans', 'Inter', system-ui, sans-serif" },
+                ),
+              ],
+            },
+          ],
+        },
+        {
+          id: `sec_${nanoid(7)}`,
+          name: 'CTA Booking Studio & Footer Lengkap',
+          layout: { contentWidth: 'boxed', maxWidth: 1080, minHeight: 0, gap: 24, verticalAlign: 'start' },
+          background: { kind: 'color', color: '#0C0C0C' },
+          advanced: {
+            htmlId: 'contact',
+            paddingY: { desktop: 76, tablet: 56, mobile: 44 },
+            paddingX: { desktop: 28, mobile: 18 },
+          },
+          columns: [
+            {
+              id: `col_${nanoid(7)}`,
+              name: 'Kontak & Footer Photographer X',
+              widthPct: 100,
+              widgets: [
+                mkWidget('photo-footer', {}, { fontFamily: "'Plus Jakarta Sans', 'Inter', system-ui, sans-serif" }),
+              ],
+            },
+          ],
+        },
+      ],
+    } satisfies PageDocument,
+  },
+  {
     id: 'tpl-page-minimal-dev',
     name: 'Minimalist Developer Portfolio',
     description:

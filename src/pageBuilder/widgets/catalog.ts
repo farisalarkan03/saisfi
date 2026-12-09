@@ -1,10 +1,12 @@
 import { nanoid } from 'nanoid'
 import {
   AlignLeft,
+  Aperture,
   ArrowDownUp,
   Award,
   BarChart2,
   Briefcase,
+  Camera,
   CheckSquare,
   Clock,
   Code2,
@@ -852,6 +854,212 @@ export const WIDGET_CATALOG: WidgetMeta[] = [
       instagramHref: 'https://instagram.com',
       tiktokHref: 'https://tiktok.com',
       youtubeHref: 'https://youtube.com',
+    },
+  },
+  {
+    type: 'photo-hero',
+    name: 'Hero & Navbar Fotografer (Photographer X)',
+    category: 'content',
+    icon: Camera,
+    defaultProps: {
+      brandName: 'Photographer X',
+      navLinks: [
+        { label: 'Home', href: '#top' },
+        { label: 'About', href: '#about' },
+        { label: 'Albums', href: '#albums' },
+        { label: 'Store', href: '#albums' },
+        { label: 'Pages ▾', href: '#services' },
+        { label: 'Cart (0)', href: '#contact' },
+      ],
+      navCtaLabel: 'Contact',
+      navCtaHref: '#contact',
+      heading: "I'm John Carter, a\nproduct photographer\nfrom San Francisco, CA",
+      subtitle:
+        'Commercial & hardware product photographer crafting high-contrast monochrome imagery for iconic brands and industrial design studios worldwide.',
+      primaryLabel: 'Browse albums',
+      primaryHref: '#work',
+      secondaryLabel: 'Get in touch',
+      secondaryHref: '#contact',
+      heroPhotoUrl: '/images/pages/photo-hero-photographer.jpg',
+    },
+  },
+  {
+    type: 'photo-latest-work',
+    name: 'Karya Terbaru Fotografer (2 Kampanye EXIF)',
+    category: 'content',
+    icon: Aperture,
+    defaultProps: {
+      heading: 'Browse my latest work',
+      ctaLabel: 'Browse albums',
+      ctaHref: '#albums',
+      campaigns: [
+        {
+          camera: 'Sony Alpha A1',
+          location: 'San Francisco',
+          date: 'Oct 25, 2021',
+          title: 'Apple TV Campaign',
+          description:
+            'High-contrast commercial hardware study highlighting anodized aluminum contours, precision chamfers, and tactile industrial minimalism.',
+          imageUrl: '/images/pages/photo-work-appletv.jpg',
+          href: '#albums',
+        },
+        {
+          camera: 'Canon EOS 1D',
+          location: 'Los Angeles',
+          date: 'Oct 23, 2021',
+          title: 'iPhone 12 Pro Campaign',
+          description:
+            'Moody chiaroscuro studio flat-lay capturing surgical-grade steel edges, matte textured glass depth, and triple-lens optical geometry.',
+          imageUrl: '/images/pages/photo-work-iphone.jpg',
+          href: '#albums',
+        },
+      ],
+    },
+  },
+  {
+    type: 'photo-about-collage',
+    name: 'Tentang Fotografer & Kolase 3 Foto Studio',
+    category: 'content',
+    icon: UserCheck,
+    defaultProps: {
+      heading: 'About me',
+      description:
+        'Over the past eight years, I have collaborated with industrial designers, technology pioneers, and luxury studios across San Francisco and Los Angeles. My studio approach strips away distraction—using sculpted chiaroscuro light and monochrome depth so every material, edge, and silhouette commands attention.',
+      ctaLabel: 'Learn more',
+      ctaHref: '#services',
+      topLeftPhotoUrl: '/images/pages/photo-about-rig.jpg',
+      bottomLeftPhotoUrl: '/images/pages/photo-about-candid.jpg',
+      bottomRightPhotoUrl: '/images/pages/photo-about-studio.jpg',
+    },
+  },
+  {
+    type: 'photo-services',
+    name: 'Paket & Layanan Studio Fotografi',
+    category: 'content',
+    icon: Briefcase,
+    defaultProps: {
+      heading: 'My photography services',
+      ctaLabel: 'Book a session',
+      ctaHref: '#contact',
+      services: [
+        {
+          number: '01',
+          title: 'Product & Hardware Campaigns',
+          description:
+            'Hero key-visuals, macro texture studies, and launch-ready studio assets tailored for consumer electronics, timepieces, and industrial objects.',
+          deliverables: '25+ Retouched Master TIFFs · Global Commercial License',
+          priceTag: 'From $1,800',
+        },
+        {
+          number: '02',
+          title: 'Brand Editorial & Lookbooks',
+          description:
+            'Atmospheric monochrome storytelling, founder & artisan portraits, and cohesive visual systems crafted for print and flagship web launches.',
+          deliverables: 'Creative Direction · Full-Day Studio & Tethered Capture',
+          priceTag: 'From $2,500',
+        },
+        {
+          number: '03',
+          title: 'Archival Fine Art Prints',
+          description:
+            'Museum-grade monochrome editions printed on 315gsm Hahnemühle Photo Rag Baryta paper, hand-inspected, numbered, and signed in studio.',
+          deliverables: 'Certificate of Authenticity · Insured Worldwide Shipping',
+          priceTag: 'From $240',
+        },
+      ],
+    },
+  },
+  {
+    type: 'photo-albums-grid',
+    name: 'Galeri Album & Fine Art Store Fotografi',
+    category: 'interactive',
+    icon: Grid,
+    defaultProps: {
+      heading: 'Featured albums & print store',
+      subtitle: 'Filter curated commercial series or open any frame to inspect lighting & EXIF metadata.',
+      albums: [
+        {
+          title: 'Chrono Noir Macro Series',
+          category: 'Hardware',
+          exif: 'Sony Alpha A1 · 90mm Macro · f/5.6 · ISO 100',
+          tag: 'Print Edition — $280',
+          imageUrl: '/images/pages/photo-album-watch.jpg',
+        },
+        {
+          title: 'Acoustic Studio Flagship',
+          category: 'Commercial',
+          exif: 'Sony Alpha A1 · 50mm GM · f/2.8 · ISO 100',
+          tag: 'Campaign Archive',
+          imageUrl: '/images/pages/photo-album-headphones.jpg',
+        },
+        {
+          title: 'Apple TV Campaign',
+          category: 'Hardware',
+          exif: 'Sony Alpha A1 · 35mm GM · f/4.0 · ISO 100',
+          tag: 'Featured Shoot',
+          imageUrl: '/images/pages/photo-work-appletv.jpg',
+        },
+        {
+          title: 'iPhone 12 Pro Campaign',
+          category: 'Commercial',
+          exif: 'Canon EOS 1D · 85mm L · f/4.0 · ISO 160',
+          tag: 'Print Edition — $240',
+          imageUrl: '/images/pages/photo-work-iphone.jpg',
+        },
+      ],
+    },
+  },
+  {
+    type: 'photo-testimonials',
+    name: 'Testimoni Klien & Brand Partner Monokrom',
+    category: 'content',
+    icon: MessageSquareQuote,
+    defaultProps: {
+      heading: 'What my clients say',
+      partnerBrands: ['CHRONO LABS', 'AURA AUDIO', 'STUDIO MONO', 'VELOCE', 'NOIR OBJECTS'],
+      reviews: [
+        {
+          quote:
+            'John transformed our flagship hardware launch. The way he sculpts light across anodized aluminum and matte glass made our product look like a museum artifact—pre-orders exceeded targets by 42% in week one.',
+          author: 'Marcus Vance',
+          role: 'VP of Industrial Design, Chrono Labs',
+          location: 'San Francisco, CA',
+          avatarUrl: '/images/pages/photo-about-candid.jpg',
+        },
+        {
+          quote:
+            'Rarely do you find a product photographer who understands both commercial conversion and fine-art restraint. Every frame arrived calibrated, razor sharp, and ready for global billboards.',
+          author: 'Elena Rostova',
+          role: 'Creative Director, Aura Audio',
+          location: 'Los Angeles, CA',
+          avatarUrl: '/images/pages/photo-about-rig.jpg',
+        },
+      ],
+    },
+  },
+  {
+    type: 'photo-footer',
+    name: 'CTA Booking Studio & Footer Photographer X',
+    category: 'interactive',
+    icon: LayoutTemplate,
+    defaultProps: {
+      ctaHeading: "Have a project in mind?\nLet's shoot together",
+      ctaSubtitle:
+        'Available for commercial product campaigns, editorial commissions, and ship-to-studio shoots from San Francisco to brands worldwide.',
+      inputPlaceholder: 'Enter your work email for rate card & dates',
+      buttonLabel: 'Get in touch',
+      studioEmail: 'john@photographerx.com',
+      studioPhone: '+1 (415) 890-4321',
+      studioLocation: '742 Market St, Suite 4B, San Francisco, CA',
+      availabilityText: 'Booking Q1–Q2 Commercial Campaigns',
+      brandName: 'Photographer X',
+      brandBio:
+        'Monochrome commercial & product photography studio by John Carter. Crafting sculptural chiaroscuro light for modern hardware and luxury brands.',
+      instagramHref: 'https://instagram.com',
+      behanceHref: 'https://behance.net',
+      twitterHref: 'https://x.com',
+      youtubeHref: 'https://youtube.com',
+      copyrightText: '© 2026 Photographer X — Powered by SAISFI Page. All rights reserved.',
     },
   },
 ]

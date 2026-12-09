@@ -1,5 +1,23 @@
 import { useState, type FormEvent } from 'react'
-import { ArrowLeft, ArrowRight, ArrowUpRight, CheckCircle2, Loader2, Star } from 'lucide-react'
+import {
+  Aperture,
+  ArrowLeft,
+  ArrowRight,
+  ArrowUpRight,
+  Calendar,
+  Camera,
+  CheckCircle2,
+  Globe,
+  Instagram,
+  Loader2,
+  Mail,
+  MapPin,
+  Maximize2,
+  Phone,
+  Star,
+  X,
+  Youtube,
+} from 'lucide-react'
 import { isSafeHttpOrRelativeUrl } from '@/lib/safeUrl'
 import { supabase } from '@/lib/supabase'
 import type { BuilderWidget, DeviceMode } from '../types'
@@ -199,6 +217,14 @@ export default function TemplateWidgetsView({
   const [newsletterInput, setNewsletterInput] = useState('')
   const [sendingEmail, setSendingEmail] = useState(false)
   const [emailSuccess, setEmailSuccess] = useState(false)
+  const [albumCategory, setAlbumCategory] = useState('All')
+  const [lightboxAlbum, setLightboxAlbum] = useState<{
+    title: string
+    category: string
+    exif: string
+    tag: string
+    imageUrl: string
+  } | null>(null)
 
   const p = widget.props as Record<string, any>
   const prevent = previewMode ? (e: React.MouseEvent) => e.preventDefault() : undefined
@@ -206,7 +232,8 @@ export default function TemplateWidgetsView({
 
   async function submitQuickEmail(e: FormEvent, sourceLabel: string, emailValue: string, clearFn: () => void) {
     e.preventDefault()
-    if (!emailValue.trim()) return
+    const cleanEmail = emailValue.trim().slice(0, 180)
+    if (!cleanEmail || !cleanEmail.includes('@')) return
     if (previewMode || !pageSlug) {
       setEmailSuccess(true)
       clearFn()
@@ -218,7 +245,7 @@ export default function TemplateWidgetsView({
         p_page_slug: pageSlug,
         p_widget_id: widget.id,
         p_form_name: sourceLabel,
-        p_payload: { email: emailValue.trim() },
+        p_payload: { email: cleanEmail },
       })
       setEmailSuccess(true)
       clearFn()
@@ -1400,6 +1427,860 @@ export default function TemplateWidgetsView({
             tiktokHref={p.tiktokHref}
             youtubeHref={p.youtubeHref}
           />
+        </div>
+      )
+
+    /* ═══════════════════════════════════════════════════════════
+       4. PHOTOGRAPHER X — MONOCHROME PHOTOGRAPHY STUDIO WIDGETS
+       ═══════════════════════════════════════════════════════════ */
+    case 'photo-hero': {
+      const navLinks: { label: string; href: string }[] = Array.isArray(p.navLinks)
+        ? p.navLinks
+        : [
+            { label: 'Home', href: '#top' },
+            { label: 'About', href: '#about' },
+            { label: 'Albums', href: '#albums' },
+            { label: 'Store', href: '#albums' },
+            { label: 'Pages ▾', href: '#services' },
+            { label: 'Cart (0)', href: '#contact' },
+          ]
+
+      return (
+        <div className="relative text-left text-white">
+          {/* Top Integrated Navbar */}
+          <nav className="relative z-20 flex flex-wrap items-center justify-between gap-4 py-3">
+            <a
+              href={previewMode ? undefined : '#top'}
+              onClick={prevent}
+              className="inline-flex items-center gap-2.5 text-sm font-medium tracking-tight text-white"
+            >
+              <span className="inline-flex h-7 w-7 items-center justify-center rounded-lg border border-white/20 bg-white/[0.04]">
+                <Camera size={15} strokeWidth={1.8} className="text-white" />
+              </span>
+              <span>{String(p.brandName || 'Photographer X')}</span>
+            </a>
+
+            <div className={`flex flex-wrap items-center ${isMobile ? 'gap-3.5 text-[11px]' : 'gap-6 text-[12.5px]'}`}>
+              {navLinks.map((lk, idx) => (
+                <a
+                  key={idx}
+                  href={previewMode ? undefined : safeHref(lk.href)}
+                  onClick={prevent}
+                  className="font-normal text-neutral-300 transition hover:text-white"
+                >
+                  {lk.label}
+                </a>
+              ))}
+            </div>
+
+            {p.navCtaLabel && (
+              <a
+                href={previewMode ? undefined : safeHref(p.navCtaHref)}
+                onClick={prevent}
+                className="rounded-full bg-white px-5 py-2 text-xs font-semibold text-[#0A0A0A] transition hover:bg-neutral-200"
+              >
+                {String(p.navCtaLabel)}
+              </a>
+            )}
+          </nav>
+
+          {/* Split Editorial Hero */}
+          <div
+            className={`grid items-center gap-8 pt-4 ${
+              isMobile ? 'grid-cols-1' : 'grid-cols-1 md:grid-cols-12 md:gap-6'
+            }`}
+          >
+            <div className={`${isMobile ? 'py-6' : 'py-10 md:col-span-6 md:py-16'} relative z-10`}>
+              <span aria-hidden="true" className="mb-6 block h-[1.5px] w-11 bg-white/85" />
+              <h1
+                className={`font-medium leading-[1.15] tracking-[-0.025em] text-white whitespace-pre-line ${
+                  isMobile ? 'text-3xl' : 'text-3xl sm:text-[42px]'
+                }`}
+              >
+                {String(p.heading || "I'm John Carter, a\nproduct photographer\nfrom San Francisco, CA")}
+              </h1>
+              {p.subtitle && (
+                <p className="mt-4 max-w-md text-xs leading-[1.7] text-[#8E8E93] sm:text-[13.5px]">
+                  {String(p.subtitle)}
+                </p>
+              )}
+              <div className="mt-8 flex flex-wrap items-center gap-3.5">
+                {p.primaryLabel && (
+                  <a
+                    href={previewMode ? undefined : safeHref(p.primaryHref)}
+                    onClick={prevent}
+                    className="rounded-full bg-white px-6 py-3 text-xs font-semibold text-[#0A0A0A] transition hover:bg-neutral-200"
+                  >
+                    {String(p.primaryLabel)}
+                  </a>
+                )}
+                {p.secondaryLabel && (
+                  <a
+                    href={previewMode ? undefined : safeHref(p.secondaryHref)}
+                    onClick={prevent}
+                    className="rounded-full border border-white/10 bg-[#232323] px-6 py-3 text-xs font-medium text-white/95 transition hover:bg-[#303030]"
+                  >
+                    {String(p.secondaryLabel)}
+                  </a>
+                )}
+              </div>
+            </div>
+
+            <div className={`${isMobile ? '' : 'md:col-span-6'} relative overflow-hidden`}>
+              <div className="relative mx-auto max-w-md md:max-w-none">
+                <img
+                  src={safeImg(p.heroPhotoUrl, '/images/pages/photo-hero-photographer.jpg')}
+                  alt={String(p.brandName || 'Photographer X')}
+                  className={`w-full object-cover object-top grayscale contrast-110 ${
+                    isMobile ? 'h-[360px]' : 'h-[430px] sm:h-[500px]'
+                  }`}
+                />
+                {/* Seamless studio vignette blending into #0A0A0A */}
+                <div
+                  aria-hidden="true"
+                  className="pointer-events-none absolute inset-y-0 left-0 w-24 bg-gradient-to-r from-[#0A0A0A] via-[#0A0A0A]/40 to-transparent"
+                />
+                <div
+                  aria-hidden="true"
+                  className="pointer-events-none absolute inset-x-0 top-0 h-16 bg-gradient-to-b from-[#0A0A0A] to-transparent"
+                />
+                <div
+                  aria-hidden="true"
+                  className="pointer-events-none absolute inset-x-0 bottom-0 h-20 bg-gradient-to-t from-[#0A0A0A] via-[#0A0A0A]/50 to-transparent"
+                />
+              </div>
+            </div>
+          </div>
+        </div>
+      )
+    }
+
+    case 'photo-latest-work': {
+      const campaigns: {
+        camera: string
+        location: string
+        date: string
+        title: string
+        description: string
+        imageUrl: string
+        href?: string
+      }[] = Array.isArray(p.campaigns) ? p.campaigns : []
+
+      return (
+        <div className="text-left text-white">
+          <div className="mb-9 flex flex-wrap items-center justify-between gap-4">
+            <h2
+              className={`font-medium tracking-[-0.02em] text-white ${
+                isMobile ? 'text-2xl' : 'text-2xl sm:text-[32px]'
+              }`}
+            >
+              <span>{String(p.heading || 'Browse my latest work')}</span>
+              <span aria-hidden="true" className="ml-2.5 inline-block h-[1.5px] w-11 bg-white/80 align-baseline" />
+            </h2>
+
+            {p.ctaLabel && (
+              <a
+                href={previewMode ? undefined : safeHref(p.ctaHref)}
+                onClick={prevent}
+                className="rounded-full border border-white/[0.08] bg-[#242424] px-5 py-2.5 text-xs font-medium text-white/90 transition hover:bg-[#313131]"
+              >
+                {String(p.ctaLabel)}
+              </a>
+            )}
+          </div>
+
+          <div className={`grid gap-6 ${isMobile ? 'grid-cols-1' : 'grid-cols-1 md:grid-cols-2'}`}>
+            {campaigns.map((item, idx) => (
+              <a
+                key={idx}
+                href={previewMode ? undefined : safeHref(item.href || '#albums')}
+                onClick={prevent}
+                className="group relative block aspect-square overflow-hidden border border-white/[0.06] bg-[#101010]"
+              >
+                <img
+                  src={safeImg(item.imageUrl, '/images/pages/photo-work-appletv.jpg')}
+                  alt={item.title}
+                  loading="lazy"
+                  className="h-full w-full object-cover grayscale contrast-115 transition-transform duration-700 group-hover:scale-105"
+                />
+                <div
+                  aria-hidden="true"
+                  className="pointer-events-none absolute inset-0 bg-gradient-to-b from-black/80 via-black/15 to-black/90"
+                />
+
+                {/* Top EXIF Metadata Bar */}
+                <div className="absolute inset-x-0 top-0 flex flex-wrap items-center gap-x-4 gap-y-1.5 p-5 text-[11px] font-medium text-white/85 sm:p-6">
+                  {item.camera && (
+                    <span className="inline-flex items-center gap-1.5">
+                      <Camera size={12.5} className="text-white/75" />
+                      <span>{item.camera}</span>
+                    </span>
+                  )}
+                  {item.location && (
+                    <span className="inline-flex items-center gap-1.5">
+                      <MapPin size={12.5} className="text-white/75" />
+                      <span>{item.location}</span>
+                    </span>
+                  )}
+                  {item.date && (
+                    <span className="inline-flex items-center gap-1.5">
+                      <Calendar size={12.5} className="text-white/75" />
+                      <span>{item.date}</span>
+                    </span>
+                  )}
+                </div>
+
+                {/* Bottom Campaign Title & Copy */}
+                <div className="absolute inset-x-0 bottom-0 p-6 sm:p-7">
+                  <div className="flex items-center justify-between gap-2">
+                    <h3 className="text-lg font-semibold tracking-tight text-white sm:text-xl">{item.title}</h3>
+                    <span className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full border border-white/15 bg-white/10 text-white opacity-0 transition group-hover:opacity-100">
+                      <ArrowUpRight size={13} />
+                    </span>
+                  </div>
+                  {item.description && (
+                    <p className="mt-2 line-clamp-2 max-w-md text-xs leading-relaxed text-[#A1A1A6]">
+                      {item.description}
+                    </p>
+                  )}
+                </div>
+              </a>
+            ))}
+          </div>
+        </div>
+      )
+    }
+
+    case 'photo-about-collage':
+      return (
+        <div
+          className={`grid items-start gap-8 text-left text-white ${
+            isMobile ? 'grid-cols-1' : 'grid-cols-1 md:grid-cols-12 md:gap-10'
+          }`}
+        >
+          {/* Left Staggered Portraits */}
+          <div className={`${isMobile ? '' : 'md:col-span-6'} space-y-7`}>
+            <div className="overflow-hidden bg-[#121212] shadow-2xl">
+              <img
+                src={safeImg(p.topLeftPhotoUrl, '/images/pages/photo-about-rig.jpg')}
+                alt="Photographer operating cinema rig"
+                loading="lazy"
+                className="aspect-square w-full object-cover grayscale contrast-110"
+              />
+            </div>
+
+            <div className={`ml-auto overflow-hidden bg-[#121212] shadow-xl ${isMobile ? 'w-full' : 'w-[82%]'}`}>
+              <img
+                src={safeImg(p.bottomLeftPhotoUrl, '/images/pages/photo-about-candid.jpg')}
+                alt="Photographer candid studio portrait"
+                loading="lazy"
+                className="aspect-[4/3] w-full object-cover grayscale contrast-110"
+              />
+            </div>
+          </div>
+
+          {/* Right Editorial Bio + Recessed Dark Studio Portrait */}
+          <div className={`${isMobile ? '' : 'md:col-span-6'} flex flex-col justify-between`}>
+            <div className={`${isMobile ? 'py-2' : 'py-6 md:px-4 md:py-10'}`}>
+              <span aria-hidden="true" className="mb-4 block h-[1.5px] w-10 bg-white/80" />
+              <h2
+                className={`font-medium tracking-[-0.02em] text-white ${
+                  isMobile ? 'text-2xl' : 'text-2xl sm:text-[32px]'
+                }`}
+              >
+                {String(p.heading || 'About me')}
+              </h2>
+              <p className="mt-4 text-xs leading-[1.8] text-[#B0B0B5] sm:text-[13.5px]">
+                {String(p.description || '')}
+              </p>
+              {p.ctaLabel && (
+                <a
+                  href={previewMode ? undefined : safeHref(p.ctaHref)}
+                  onClick={prevent}
+                  className="mt-7 inline-flex items-center rounded-full bg-white px-6 py-2.5 text-xs font-semibold text-[#0A0A0A] transition hover:bg-neutral-200"
+                >
+                  {String(p.ctaLabel)}
+                </a>
+              )}
+            </div>
+
+            <div className="mt-6 border border-white/[0.04] bg-[#0B0B0B] p-5 sm:p-8">
+              <img
+                src={safeImg(p.bottomRightPhotoUrl, '/images/pages/photo-about-studio.jpg')}
+                alt="Photographer inspecting DSLR in dark studio"
+                loading="lazy"
+                className="mx-auto aspect-[4/4.3] w-full max-w-sm object-cover object-top grayscale contrast-115"
+              />
+            </div>
+          </div>
+        </div>
+      )
+
+    case 'photo-services': {
+      const services: {
+        number: string
+        title: string
+        description: string
+        deliverables: string
+        priceTag: string
+      }[] = Array.isArray(p.services) ? p.services : []
+
+      return (
+        <div className="text-left text-white">
+          <div className="mb-10 flex flex-wrap items-center justify-between gap-4">
+            <h2
+              className={`font-medium tracking-[-0.02em] text-white ${
+                isMobile ? 'text-2xl' : 'text-2xl sm:text-[32px]'
+              }`}
+            >
+              <span>{String(p.heading || 'My photography services')}</span>
+              <span aria-hidden="true" className="ml-2.5 inline-block h-[1.5px] w-11 bg-white/80 align-baseline" />
+            </h2>
+
+            {p.ctaLabel && (
+              <a
+                href={previewMode ? undefined : safeHref(p.ctaHref)}
+                onClick={prevent}
+                className="rounded-full border border-white/[0.08] bg-[#242424] px-5 py-2.5 text-xs font-medium text-white/90 transition hover:bg-[#313131]"
+              >
+                {String(p.ctaLabel)}
+              </a>
+            )}
+          </div>
+
+          <div className={`grid gap-5 ${isMobile ? 'grid-cols-1' : 'grid-cols-1 md:grid-cols-3'}`}>
+            {services.map((svc, idx) => (
+              <div
+                key={idx}
+                className="group flex flex-col justify-between border border-white/[0.08] bg-[#131313] p-6 transition hover:border-white/25 hover:bg-[#181818] sm:p-7"
+              >
+                <div>
+                  <div className="flex items-center justify-between gap-3">
+                    <span className="font-mono text-xs tracking-widest text-neutral-500">
+                      /{svc.number || `0${idx + 1}`}
+                    </span>
+                    {svc.priceTag && (
+                      <span className="rounded-full border border-white/10 bg-white/[0.04] px-3 py-1 text-[11px] font-medium text-neutral-200">
+                        {svc.priceTag}
+                      </span>
+                    )}
+                  </div>
+                  <h3 className="mt-6 text-lg font-semibold tracking-tight text-white">{svc.title}</h3>
+                  <p className="mt-3 text-xs leading-[1.75] text-[#9A9A9E]">{svc.description}</p>
+                </div>
+
+                <div className="mt-7 border-t border-white/[0.07] pt-4">
+                  <p className="flex items-center gap-2 text-[11px] font-medium text-neutral-300">
+                    <Aperture size={13} className="shrink-0 text-white/70" />
+                    <span>{svc.deliverables}</span>
+                  </p>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      )
+    }
+
+    case 'photo-albums-grid': {
+      const albums: {
+        title: string
+        category: string
+        exif: string
+        tag: string
+        imageUrl: string
+      }[] = Array.isArray(p.albums) ? p.albums : []
+
+      const categories = ['All', ...Array.from(new Set(albums.map((a) => a.category).filter(Boolean)))]
+      const visibleAlbums =
+        albumCategory === 'All' ? albums : albums.filter((a) => a.category === albumCategory)
+
+      return (
+        <div className="text-left text-white">
+          <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
+            <div>
+              <h2
+                className={`font-medium tracking-[-0.02em] text-white ${
+                  isMobile ? 'text-2xl' : 'text-2xl sm:text-[32px]'
+                }`}
+              >
+                <span>{String(p.heading || 'Featured albums & print store')}</span>
+                <span aria-hidden="true" className="ml-2.5 inline-block h-[1.5px] w-11 bg-white/80 align-baseline" />
+              </h2>
+              {p.subtitle && <p className="mt-2 text-xs text-[#9E9EA4] sm:text-[13px]">{String(p.subtitle)}</p>}
+            </div>
+
+            <div className="flex flex-wrap items-center gap-2">
+              {categories.map((cat) => {
+                const active = albumCategory === cat
+                return (
+                  <button
+                    key={cat}
+                    type="button"
+                    onClick={() => setAlbumCategory(cat)}
+                    className={`rounded-full px-4 py-1.5 text-xs font-medium transition ${
+                      active
+                        ? 'bg-white text-[#0A0A0A]'
+                        : 'border border-white/10 bg-[#252525] text-neutral-300 hover:bg-[#323232] hover:text-white'
+                    }`}
+                  >
+                    {cat}
+                  </button>
+                )
+              })}
+            </div>
+          </div>
+
+          <div className={`grid gap-5 ${isMobile ? 'grid-cols-1' : 'grid-cols-1 sm:grid-cols-2 lg:grid-cols-4'}`}>
+            {visibleAlbums.map((alb, idx) => (
+              <button
+                key={idx}
+                type="button"
+                onClick={() => setLightboxAlbum(alb)}
+                className="group relative flex flex-col overflow-hidden border border-white/[0.08] bg-[#0F0F0F] text-left transition hover:border-white/25"
+              >
+                <div className="relative aspect-square w-full overflow-hidden bg-black">
+                  <img
+                    src={safeImg(alb.imageUrl, '/images/pages/photo-album-watch.jpg')}
+                    alt={alb.title}
+                    loading="lazy"
+                    className="h-full w-full object-cover grayscale contrast-115 transition-transform duration-700 group-hover:scale-105"
+                  />
+                  <div
+                    aria-hidden="true"
+                    className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-black/40"
+                  />
+                  <span className="absolute top-3.5 left-3.5 rounded-full border border-white/15 bg-black/65 px-2.5 py-1 text-[10px] font-medium text-white/90 backdrop-blur-xs">
+                    {alb.category}
+                  </span>
+                  <span className="absolute top-3.5 right-3.5 inline-flex h-7 w-7 items-center justify-center rounded-full bg-black/65 text-white/85 opacity-0 transition group-hover:opacity-100">
+                    <Maximize2 size={12.5} />
+                  </span>
+                </div>
+
+                <div className="flex flex-1 flex-col justify-between p-4">
+                  <div>
+                    <h3 className="text-sm font-semibold text-white">{alb.title}</h3>
+                    <p className="mt-1 text-[11px] text-[#8E8E93]">{alb.exif}</p>
+                  </div>
+                  {alb.tag && (
+                    <div className="mt-3 flex items-center justify-between border-t border-white/[0.07] pt-2.5 text-[11px] font-medium text-neutral-300">
+                      <span>{alb.tag}</span>
+                      <span className="text-white/70 group-hover:text-white">Inspect →</span>
+                    </div>
+                  )}
+                </div>
+              </button>
+            ))}
+          </div>
+
+          {/* Interactive Full-Frame Monochrome Lightbox */}
+          {lightboxAlbum && (
+            <div
+              role="dialog"
+              aria-modal="true"
+              aria-label={lightboxAlbum.title}
+              onClick={() => setLightboxAlbum(null)}
+              className="fixed inset-0 z-50 flex items-center justify-center bg-black/90 p-4 backdrop-blur-sm"
+            >
+              <div
+                onClick={(e) => e.stopPropagation()}
+                className="relative w-full max-w-2xl overflow-hidden border border-white/15 bg-[#111111] shadow-2xl"
+              >
+                <button
+                  type="button"
+                  onClick={() => setLightboxAlbum(null)}
+                  aria-label="Close preview"
+                  className="absolute top-4 right-4 z-10 inline-flex h-9 w-9 items-center justify-center rounded-full border border-white/15 bg-black/75 text-white transition hover:bg-white hover:text-black"
+                >
+                  <X size={16} />
+                </button>
+                <img
+                  src={safeImg(lightboxAlbum.imageUrl, '/images/pages/photo-album-watch.jpg')}
+                  alt={lightboxAlbum.title}
+                  className="max-h-[68vh] w-full object-contain bg-black grayscale contrast-115"
+                />
+                <div className="flex flex-wrap items-center justify-between gap-4 border-t border-white/10 p-5">
+                  <div>
+                    <span className="text-[10px] font-semibold tracking-widest text-neutral-400 uppercase">
+                      {lightboxAlbum.category}
+                    </span>
+                    <h4 className="mt-0.5 text-base font-semibold text-white">{lightboxAlbum.title}</h4>
+                    <p className="mt-1 text-xs text-neutral-400">{lightboxAlbum.exif}</p>
+                  </div>
+                  <a
+                    href={previewMode ? undefined : '#contact'}
+                    onClick={(e) => {
+                      if (previewMode) e.preventDefault()
+                      setLightboxAlbum(null)
+                    }}
+                    className="rounded-full bg-white px-5 py-2 text-xs font-semibold text-[#0A0A0A] transition hover:bg-neutral-200"
+                  >
+                    {lightboxAlbum.tag || 'Inquire Licensing'}
+                  </a>
+                </div>
+              </div>
+            </div>
+          )}
+        </div>
+      )
+    }
+
+    case 'photo-testimonials': {
+      const reviews: {
+        quote: string
+        author: string
+        role: string
+        location?: string
+        avatarUrl: string
+      }[] = Array.isArray(p.reviews) ? p.reviews : []
+      const brands: string[] = Array.isArray(p.partnerBrands) ? p.partnerBrands : []
+      const safeIdx = reviews.length > 0 ? reviewIdx % reviews.length : 0
+      const current = reviews[safeIdx]
+
+      return (
+        <div className="text-left text-white">
+          <div className="mb-9 flex flex-wrap items-center justify-between gap-4">
+            <h2
+              className={`font-medium tracking-[-0.02em] text-white ${
+                isMobile ? 'text-2xl' : 'text-2xl sm:text-[32px]'
+              }`}
+            >
+              <span>{String(p.heading || 'What my clients say')}</span>
+              <span aria-hidden="true" className="ml-2.5 inline-block h-[1.5px] w-11 bg-white/80 align-baseline" />
+            </h2>
+
+            {reviews.length > 1 && (
+              <div className="flex items-center gap-2.5">
+                <button
+                  type="button"
+                  aria-label="Previous testimonial"
+                  onClick={() => setReviewIdx((i) => (i - 1 + reviews.length) % reviews.length)}
+                  className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-white/10 bg-[#1C1C1C] text-white transition hover:bg-white hover:text-[#0A0A0A]"
+                >
+                  <ArrowLeft size={15} />
+                </button>
+                <button
+                  type="button"
+                  aria-label="Next testimonial"
+                  onClick={() => setReviewIdx((i) => (i + 1) % reviews.length)}
+                  className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-white/10 bg-[#1C1C1C] text-white transition hover:bg-white hover:text-[#0A0A0A]"
+                >
+                  <ArrowRight size={15} />
+                </button>
+              </div>
+            )}
+          </div>
+
+          {current && (
+            <div className="border border-white/[0.08] bg-[#121212] p-6 sm:p-10">
+              <div
+                className={`grid items-center gap-7 ${
+                  isMobile ? 'grid-cols-1' : 'grid-cols-1 md:grid-cols-12'
+                }`}
+              >
+                <div className={`${isMobile ? '' : 'md:col-span-3'}`}>
+                  <img
+                    src={safeImg(current.avatarUrl, '/images/pages/photo-about-candid.jpg')}
+                    alt={current.author}
+                    loading="lazy"
+                    className="aspect-square w-28 object-cover grayscale contrast-115 sm:w-full"
+                  />
+                </div>
+                <div className={`${isMobile ? '' : 'md:col-span-9'}`}>
+                  <div className="mb-4 flex items-center gap-1 text-white">
+                    {[0, 1, 2, 3, 4].map((s) => (
+                      <Star key={s} size={13} className="fill-white text-white" />
+                    ))}
+                  </div>
+                  <blockquote className="text-sm leading-[1.8] font-normal text-neutral-200 sm:text-lg">
+                    “{current.quote}”
+                  </blockquote>
+                  <div className="mt-6 flex flex-wrap items-center justify-between gap-3 border-t border-white/[0.07] pt-4">
+                    <div>
+                      <p className="text-sm font-semibold text-white">{current.author}</p>
+                      <p className="text-xs text-[#8E8E93]">{current.role}</p>
+                    </div>
+                    {current.location && (
+                      <span className="inline-flex items-center gap-1.5 text-[11px] text-neutral-400">
+                        <MapPin size={12} /> {current.location}
+                      </span>
+                    )}
+                  </div>
+                </div>
+              </div>
+            </div>
+          )}
+
+          {brands.length > 0 && (
+            <div className="mt-10 border-t border-white/[0.07] pt-8">
+              <p className="mb-5 text-[10px] font-semibold tracking-[0.22em] text-neutral-500 uppercase">
+                Trusted by design-forward teams & studios
+              </p>
+              <div className="flex flex-wrap items-center justify-between gap-6">
+                {brands.map((brand, idx) => (
+                  <span
+                    key={idx}
+                    className="text-xs font-bold tracking-[0.24em] text-neutral-400 uppercase transition hover:text-white sm:text-sm"
+                  >
+                    {brand}
+                  </span>
+                ))}
+              </div>
+            </div>
+          )}
+        </div>
+      )
+    }
+
+    case 'photo-footer':
+      return (
+        <div className="text-left text-white">
+          {/* Upper Studio Booking CTA Block */}
+          <div className="border border-white/[0.08] bg-[#161616] p-6 sm:p-10">
+            <div
+              className={`grid items-center gap-8 ${
+                isMobile ? 'grid-cols-1' : 'grid-cols-1 md:grid-cols-12'
+              }`}
+            >
+              <div className={`${isMobile ? '' : 'md:col-span-7'}`}>
+                <span aria-hidden="true" className="mb-4 block h-[1.5px] w-10 bg-white/80" />
+                <h2
+                  className={`font-medium leading-[1.18] tracking-[-0.02em] text-white whitespace-pre-line ${
+                    isMobile ? 'text-2xl' : 'text-2xl sm:text-4xl'
+                  }`}
+                >
+                  {String(p.ctaHeading || "Have a project in mind?\nLet's shoot together")}
+                </h2>
+                {p.ctaSubtitle && (
+                  <p className="mt-3.5 max-w-lg text-xs leading-[1.75] text-[#9A9A9E] sm:text-[13.5px]">
+                    {String(p.ctaSubtitle)}
+                  </p>
+                )}
+
+                <form
+                  onSubmit={(e) =>
+                    submitQuickEmail(e, 'Photographer X Studio Inquiry', emailInput, () => setEmailInput(''))
+                  }
+                  className="mt-6 flex max-w-md flex-col gap-2.5 sm:flex-row"
+                >
+                  <input
+                    type="email"
+                    required
+                    maxLength={180}
+                    value={emailInput}
+                    onChange={(e) => {
+                      setEmailInput(e.target.value)
+                      if (emailSuccess) setEmailSuccess(false)
+                    }}
+                    placeholder={String(p.inputPlaceholder || 'Enter your work email for rate card & dates')}
+                    className="min-w-0 flex-1 rounded-full border border-white/12 bg-[#0C0C0C] px-5 py-3 text-xs text-white placeholder:text-neutral-500 focus:border-white/40 focus:outline-none"
+                  />
+                  <button
+                    type="submit"
+                    disabled={sendingEmail}
+                    className="inline-flex shrink-0 items-center justify-center gap-2 rounded-full bg-white px-6 py-3 text-xs font-semibold text-[#0A0A0A] transition hover:bg-neutral-200 disabled:opacity-60"
+                  >
+                    {sendingEmail ? <Loader2 size={14} className="animate-spin" /> : null}
+                    <span>{String(p.buttonLabel || 'Get in touch')}</span>
+                  </button>
+                </form>
+
+                {emailSuccess && (
+                  <p className="mt-3 inline-flex items-center gap-1.5 text-xs font-medium text-emerald-400">
+                    <CheckCircle2 size={14} /> Inquiry received — studio rate card & schedule will be sent shortly.
+                  </p>
+                )}
+              </div>
+
+              <div className={`${isMobile ? '' : 'md:col-span-5'} space-y-3.5 border-t border-white/[0.08] pt-6 md:border-t-0 md:border-l md:pt-0 md:pl-8`}>
+                {p.availabilityText && (
+                  <div className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/[0.04] px-3.5 py-1.5 text-[11px] font-medium text-neutral-200">
+                    <span className="h-2 w-2 rounded-full bg-emerald-400" />
+                    <span>{String(p.availabilityText)}</span>
+                  </div>
+                )}
+
+                <div className="space-y-3 pt-2 text-xs text-neutral-300">
+                  {p.studioEmail && (
+                    <a
+                      href={previewMode ? undefined : `mailto:${String(p.studioEmail)}`}
+                      onClick={prevent}
+                      className="flex items-center gap-2.5 transition hover:text-white"
+                    >
+                      <Mail size={14} className="text-neutral-400" />
+                      <span>{String(p.studioEmail)}</span>
+                    </a>
+                  )}
+                  {p.studioPhone && (
+                    <a
+                      href={previewMode ? undefined : `tel:${String(p.studioPhone).replace(/\s+/g, '')}`}
+                      onClick={prevent}
+                      className="flex items-center gap-2.5 transition hover:text-white"
+                    >
+                      <Phone size={14} className="text-neutral-400" />
+                      <span>{String(p.studioPhone)}</span>
+                    </a>
+                  )}
+                  {p.studioLocation && (
+                    <p className="flex items-center gap-2.5 text-neutral-400">
+                      <MapPin size={14} className="shrink-0 text-neutral-400" />
+                      <span>{String(p.studioLocation)}</span>
+                    </p>
+                  )}
+                </div>
+              </div>
+            </div>
+          </div>
+
+          {/* Complete Multi-Column Photographer X Footer */}
+          <footer className="mt-14 border-t border-white/10 pt-12">
+            <div
+              className={`grid gap-8 ${
+                isMobile ? 'grid-cols-1' : 'grid-cols-1 sm:grid-cols-2 md:grid-cols-12'
+              }`}
+            >
+              <div className={`${isMobile ? '' : 'md:col-span-5'} space-y-4`}>
+                <a
+                  href={previewMode ? undefined : '#top'}
+                  onClick={prevent}
+                  className="inline-flex items-center gap-2.5 text-sm font-medium tracking-tight text-white"
+                >
+                  <span className="inline-flex h-7 w-7 items-center justify-center rounded-lg border border-white/20 bg-white/[0.04]">
+                    <Camera size={15} strokeWidth={1.8} className="text-white" />
+                  </span>
+                  <span>{String(p.brandName || 'Photographer X')}</span>
+                </a>
+                <p className="max-w-sm text-xs leading-[1.75] text-[#8E8E93]">
+                  {String(
+                    p.brandBio ||
+                      'Monochrome commercial & product photography studio crafting sculptural light for modern brands.',
+                  )}
+                </p>
+                <div className="flex items-center gap-2.5 pt-1">
+                  {p.instagramHref && (
+                    <a
+                      href={previewMode ? undefined : safeHref(p.instagramHref)}
+                      onClick={prevent}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      aria-label="Instagram"
+                      className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-white/10 bg-[#1A1A1A] text-neutral-300 transition hover:bg-white hover:text-[#0A0A0A]"
+                    >
+                      <Instagram size={13.5} />
+                    </a>
+                  )}
+                  {p.behanceHref && (
+                    <a
+                      href={previewMode ? undefined : safeHref(p.behanceHref)}
+                      onClick={prevent}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      aria-label="Portfolio"
+                      className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-white/10 bg-[#1A1A1A] text-neutral-300 transition hover:bg-white hover:text-[#0A0A0A]"
+                    >
+                      <Globe size={13.5} />
+                    </a>
+                  )}
+                  {p.twitterHref && (
+                    <a
+                      href={previewMode ? undefined : safeHref(p.twitterHref)}
+                      onClick={prevent}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      aria-label="X / Twitter"
+                      className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-white/10 bg-[#1A1A1A] text-xs font-bold text-neutral-300 transition hover:bg-white hover:text-[#0A0A0A]"
+                    >
+                      𝕏
+                    </a>
+                  )}
+                  {p.youtubeHref && (
+                    <a
+                      href={previewMode ? undefined : safeHref(p.youtubeHref)}
+                      onClick={prevent}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      aria-label="YouTube"
+                      className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-white/10 bg-[#1A1A1A] text-neutral-300 transition hover:bg-white hover:text-[#0A0A0A]"
+                    >
+                      <Youtube size={13.5} />
+                    </a>
+                  )}
+                </div>
+              </div>
+
+              <div className={`${isMobile ? '' : 'md:col-span-2'} space-y-3`}>
+                <p className="text-xs font-semibold tracking-wider text-white uppercase">Menu</p>
+                <ul className="space-y-2 text-xs text-[#8E8E93]">
+                  {[
+                    { label: 'Home', href: '#top' },
+                    { label: 'Latest Work', href: '#work' },
+                    { label: 'About Me', href: '#about' },
+                    { label: 'Services', href: '#services' },
+                    { label: 'Albums & Store', href: '#albums' },
+                  ].map((lk) => (
+                    <li key={lk.label}>
+                      <a
+                        href={previewMode ? undefined : lk.href}
+                        onClick={prevent}
+                        className="transition hover:text-white"
+                      >
+                        {lk.label}
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+
+              <div className={`${isMobile ? '' : 'md:col-span-3'} space-y-3`}>
+                <p className="text-xs font-semibold tracking-wider text-white uppercase">Featured Albums</p>
+                <ul className="space-y-2 text-xs text-[#8E8E93]">
+                  {[
+                    'Apple TV Campaign',
+                    'iPhone 12 Pro Campaign',
+                    'Chrono Noir Macro Series',
+                    'Acoustic Studio Flagship',
+                  ].map((alb) => (
+                    <li key={alb}>
+                      <a
+                        href={previewMode ? undefined : '#albums'}
+                        onClick={prevent}
+                        className="transition hover:text-white"
+                      >
+                        {alb}
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+
+              <div className={`${isMobile ? '' : 'md:col-span-2'} space-y-3`}>
+                <p className="text-xs font-semibold tracking-wider text-white uppercase">Studio Gear</p>
+                <ul className="space-y-2 text-xs text-[#8E8E93]">
+                  <li>Sony Alpha A1 Body</li>
+                  <li>Canon EOS 1D Studio</li>
+                  <li>GM Prime & 90mm Macro</li>
+                  <li>Profoto Pro-11 Strobes</li>
+                </ul>
+              </div>
+            </div>
+
+            <div className="mt-10 flex flex-wrap items-center justify-between gap-4 border-t border-white/[0.06] pt-6 text-[11px] text-[#78787D]">
+              <p>
+                {String(
+                  p.copyrightText || '© 2026 Photographer X — Powered by SAISFI Page. All rights reserved.',
+                )}
+              </p>
+              <a
+                href={previewMode ? undefined : '#top'}
+                onClick={prevent}
+                className="inline-flex items-center gap-1 text-neutral-400 transition hover:text-white"
+              >
+                <span>Back to top</span>
+                <span>↑</span>
+              </a>
+            </div>
+          </footer>
         </div>
       )
 

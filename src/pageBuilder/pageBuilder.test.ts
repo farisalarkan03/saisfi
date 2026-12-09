@@ -91,16 +91,30 @@ describe('SAISFI Visual Page Builder', () => {
     expect(validateInvitationSlug('pages')).toContain('dicadangkan')
   })
 
-  it('menyediakan 3 template halaman baru lengkap sesuai desain referensi', () => {
+  it('menyediakan template halaman lengkap termasuk Photographer X hingga footer sesuai desain referensi', () => {
     const ids = BUILTIN_PAGE_TEMPLATES.map((t) => t.id)
+    expect(ids).toContain('tpl-page-photographer-x')
     expect(ids).toContain('tpl-page-minimal-dev')
     expect(ids).toContain('tpl-page-creatix-agency')
     expect(ids).toContain('tpl-page-ugc-creator')
 
-    for (const id of ['tpl-page-minimal-dev', 'tpl-page-creatix-agency', 'tpl-page-ugc-creator']) {
+    for (const id of [
+      'tpl-page-photographer-x',
+      'tpl-page-minimal-dev',
+      'tpl-page-creatix-agency',
+      'tpl-page-ugc-creator',
+    ]) {
       const tpl = BUILTIN_PAGE_TEMPLATES.find((t) => t.id === id)!
       expect(tpl.defaultSettings).toEqual({ showHeader: false, showFooter: false })
       expect('sections' in tpl.content && tpl.content.sections.length).toBeGreaterThanOrEqual(6)
+    }
+
+    const photoTpl = BUILTIN_PAGE_TEMPLATES.find((t) => t.id === 'tpl-page-photographer-x')!
+    expect(photoTpl.category).toBe('Fotografi')
+    if ('sections' in photoTpl.content) {
+      expect(photoTpl.content.sections).toHaveLength(7)
+      const lastWidget = photoTpl.content.sections[6].columns[0].widgets[0]
+      expect(lastWidget.type).toBe('photo-footer')
     }
   })
 })

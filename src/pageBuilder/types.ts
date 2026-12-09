@@ -59,6 +59,13 @@ export type WidgetType =
   | 'ugc-testimonials'
   | 'ugc-learn-more'
   | 'ugc-contact'
+  | 'photo-hero'
+  | 'photo-latest-work'
+  | 'photo-about-collage'
+  | 'photo-services'
+  | 'photo-albums-grid'
+  | 'photo-testimonials'
+  | 'photo-footer'
 
 export interface ElementStyle {
   textColor?: string
