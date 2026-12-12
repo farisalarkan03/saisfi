@@ -84,9 +84,7 @@ export default function App() {
           {/* Kompatibilitas URL lama */}
           <Route path="/invitations" element={<Navigate to="/dashboard" replace />} />
           <Route path="/invitations/new" element={<Navigate to="/invitation" replace />} />
-          <Route path="/invitations/:id/builder" element={<Navigate to="/invitation/:id/builder" replace />} />
-          <Route path="/invitations/:id/guests" element={<Navigate to="/invitation/:id/guests" replace />} />
-          <Route path="/invitations/:id/checkin" element={<Navigate to="/invitation/:id/checkin" replace />} />
+          <Route path="/invitations/*" element={<LegacyAdminLocalRedirect />} />
           <Route path="/admin" element={<Navigate to="/" replace />} />
           <Route path="/admin/*" element={<LegacyAdminLocalRedirect />} />
           <Route path="/superadmin" element={<ExternalRedirect to={superAdminUrl('/')} />} />

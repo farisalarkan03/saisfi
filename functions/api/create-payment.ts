@@ -272,7 +272,7 @@ export const onRequestPost: PagesFunction<Env> = async ({ request, env }) => {
     const isSubdomainDashboard =
       parsedOrigin.hostname.toLowerCase() === 'app.saisfi.my.id' ||
       parsedOrigin.hostname.toLowerCase() === 'admin.saisfi.my.id'
-    const baseInvPath = isSubdomainDashboard ? '/invitations' : '/admin/invitations'
+    const baseInvPath = isSubdomainDashboard ? '/invitation' : '/admin/invitation'
     const returnUrl = order.invitation_id
       ? `${origin}${baseInvPath}/${order.invitation_id}/builder?payment=return&order=${order.id}`
       : `${origin}${baseInvPath}?payment=return&order=${order.id}`
