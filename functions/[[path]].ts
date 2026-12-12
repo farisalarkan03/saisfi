@@ -66,6 +66,11 @@ function rewriteOgHtml(
         el.setInnerContent(opts.title)
       },
     })
+    .on('link[rel="canonical"]', {
+      element(el) {
+        el.setAttribute('href', opts.pageUrl)
+      },
+    })
     .on('meta[name="description"]', setContent(opts.description))
     .on('meta[property="og:title"]', setContent(opts.title))
     .on('meta[property="og:description"]', setContent(opts.description))
@@ -80,26 +85,70 @@ function rewriteOgHtml(
   }
 
   if (opts.noindex) {
-    rw = rw.on('head', {
-      element(el) {
-        el.append('<meta name="robots" content="noindex, nofollow" />', { html: true })
-      },
-    })
+    rw = rw.on('meta[name="robots"]', setContent('noindex, nofollow'))
   }
 
   const out = new Response(rw.transform(shell).body, shell)
   out.headers.set('Cache-Control', 'public, max-age=0, must-revalidate')
   out.headers.set('X-Og-Rewritten', '1')
+  if (opts.noindex) {
+    out.headers.set('X-Robots-Tag', 'noindex, nofollow')
+  }
   return out
 }
+
+const LANDING_SEMANTIC_SHELL = `
+<header>
+  <nav aria-label="Navigasi Utama">
+    <a href="/">SAISFI</a>
+    <a href="/invitation">SAISFI Invitation</a>
+    <a href="/page">SAISFI Page</a>
+    <a href="/contoh">Contoh Tema</a>
+    <a href="https://app.saisfi.my.id/login">Masuk</a>
+  </nav>
+</header>
+<main>
+  <section>
+    <h1>Satu Platform untuk Undangan Digital &amp; Landing Page Bisnis</h1>
+    <p>SAISFI membantu pasangan, kreator, fotografer, dan pelaku UMKM membuat undangan digital modern serta landing page profesional tanpa coding dalam hitungan menit.</p>
+    <ul>
+      <li><strong>SAISFI Invitation</strong>: Undangan pernikahan, aqiqah, dan acara spesial lengkap dengan RSVP real-time, nama tamu personal, QR Check-in, dan amplop digital.</li>
+      <li><strong>SAISFI Page</strong>: Visual page builder drag-and-drop untuk landing page bisnis, portofolio kreatif, katalog produk, dan link-in-bio yang responsif di desktop maupun HP.</li>
+      <li><strong>Desain Siap Pakai</strong>: Beragam pilihan tema elegan, galeri foto, musik latar, serta aktivasi cepat melalui QRIS dan transfer bank.</li>
+    </ul>
+  </section>
+  <section>
+    <h2>Mulai dalam Hitungan Menit</h2>
+    <p>Pilih template favorit Anda di <a href="/contoh">galeri contoh tema</a>, sesuaikan teks serta foto melalui editor visual, lalu publikasikan tautan rapi Anda secara instan.</p>
+  </section>
+</main>
+<footer>
+  <nav aria-label="Navigasi Footer">
+    <a href="/invitation">Undangan Digital</a>
+    <a href="/page">Page Builder</a>
+    <a href="/contoh">Contoh Tema</a>
+    <a href="/syarat-ketentuan">Syarat &amp; Ketentuan</a>
+    <a href="/kebijakan-privasi">Kebijakan Privasi</a>
+  </nav>
+  <p>&copy; 2026 SAISFI. All rights reserved.</p>
+</footer>
+`
 
 const EDGE_TTL_SECONDS = 60
 
 /** Cache HTML OG hasil rewrite di edge agar kunjungan berulang tidak menghantam database. */
 export const onRequestGet: PagesFunction<Env> = async (ctx) => {
   const { request } = ctx
+  const reqUrl = new URL(request.url)
+
+  // Redirect kanonikal www.saisfi.my.id -> saisfi.my.id
+  if (reqUrl.hostname.toLowerCase() === 'www.saisfi.my.id') {
+    reqUrl.hostname = 'saisfi.my.id'
+    return Response.redirect(reqUrl.toString(), 301)
+  }
+
   const cache = (caches as unknown as { default: Cache }).default
-  const cacheKey = new Request(new URL(request.url).toString(), { method: 'GET' })
+  const cacheKey = new Request(reqUrl.toString(), { method: 'GET' })
 
   const hit = await cache.match(cacheKey).catch(() => undefined)
   if (hit) return hit
@@ -121,7 +170,38 @@ export const onRequestGet: PagesFunction<Env> = async (ctx) => {
 }
 
 const handleOg: PagesFunction<Env> = async ({ request, env, params }) => {
+  const reqUrl = new URL(request.url)
+  const host = reqUrl.hostname.toLowerCase()
   const segs = ([] as string[]).concat((params.path as string | string[] | undefined) ?? [])
+
+  // Subdomain dashboard (app.saisfi.my.id & admin.saisfi.my.id) selalu noindex
+  if (host === 'app.saisfi.my.id' || host === 'admin.saisfi.my.id') {
+    const res = await env.ASSETS.fetch(request)
+    const ct = res.headers.get('content-type') || ''
+    if (!ct.includes('text/html')) return res
+    const rw = new HTMLRewriter().on('meta[name="robots"]', {
+      element(el) {
+        el.setAttribute('content', 'noindex, nofollow')
+      },
+    })
+    const out = new Response(rw.transform(res).body, res)
+    out.headers.set('X-Robots-Tag', 'noindex, nofollow')
+    return out
+  }
+
+  // Injeksi konten semantik awal untuk homepage publik (/) agar crawler non-JS & AI membaca struktur lengkap
+  if (segs.length === 0) {
+    const shell = await env.ASSETS.fetch(request)
+    const rw = new HTMLRewriter().on('#root', {
+      element(el) {
+        el.setInnerContent(LANDING_SEMANTIC_SHELL, { html: true })
+      },
+    })
+    const out = new Response(rw.transform(shell).body, shell)
+    out.headers.set('Cache-Control', 'public, max-age=0, must-revalidate')
+    out.headers.set('X-Og-Rewritten', '1')
+    return out
+  }
 
   if (!env.SUPABASE_URL || !env.SUPABASE_ANON_KEY) {
     return env.ASSETS.fetch(request)

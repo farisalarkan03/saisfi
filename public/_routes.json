@@ -19,6 +19,8 @@
     "/images/*",
     "/favicon.svg",
     "/favicon.ico",
-    "/robots.txt"
+    "/robots.txt",
+    "/sitemap.xml",
+    "/llms.txt"
   ]
 }

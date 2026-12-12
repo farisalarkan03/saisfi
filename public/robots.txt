@@ -1,2 +1,11 @@
 User-agent: *
-Disallow: /
+Allow: /
+Disallow: /admin
+Disallow: /admin/
+Disallow: /superadmin
+Disallow: /superadmin/
+Disallow: /share
+Disallow: /share/
+Disallow: /api/
+
+Sitemap: https://saisfi.my.id/sitemap.xml

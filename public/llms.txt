@@ -1,0 +1,12 @@
+# SAISFI
+
+> Platform SaaS Indonesia untuk membuat undangan digital modern (SAISFI Invitation) dan landing page bisnis tanpa coding (SAISFI Page).
+
+## Produk Utama
+- [SAISFI Invitation](https://saisfi.my.id/invitation): Pembuat undangan digital pernikahan, aqiqah, dan acara spesial dengan RSVP real-time, nama tamu personal, QR Check-in, dan amplop digital.
+- [SAISFI Page](https://saisfi.my.id/page): Visual page builder drag-and-drop untuk landing page bisnis, portofolio kreatif, katalog UMKM, dan link-in-bio.
+- [Contoh Tema & Template](https://saisfi.my.id/contoh): Galeri pratinjau interaktif tema undangan dan template halaman SAISFI.
+
+## Informasi Legal & Kebijakan
+- [Syarat & Ketentuan](https://saisfi.my.id/syarat-ketentuan)
+- [Kebijakan Privasi](https://saisfi.my.id/kebijakan-privasi)
