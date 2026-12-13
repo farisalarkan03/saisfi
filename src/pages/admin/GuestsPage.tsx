@@ -474,7 +474,7 @@ export default function GuestsPage() {
 
           <button
             type="button"
-            onClick={downloadGuestTemplate}
+            onClick={() => void downloadGuestTemplate()}
             className="inline-flex items-center gap-1.5 rounded-lg border border-neutral-300 px-3 py-2 text-xs font-medium text-neutral-700 hover:bg-[#F6F8FB]"
           >
             <FileSpreadsheet size={14} /> Template Excel
@@ -499,7 +499,7 @@ export default function GuestsPage() {
             <>
               <button
                 type="button"
-                onClick={() => exportGuestsToExcel(guests, inv.slug)}
+                onClick={() => void exportGuestsToExcel(guests, inv.slug)}
                 className="inline-flex items-center gap-1.5 rounded-lg border border-neutral-300 px-3 py-2 text-xs font-medium text-neutral-700 hover:bg-[#F6F8FB]"
               >
                 <Download size={14} /> Ekspor Excel

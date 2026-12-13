@@ -1,4 +1,3 @@
-import * as XLSX from 'xlsx'
 import { publicUrl } from './domains'
 import { normalizePhone } from './phone'
 import { neutralizeSpreadsheetCell } from './safeUrl'
@@ -32,10 +31,11 @@ const pick = (row: Record<string, unknown>, keys: string[]) => {
 const MAX_EXCEL_BYTES = 2 * 1024 * 1024 // 2 MB batas ukuran file spreadsheet
 const MAX_EXCEL_ROWS = 2000 // Maksimal 2.000 baris tamu per impor
 
-export function parseGuestsBuffer(buf: ArrayBuffer): ParseResult {
+export async function parseGuestsBuffer(buf: ArrayBuffer): Promise<ParseResult> {
   if (buf.byteLength > MAX_EXCEL_BYTES) {
     throw new Error('Ukuran file Excel/CSV terlalu besar (maksimal 2 MB).')
   }
+  const XLSX = await import('xlsx')
   const wb = XLSX.read(buf, { sheetRows: MAX_EXCEL_ROWS + 1 })
   const ws = wb.Sheets[wb.SheetNames[0]]
   const rows = XLSX.utils.sheet_to_json<Record<string, unknown>>(ws, { defval: '', raw: false })
@@ -77,7 +77,8 @@ export async function parseGuestsFile(file: File): Promise<ParseResult> {
   return parseGuestsBuffer(await file.arrayBuffer())
 }
 
-export function downloadGuestTemplate() {
+export async function downloadGuestTemplate() {
+  const XLSX = await import('xlsx')
   const ws = XLSX.utils.aoa_to_sheet([
     ['Nama', 'No WA', 'Grup'],
     ['Budi Santoso', '081234567890', 'Keluarga'],
@@ -89,7 +90,8 @@ export function downloadGuestTemplate() {
   XLSX.writeFile(wb, 'template-tamu.xlsx')
 }
 
-export function exportGuestsToExcel(guests: GuestRow[], invSlug: string) {
+export async function exportGuestsToExcel(guests: GuestRow[], invSlug: string) {
+  const XLSX = await import('xlsx')
   const header = ['Nama', 'No WA', 'Grup', 'Link Undangan', 'Status Kirim', 'Status Dibuka', 'Jumlah Buka']
   const rows = guests.map((g) => [
     neutralizeSpreadsheetCell(g.name),
