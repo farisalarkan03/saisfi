@@ -62,18 +62,23 @@ export const BUILDER_ROOT_CSS_VARS: CSSProperties = {
 export function sanitizeCustomCss(raw?: string | null): string {
   if (!raw) return ''
   let clean = raw
+  // Strip CSS comments and backslash escapes before tag and blocklist filtering
+  clean = clean.replace(/\/\*[\s\S]*?\*\//g, '')
+  clean = clean.replace(/\\[0-9a-f]{1,6}\s?|\\/gi, '')
   // Loop sampai tidak ada lagi tag <style> / </style> bersarang (mis. "</sty</style>le>")
   while (/<\/?style/i.test(clean)) {
     clean = clean.replace(/<\/?style[^>]*>/gi, '')
   }
   return clean
     .replace(/@import\b[^;]*;?/gi, '')
+    .replace(/@font-face\b[^}]*\}?/gi, '')
     .replace(/expression\s*\([^)]*\)/gi, '')
     .replace(/-moz-binding\s*:[^;]*;?/gi, '')
     .replace(/behavior\s*:[^;]*;?/gi, '')
     .replace(/javascript\s*:/gi, '')
     .replace(/vbscript\s*:/gi, '')
     .replace(/url\s*\([^)]*\)/gi, 'none')
+    .replace(/image-set\s*\([^)]*\)/gi, 'none')
     .replace(/position\s*:\s*fixed\b/gi, 'position: relative')
     .slice(0, 12000)
 }
