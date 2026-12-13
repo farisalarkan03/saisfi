@@ -3,6 +3,7 @@ import { Check, Copy, Home, Share2, Users } from 'lucide-react'
 import { useState } from 'react'
 import { getPublicOrigin } from '@/lib/domains'
 import { formatRupiah } from '@/lib/plans'
+import Modal from '@/components/ui/Modal'
 
 export interface PaymentReceipt {
   orderId: string
@@ -55,7 +56,7 @@ export function PaymentSuccessCard({
         <button
           type="button"
           onClick={onHome ?? onContinue}
-          className="flex h-9 w-9 items-center justify-center rounded-full bg-white/15 text-white transition hover:bg-white/25"
+          className="flex h-11 w-11 items-center justify-center rounded-full bg-white/15 text-white transition hover:bg-white/25 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
           aria-label="Kembali"
         >
           <Home size={16} />
@@ -143,10 +144,8 @@ export default function PaymentSuccessModal({
   onClose: () => void
 }) {
   return (
-    <div className="fixed inset-0 z-[60] flex items-center justify-center overflow-y-auto bg-[#0B1F3A]/60 p-4 backdrop-blur-sm">
-      <div className="w-full max-w-sm">
-        <PaymentSuccessCard receipt={receipt} onContinue={onClose} />
-      </div>
-    </div>
+    <Modal onClose={onClose} ariaLabel="Pembayaran Berhasil" maxWidthClass="max-w-sm" overlayClassName="bg-[#0B1F3A]/60">
+      <PaymentSuccessCard receipt={receipt} onContinue={onClose} />
+    </Modal>
   )
 }

@@ -13,6 +13,7 @@ import {
   X,
 } from 'lucide-react'
 import { PaymentSuccessCard, type PaymentReceipt } from '@/components/PaymentSuccess'
+import Modal from '@/components/ui/Modal'
 import { PlanBadge } from '@/components/PlanGateNotice'
 import { planCovers, type PremiumUse } from '@/lib/premiumUsage'
 import { PAID_PLAN_LIST, formatRupiah, getPlan, type PaidPlanCode, type PlanCode } from '@/lib/plans'
@@ -337,27 +338,27 @@ export default function UpgradePlanModal({
   const title = step === 'form' ? 'Pembayaran' : step === 'pay' ? 'Selesaikan Pembayaran' : 'Pesanan Dibuat'
 
   return (
-    <div className="fixed inset-0 z-50 flex items-end justify-center bg-[#0B1F3A]/50 backdrop-blur-sm sm:items-center sm:p-4">
-      <div className="flex max-h-[94dvh] w-full max-w-md flex-col overflow-hidden rounded-t-[28px] bg-white shadow-2xl sm:rounded-[28px]">
+    <Modal onClose={onClose} ariaLabelledBy="upgrade-modal-title" maxWidthClass="max-w-md">
+      <div className="flex max-h-[94dvh] w-full flex-col overflow-hidden rounded-t-[28px] bg-white shadow-2xl sm:rounded-[28px]">
         {/* Header ala referensi: < Judul X */}
         <div className="flex shrink-0 items-center justify-between px-5 pt-5 pb-3">
           {step === 'form' ? (
-            <span className="h-9 w-9" />
+            <span className="h-11 w-11" />
           ) : (
             <button
               type="button"
               onClick={backToForm}
-              className="flex h-9 w-9 items-center justify-center rounded-full text-[#1E7AD2] hover:bg-[#EEF5FD]"
+              className="flex h-11 w-11 items-center justify-center rounded-full text-[#1E7AD2] hover:bg-[#EEF5FD] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1E7AD2]"
               aria-label="Kembali"
             >
               <ArrowLeft size={18} />
             </button>
           )}
-          <h2 className="text-base font-bold text-[#111315]">{title}</h2>
+          <h2 id="upgrade-modal-title" className="text-base font-bold text-[#111315]">{title}</h2>
           <button
             type="button"
             onClick={onClose}
-            className="flex h-9 w-9 items-center justify-center rounded-full text-[#1E7AD2] hover:bg-[#EEF5FD]"
+            className="flex h-11 w-11 items-center justify-center rounded-full text-[#1E7AD2] hover:bg-[#EEF5FD] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1E7AD2]"
             aria-label="Tutup"
           >
             <X size={18} />
@@ -779,6 +780,6 @@ export default function UpgradePlanModal({
           )}
         </div>
       </div>
-    </div>
+    </Modal>
   )
 }

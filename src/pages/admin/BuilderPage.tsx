@@ -680,7 +680,7 @@ export default function BuilderPage() {
                 value={draft.plan_code}
                 onChange={(e) => handleSuperAdminPlanChange(e.target.value as PlanCode)}
                 title="Ubah paket undangan (Super Admin)"
-                className="rounded-full bg-emerald-500/15 px-3 py-1.5 text-xs font-semibold text-emerald-600 focus:outline-none"
+                className="rounded-full bg-emerald-500/15 px-3 py-1.5 text-xs font-semibold text-emerald-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1E7AD2]"
               >
                 <option value="free">Free (Uji Coba)</option>
                 <option value="silver">Silver (50k)</option>

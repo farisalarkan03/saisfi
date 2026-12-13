@@ -106,7 +106,7 @@ export default function AdminLayout({
                 <a
                   key={item.to}
                   href={item.to}
-                  className={`inline-flex items-center gap-1.5 rounded-full px-4 py-1.5 text-xs font-medium transition ${mutedText} hover:text-emerald-600`}
+                  className={`inline-flex items-center gap-1.5 rounded-full px-4 py-1.5 text-xs font-medium transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1E7AD2] ${mutedText} hover:text-emerald-700`}
                 >
                   <item.icon size={13} />
                   {item.label}
@@ -119,8 +119,8 @@ export default function AdminLayout({
                     ? dark
                       ? 'bg-[#D9F95F] text-[#111315] shadow-xs'
                       : 'bg-[#111315] text-white shadow-xs'
-                    : `${mutedText} hover:text-emerald-600`
-                    }`}
+                    : `${mutedText} hover:text-emerald-700`
+                    } focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1E7AD2]`}
                 >
                   <item.icon size={13} />
                   {item.label}
@@ -136,8 +136,11 @@ export default function AdminLayout({
             <div className="relative" ref={menuRef}>
               <button
                 type="button"
+                aria-expanded={menuOpen}
+                aria-haspopup="menu"
+                aria-label="Menu akun"
                 onClick={() => setMenuOpen((v) => !v)}
-                className={`flex items-center gap-2 rounded-full py-1.5 pr-3 pl-1.5 text-left transition ${pillBg}`}
+                className={`flex items-center gap-2 rounded-full py-1.5 pr-3 pl-1.5 text-left transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1E7AD2] ${pillBg}`}
               >
                 {profile?.avatar_url ? (
                   <img
@@ -231,7 +234,8 @@ export default function AdminLayout({
                   type="button"
                   onClick={() => setDark(false)}
                   title="Mode Terang"
-                  className={`rounded-full p-2 transition ${!dark ? 'bg-[#D9F95F] text-[#111315]' : 'text-zinc-400 hover:text-white'}`}
+                  aria-label="Mode Terang"
+                  className={`rounded-full p-2 transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1E7AD2] ${!dark ? 'bg-[#D9F95F] text-[#111315]' : 'text-zinc-400 hover:text-white'}`}
                 >
                   <Sun size={15} />
                 </button>
@@ -239,7 +243,8 @@ export default function AdminLayout({
                   type="button"
                   onClick={() => setDark(true)}
                   title="Mode Gelap"
-                  className={`rounded-full p-2 transition ${dark ? 'bg-[#D9F95F]/20 text-[#D9F95F]' : 'text-neutral-400 hover:text-neutral-700'}`}
+                  aria-label="Mode Gelap"
+                  className={`rounded-full p-2 transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1E7AD2] ${dark ? 'bg-[#D9F95F]/20 text-[#D9F95F]' : 'text-neutral-400 hover:text-neutral-700'}`}
                 >
                   <Moon size={15} />
                 </button>
@@ -256,11 +261,11 @@ export default function AdminLayout({
                     : `${mutedText} hover:bg-black/5`
                     }`
                   return item.external ? (
-                    <a key={item.to} href={item.to} title={item.label} className={cls}>
+                    <a key={item.to} href={item.to} title={item.label} aria-label={item.label} className={`${cls} focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1E7AD2]`}>
                       <Icon size={17} />
                     </a>
                   ) : (
-                    <Link key={item.to} to={item.to} title={item.label} className={cls}>
+                    <Link key={item.to} to={item.to} title={item.label} aria-label={item.label} className={`${cls} focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1E7AD2]`}>
                       <Icon size={17} />
                     </Link>
                   )
@@ -274,7 +279,8 @@ export default function AdminLayout({
                 <a
                   href={publicUrl('/contoh')}
                   title="Contoh Desain"
-                  className={`flex h-10 w-10 items-center justify-center rounded-full ${mutedText} hover:text-emerald-600`}
+                  aria-label="Contoh Desain"
+                  className={`flex h-10 w-10 items-center justify-center rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1E7AD2] ${mutedText} hover:text-emerald-700`}
                 >
                   <HelpCircle size={17} />
                 </a>
@@ -282,7 +288,8 @@ export default function AdminLayout({
                 <Link
                   to="/contoh"
                   title="Contoh Desain"
-                  className={`flex h-10 w-10 items-center justify-center rounded-full ${mutedText} hover:text-emerald-600`}
+                  aria-label="Contoh Desain"
+                  className={`flex h-10 w-10 items-center justify-center rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1E7AD2] ${mutedText} hover:text-emerald-700`}
                 >
                   <HelpCircle size={17} />
                 </Link>
@@ -291,7 +298,8 @@ export default function AdminLayout({
                 type="button"
                 onClick={handleLogout}
                 title="Keluar"
-                className={`flex h-10 w-10 items-center justify-center rounded-full ${mutedText} hover:text-rose-500`}
+                aria-label="Keluar"
+                className={`flex h-10 w-10 items-center justify-center rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1E7AD2] ${mutedText} hover:text-rose-500`}
               >
                 <LogOut size={17} />
               </button>

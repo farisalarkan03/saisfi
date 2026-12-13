@@ -625,7 +625,7 @@ export default function PageEditorPage() {
                   value={title}
                   onChange={(e) => setMetaInfo({ title: e.target.value })}
                   aria-label="Judul halaman"
-                  className="w-32 truncate rounded-md px-1.5 py-0.5 text-xs font-bold text-[#111315] outline-none hover:bg-neutral-100 focus:bg-neutral-100 sm:w-48"
+                  className="w-32 truncate rounded-md px-1.5 py-0.5 text-xs font-bold text-[#111315] hover:bg-neutral-100 focus:bg-neutral-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1E7AD2] sm:w-48"
                 />
                 <span
                   className={`hidden rounded-full px-2 py-0.5 text-[10px] font-bold sm:inline-block ${
@@ -700,7 +700,7 @@ export default function PageEditorPage() {
               value={zoom}
               onChange={(e) => setZoom(Number(e.target.value) as 75 | 90 | 100)}
               aria-label="Zoom kanvas"
-              className="rounded-full border border-neutral-200 bg-[#F6F8FB] px-2.5 py-1 text-[11px] font-semibold text-neutral-700 outline-none"
+              className="rounded-full border border-neutral-200 bg-[#F6F8FB] px-2.5 py-1 text-[11px] font-semibold text-neutral-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1E7AD2]"
             >
               <option value={100}>100%</option>
               <option value={90}>90%</option>

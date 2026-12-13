@@ -242,6 +242,6 @@
     font-size: 16px;
     min-height: 44px;
   }
-  .builder-editor button { min-height: 40px; }
+  .builder-editor button { min-height: 44px; }
   .builder-editor { padding-bottom: 1.5rem; }
 }

@@ -2,6 +2,7 @@ import { useEffect, useState, type FormEvent } from 'react'
 import { Navigate, useNavigate } from 'react-router-dom'
 import { Loader2 } from 'lucide-react'
 import Logo from '@/components/Logo'
+import Button from '@/components/ui/Button'
 import { getAppRoutes, getHostSurface, publicUrl, redirectToSuperAdminWithSession } from '@/lib/domains'
 import { isSupabaseConfigured, supabase } from '@/lib/supabase'
 import { getRoleRedirectPath, useProfile } from '@/hooks/useProfile'
@@ -127,7 +128,6 @@ export default function LoginPage() {
           <h1 className="mt-3 text-xl font-semibold text-neutral-900">
             {mode === 'login' ? 'Masuk ke SAISFI' : 'Daftar Akun SAISFI'}
           </h1>
-          <p className="mt-1 text-xs text-neutral-500">Kelola undangan dan daftar tamu pernikahan</p>
         </div>
 
         {!isSupabaseConfigured && (
@@ -140,11 +140,12 @@ export default function LoginPage() {
         )}
 
         {/* Google OAuth */}
-        <button
+        <Button
           type="button"
+          variant="secondary"
           onClick={handleGoogleLogin}
           disabled={googleLoading}
-          className="flex w-full items-center justify-center gap-2.5 rounded-lg border border-neutral-300 bg-white px-4 py-2.5 text-sm font-medium text-neutral-800 transition hover:bg-neutral-50 disabled:opacity-50"
+          className="w-full rounded-xl"
         >
           {googleLoading ? (
             <Loader2 size={16} className="animate-spin" />
@@ -169,11 +170,11 @@ export default function LoginPage() {
             </svg>
           )}
           Lanjutkan dengan Google
-        </button>
+        </Button>
 
         <div className="my-5 flex items-center gap-3">
           <div className="h-px flex-1 bg-neutral-200" />
-          <span className="text-[11px] text-neutral-400 uppercase">atau</span>
+          <span className="text-[11px] font-medium text-neutral-500 uppercase">atau</span>
           <div className="h-px flex-1 bg-neutral-200" />
         </div>
 
@@ -187,7 +188,7 @@ export default function LoginPage() {
                 value={fullName}
                 onChange={(e) => setFullName(e.target.value)}
                 placeholder="Nama Anda"
-                className="w-full rounded-lg border border-neutral-300 px-3 py-2 text-sm focus:border-neutral-900 focus:outline-none"
+                className="w-full rounded-xl border border-neutral-300 px-3.5 py-2.5 text-base transition focus:border-neutral-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1E7AD2] sm:text-sm"
               />
             </label>
           )}
@@ -200,7 +201,7 @@ export default function LoginPage() {
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               placeholder="email@contoh.com"
-              className="w-full rounded-lg border border-neutral-300 px-3 py-2 text-sm focus:border-neutral-900 focus:outline-none"
+              className="w-full rounded-xl border border-neutral-300 px-3.5 py-2.5 text-base transition focus:border-neutral-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1E7AD2] sm:text-sm"
             />
           </label>
 
@@ -213,21 +214,22 @@ export default function LoginPage() {
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               placeholder="••••••••"
-              className="w-full rounded-lg border border-neutral-300 px-3 py-2 text-sm focus:border-neutral-900 focus:outline-none"
+              className="w-full rounded-xl border border-neutral-300 px-3.5 py-2.5 text-base transition focus:border-neutral-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1E7AD2] sm:text-sm"
             />
           </label>
 
           {error && <p className="rounded-lg bg-red-50 px-3 py-2 text-xs text-red-700">{error}</p>}
           {info && <p className="rounded-lg bg-emerald-50 px-3 py-2 text-xs text-emerald-700">{info}</p>}
 
-          <button
+          <Button
             type="submit"
+            variant="accent"
             disabled={submitting}
-            className="flex w-full items-center justify-center gap-2 rounded-full bg-[#D9F95F] px-4 py-2.5 text-sm font-bold text-[#111315] hover:brightness-95 disabled:opacity-50"
+            className="w-full font-bold"
           >
             {submitting && <Loader2 size={15} className="animate-spin" />}
             {submitting ? 'Memproses…' : mode === 'login' ? 'Masuk' : 'Daftar'}
-          </button>
+          </Button>
         </form>
 
         <p className="mt-5 text-center text-xs text-neutral-500">
