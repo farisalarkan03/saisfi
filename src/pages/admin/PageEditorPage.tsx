@@ -875,7 +875,7 @@ export default function PageEditorPage() {
                     </p>
                   </div>
 
-                  <div className="flex-1 space-y-5 overflow-y-auto px-3 pb-20 lg:pb-6">
+                  <div className="flex-1 space-y-5 overflow-y-auto px-3 pb-24 lg:pb-6">
                     {(['basic', 'content', 'interactive', 'saisfi'] as const).map((cat) => {
                       const items = groupedCatalog[cat]
                       if (items.length === 0) return null
@@ -1111,7 +1111,7 @@ export default function PageEditorPage() {
                 mobilePane === 'inspector'
                   ? 'flex w-full'
                   : mobilePane === 'canvas' && editSheet && selection
-                    ? 'fixed inset-x-0 bottom-[58px] z-40 flex max-h-[56dvh] w-full rounded-t-[24px] border-t border-l-0 border-black/10 shadow-[0_-10px_32px_rgba(0,0,0,0.22)] lg:static lg:max-h-none lg:rounded-none lg:border-t-0 lg:border-l lg:shadow-none'
+                    ? 'fixed inset-x-0 bottom-0 z-40 flex max-h-[58dvh] w-full rounded-t-[24px] border-t border-l-0 border-black/10 shadow-[0_-10px_32px_rgba(0,0,0,0.22)] lg:static lg:max-h-none lg:rounded-none lg:border-t-0 lg:border-l lg:shadow-none'
                     : 'hidden'
               }`}
             >
@@ -1133,7 +1133,7 @@ export default function PageEditorPage() {
               </div>
               <div
                 className={`min-h-0 flex-1 overflow-y-auto ${
-                  mobilePane === 'inspector' ? 'pb-20 lg:pb-6' : 'pb-4 lg:pb-6'
+                  mobilePane === 'inspector' ? 'pb-24 lg:pb-6' : 'pb-4 lg:pb-6'
                 }`}
               >
                 <InspectorPanel
@@ -1164,30 +1164,42 @@ export default function PageEditorPage() {
           )}
         </div>
 
-        {/* MOBILE BOTTOM PANEL SWITCHER (< lg) */}
-        <nav className="fixed right-0 bottom-0 left-0 z-40 grid grid-cols-3 border-t border-black/10 bg-white p-1.5 lg:hidden">
-          {(
-            [
-              { id: 'elements', label: 'Elemen & Layer', icon: PanelsTopLeft },
-              { id: 'canvas', label: 'Kanvas', icon: Monitor },
-              { id: 'inspector', label: 'Pengaturan', icon: SlidersHorizontal },
-            ] as const
-          ).map((item) => (
-            <button
-              key={item.id}
-              type="button"
-              onClick={() => {
-                setMobilePane(item.id)
-                if (item.id !== 'canvas') setEditSheet(false)
-              }}
-              className={`flex flex-col items-center justify-center gap-0.5 rounded-xl py-1.5 text-[11px] font-bold ${
-                mobilePane === item.id ? 'bg-[#D9F95F] text-[#111315]' : 'text-neutral-500'
-              }`}
-            >
-              <item.icon size={15} />
-              {item.label}
-            </button>
-          ))}
+        {/* FLOATING iOS-STYLE MOBILE BOTTOM PANEL SWITCHER (< lg) */}
+        <nav
+          aria-label="Navigasi page builder mobile"
+          className="pointer-events-none fixed inset-x-0 bottom-[max(1rem,env(safe-area-inset-bottom))] z-30 flex justify-center px-4 lg:hidden"
+        >
+          <div className="pointer-events-auto flex items-center gap-1.5 rounded-full border border-black/[0.08] bg-white/85 p-1.5 shadow-[0_12px_36px_-6px_rgba(0,0,0,0.22),0_4px_12px_-2px_rgba(0,0,0,0.08)] backdrop-blur-xl">
+            {(
+              [
+                { id: 'elements', label: 'Elemen & Layer', icon: PanelsTopLeft },
+                { id: 'canvas', label: 'Kanvas', icon: Monitor },
+                { id: 'inspector', label: 'Pengaturan', icon: SlidersHorizontal },
+              ] as const
+            ).map((item) => {
+              const active = mobilePane === item.id
+              return (
+                <button
+                  key={item.id}
+                  type="button"
+                  title={item.label}
+                  aria-label={item.label}
+                  aria-current={active ? 'page' : undefined}
+                  onClick={() => {
+                    setMobilePane(item.id)
+                    if (item.id !== 'canvas') setEditSheet(false)
+                  }}
+                  className={`flex h-12 w-16 items-center justify-center rounded-full transition-all duration-200 ${
+                    active
+                      ? 'bg-[#D9F95F] text-[#111315] shadow-sm'
+                      : 'text-neutral-500 hover:bg-neutral-100/80'
+                  }`}
+                >
+                  <item.icon size={20} strokeWidth={active ? 2.25 : 2} />
+                </button>
+              )
+            })}
+          </div>
         </nav>
 
         {/* DRAG OVERLAY */}
