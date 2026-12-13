@@ -1,6 +1,7 @@
 import { useEffect, useState, type FormEvent } from 'react'
 import { Navigate, useNavigate } from 'react-router-dom'
-import { Heart, Loader2 } from 'lucide-react'
+import { Loader2 } from 'lucide-react'
+import Logo from '@/components/Logo'
 import { getAppRoutes, getHostSurface, publicUrl, redirectToSuperAdminWithSession } from '@/lib/domains'
 import { isSupabaseConfigured, supabase } from '@/lib/supabase'
 import { getRoleRedirectPath, useProfile } from '@/hooks/useProfile'
@@ -120,8 +121,8 @@ export default function LoginPage() {
     <div className="flex min-h-dvh items-center justify-center bg-[#F6F8FB] px-4 py-10">
       <div className="w-full max-w-sm rounded-[24px] border border-black/[0.04] bg-white p-7 shadow-[0_2px_14px_rgba(0,0,0,0.04)]">
         <div className="mb-6 flex flex-col items-center text-center">
-          <a href={publicUrl('/')} className="flex h-11 w-11 items-center justify-center rounded-full bg-[#D9F95F] text-[#111315] shadow-sm">
-            <Heart size={20} className="fill-[#111315]" />
+          <a href={publicUrl('/')} className="inline-flex items-center justify-center">
+            <Logo className="h-9" />
           </a>
           <h1 className="mt-3 text-xl font-semibold text-neutral-900">
             {mode === 'login' ? 'Masuk ke SAISFI' : 'Daftar Akun SAISFI'}
