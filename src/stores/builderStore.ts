@@ -53,6 +53,7 @@ interface BuilderState {
   selectedId: string | null
   dirty: boolean
   saving: boolean
+  version: number
   load: (d: Draft) => void
   select: (id: string | null) => void
   reorder: (activeId: string, overId: string) => void
@@ -65,7 +66,7 @@ interface BuilderState {
   patchDraft: (patch: Partial<Draft>) => void
   applyTemplate: (tpl: TemplateRow) => void
   setSaving: (v: boolean) => void
-  markSaved: () => void
+  markSaved: (savedVersion?: number) => void
 }
 
 export const useBuilder = create<BuilderState>((set) => {
@@ -84,7 +85,7 @@ export const useBuilder = create<BuilderState>((set) => {
   }
 
   const mutate = (fn: (d: Draft) => Draft, key: string | null = null) =>
-    set((s) => (s.draft ? { draft: fn(s.draft), dirty: true, past: pushPast(s, key), future: [] } : s))
+    set((s) => (s.draft ? { draft: fn(s.draft), dirty: true, version: s.version + 1, past: pushPast(s, key), future: [] } : s))
 
   return {
     draft: null,
@@ -93,10 +94,11 @@ export const useBuilder = create<BuilderState>((set) => {
     selectedId: null,
     dirty: false,
     saving: false,
+    version: 0,
 
     load: (draft) => {
       lastKey = null
-      set({ draft, past: [], future: [], selectedId: draft.sections[0]?.id ?? null, dirty: false, saving: false })
+      set({ draft, past: [], future: [], selectedId: draft.sections[0]?.id ?? null, dirty: false, saving: false, version: 0 })
     },
 
     undo: () =>
@@ -108,7 +110,7 @@ export const useBuilder = create<BuilderState>((set) => {
         const selectedId = draft.sections.some((x) => x.id === s.selectedId)
           ? s.selectedId
           : (draft.sections[0]?.id ?? null)
-        return { draft, selectedId, past: s.past.slice(0, -1), future: [...s.future, s.draft], dirty: true }
+        return { draft, selectedId, past: s.past.slice(0, -1), future: [...s.future, s.draft], dirty: true, version: s.version + 1 }
       }),
 
     redo: () =>
@@ -120,7 +122,7 @@ export const useBuilder = create<BuilderState>((set) => {
         const selectedId = draft.sections.some((x) => x.id === s.selectedId)
           ? s.selectedId
           : (draft.sections[0]?.id ?? null)
-        return { draft, selectedId, future: s.future.slice(0, -1), past: [...s.past, s.draft], dirty: true }
+        return { draft, selectedId, future: s.future.slice(0, -1), past: [...s.past, s.draft], dirty: true, version: s.version + 1 }
       }),
     select: (selectedId) => set({ selectedId }),
 
@@ -147,6 +149,7 @@ export const useBuilder = create<BuilderState>((set) => {
           draft: { ...state.draft, sections },
           selectedId,
           dirty: true,
+          version: state.version + 1,
           past: pushPast(state, null),
           future: [],
         }
@@ -167,6 +170,7 @@ export const useBuilder = create<BuilderState>((set) => {
           draft: { ...state.draft, sections: [...state.draft.sections, section] },
           selectedId: section.id,
           dirty: true,
+          version: state.version + 1,
           past: pushPast(state, null),
           future: [],
         }
@@ -188,7 +192,7 @@ export const useBuilder = create<BuilderState>((set) => {
       const keys = Object.keys(patch) as (keyof Draft)[]
       // Perubahan status/pembayaran (plan, publish, revisi) tidak masuk riwayat undo
       if (keys.every((k) => NON_EDITABLE.includes(k))) {
-        set((s) => (s.draft ? { draft: { ...s.draft, ...patch }, dirty: true } : s))
+        set((s) => (s.draft ? { draft: { ...s.draft, ...patch }, dirty: true, version: s.version + 1 } : s))
         return
       }
       mutate((d) => ({ ...d, ...patch }), `draft:${keys.join(',')}`)
@@ -198,6 +202,10 @@ export const useBuilder = create<BuilderState>((set) => {
     applyTemplate: (tpl) => mutate((d) => ({ ...d, template_id: tpl.id, theme: tpl.default_theme })),
 
     setSaving: (saving) => set({ saving }),
-    markSaved: () => set({ dirty: false, saving: false }),
+    markSaved: (savedVersion) =>
+      set((s) => ({
+        saving: false,
+        dirty: savedVersion === undefined || s.version === savedVersion ? false : s.dirty,
+      })),
   }
 })

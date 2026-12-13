@@ -322,6 +322,7 @@ export default function BuilderPage() {
     }
     setSaveError(null)
     const t = setTimeout(async () => {
+      const saveVersion = useBuilder.getState().version
       setSaving(true)
       const { error } = await supabase
         .from('invitations')
@@ -349,7 +350,7 @@ export default function BuilderPage() {
         )
       } else {
         setSaveError(null)
-        markSaved()
+        markSaved(saveVersion)
       }
     }, 1500)
 

@@ -19,6 +19,13 @@ export type SelectionTarget =
 const MAX_HISTORY = 60
 
 function cloneDoc(doc: PageDocument): PageDocument {
+  if (typeof structuredClone === 'function') {
+    try {
+      return structuredClone(doc)
+    } catch {
+      // Fallback for non-cloneable values
+    }
+  }
   return JSON.parse(JSON.stringify(doc)) as PageDocument
 }
 
@@ -97,6 +104,7 @@ interface EditorState {
   future: PageDocument[]
   dirty: boolean
   saving: boolean
+  version: number
 
   initPage: (payload: {
     id: string
@@ -116,7 +124,7 @@ interface EditorState {
   patchSeo: (patch: Partial<PageSeo>) => void
   patchSettings: (patch: Partial<PageSettings>) => void
   setSaving: (v: boolean) => void
-  markClean: () => void
+  markClean: (savedVersion?: number) => void
 
   commitDoc: (updater: (draft: PageDocument) => void) => void
   replaceDoc: (nextDoc: PageDocument) => void
@@ -161,6 +169,7 @@ export const usePageBuilderStore = create<EditorState>((set, get) => ({
   future: [],
   dirty: false,
   saving: false,
+  version: 0,
 
   initPage: ({ id, title, slug, status, doc, seo, settings }) =>
     set({
@@ -180,20 +189,26 @@ export const usePageBuilderStore = create<EditorState>((set, get) => ({
       future: [],
       dirty: false,
       saving: false,
+      version: 0,
     }),
 
   setDevice: (device) => set({ device }),
   setZoom: (zoom) => set({ zoom }),
   setFullscreen: (fullscreen) => set({ fullscreen }),
   select: (selection) => set({ selection }),
-  setMetaInfo: (patch) => set((s) => ({ ...s, ...patch, dirty: true })),
-  patchSeo: (patch) => set((s) => ({ seo: { ...s.seo, ...patch }, dirty: true })),
-  patchSettings: (patch) => set((s) => ({ settings: { ...s.settings, ...patch }, dirty: true })),
+  setMetaInfo: (patch) => set((s) => ({ ...s, ...patch, dirty: true, version: s.version + 1 })),
+  patchSeo: (patch) => set((s) => ({ seo: { ...s.seo, ...patch }, dirty: true, version: s.version + 1 })),
+  patchSettings: (patch) =>
+    set((s) => ({ settings: { ...s.settings, ...patch }, dirty: true, version: s.version + 1 })),
   setSaving: (saving) => set({ saving }),
-  markClean: () => set({ dirty: false, saving: false }),
+  markClean: (savedVersion) =>
+    set((s) => ({
+      saving: false,
+      dirty: savedVersion === undefined || s.version === savedVersion ? false : s.dirty,
+    })),
 
   commitDoc: (updater) => {
-    const prev = cloneDoc(get().doc)
+    const prev = get().doc
     const next = cloneDoc(prev)
     updater(next)
     set((s) => ({
@@ -201,6 +216,7 @@ export const usePageBuilderStore = create<EditorState>((set, get) => ({
       past: [...s.past.slice(-(MAX_HISTORY - 1)), prev],
       future: [],
       dirty: true,
+      version: s.version + 1,
     }))
   },
 
@@ -212,6 +228,7 @@ export const usePageBuilderStore = create<EditorState>((set, get) => ({
       future: [],
       selection: null,
       dirty: true,
+      version: s.version + 1,
     }))
   },
 
@@ -219,24 +236,26 @@ export const usePageBuilderStore = create<EditorState>((set, get) => ({
     const { past, doc, future } = get()
     if (past.length === 0) return
     const previous = past[past.length - 1]
-    set({
+    set((s) => ({
       doc: cloneDoc(previous),
       past: past.slice(0, -1),
       future: [cloneDoc(doc), ...future].slice(0, MAX_HISTORY),
       dirty: true,
-    })
+      version: s.version + 1,
+    }))
   },
 
   redo: () => {
     const { past, doc, future } = get()
     if (future.length === 0) return
     const next = future[0]
-    set({
+    set((s) => ({
       doc: cloneDoc(next),
       past: [...past, cloneDoc(doc)].slice(-MAX_HISTORY),
       future: future.slice(1),
       dirty: true,
-    })
+      version: s.version + 1,
+    }))
   },
 
   addSection: (colCount = 1, afterSectionId) => {

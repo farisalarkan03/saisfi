@@ -117,4 +117,61 @@ describe('SAISFI Visual Page Builder', () => {
       expect(lastWidget.type).toBe('photo-footer')
     }
   })
+
+  it('menjaga dirty tetap true ketika markClean dipanggil dengan savedVersion yang sudah basi', () => {
+    const store = usePageBuilderStore.getState()
+    store.initPage({
+      id: 'page-race',
+      title: 'Race Test',
+      slug: 'race-test',
+      status: 'draft',
+      doc: { sections: [] },
+      seo: {},
+      settings: { showHeader: true, showFooter: true },
+    })
+    expect(usePageBuilderStore.getState().version).toBe(0)
+    expect(usePageBuilderStore.getState().dirty).toBe(false)
+
+    store.commitDoc((d) => {
+      d.sections.push({
+        id: 'sec_1',
+        name: 'S1',
+        layout: {
+          contentWidth: 'boxed',
+          maxWidth: 1120,
+          minHeight: 0,
+          gap: 24,
+          verticalAlign: 'center',
+          reverseOnMobile: false,
+          shapeTop: 'none',
+          shapeBottom: 'none',
+        },
+        background: { kind: 'color', color: 'transparent', overlayColor: '#111315', overlayOpacity: 0 },
+        advanced: {
+          paddingY: { desktop: 56, tablet: 44, mobile: 36 },
+          paddingX: { desktop: 20, tablet: 20, mobile: 16 },
+          animation: 'none',
+        },
+        columns: [],
+      })
+    })
+    const staleVersion = usePageBuilderStore.getState().version
+    expect(staleVersion).toBe(1)
+    expect(usePageBuilderStore.getState().dirty).toBe(true)
+
+    store.setSaving(true)
+    store.commitDoc((d) => {
+      d.sections[0].name = 'S1 Updated'
+    })
+    expect(usePageBuilderStore.getState().version).toBe(2)
+
+    store.markClean(staleVersion)
+    expect(usePageBuilderStore.getState().saving).toBe(false)
+    expect(usePageBuilderStore.getState().dirty).toBe(true)
+
+    store.setSaving(true)
+    store.markClean(usePageBuilderStore.getState().version)
+    expect(usePageBuilderStore.getState().saving).toBe(false)
+    expect(usePageBuilderStore.getState().dirty).toBe(false)
+  })
 })
