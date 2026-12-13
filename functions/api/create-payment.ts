@@ -225,6 +225,12 @@ export const onRequestPost: PagesFunction<Env> = async ({ request, env }) => {
     if (order.payment_status === 'paid') {
       return Response.json({ ok: true, alreadyPaid: true })
     }
+    if (order.payment_status !== 'pending') {
+      return Response.json(
+        { error: 'Status pesanan tidak lagi aktif. Silakan buat pesanan baru.' },
+        { status: 409 },
+      )
+    }
     if (order.checkout_url && order.payment_status === 'pending' && isAllowedFintarUrl(order.checkout_url)) {
       return Response.json({
         ok: true,
@@ -348,6 +354,10 @@ export const onRequestPost: PagesFunction<Env> = async ({ request, env }) => {
     })
     if (!saveRes.ok) {
       console.error('[create-payment] Gagal menyimpan gateway_ref:', saveRes.status)
+      return Response.json(
+        { error: 'Transaksi berhasil dibuat di gateway, tetapi gagal menyimpan referensi pesanan. Silakan coba lagi.' },
+        { status: 502 },
+      )
     }
 
     return Response.json({
