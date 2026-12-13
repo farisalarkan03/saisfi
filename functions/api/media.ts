@@ -27,6 +27,13 @@ const ALLOWED_AUDIO_TYPES: Record<string, string> = {
   'audio/webm': 'webm',
 }
 
+const AUDIO_CONTENT_TYPES: Record<string, string> = {
+  mp3: 'audio/mpeg',
+  m4a: 'audio/mp4',
+  ogg: 'audio/ogg',
+  wav: 'audio/wav',
+}
+
 const MAX_IMAGE_BYTES = 2 * 1024 * 1024 // 2 MB batas keras setelah kompresi client (umumnya ~60-180 KB)
 const MAX_AUDIO_BYTES = 12 * 1024 * 1024 // 12 MB batas musik latar
 const MAX_ACCOUNT_FILES = 200 // Maksimal 200 file tersimpan per akun
@@ -34,6 +41,48 @@ const MAX_ACCOUNT_BYTES = 100 * 1024 * 1024 // Maksimal 100 MB total penyimpanan
 
 function cleanEnv(val?: string): string {
   return (val ?? '').replace(/[\r\n]/g, '').trim().replace(/^["']|["']$/g, '').trim()
+}
+
+function matchesBytes(bytes: Uint8Array, offset: number, sig: readonly number[]): boolean {
+  if (bytes.length < offset + sig.length) return false
+  for (let i = 0; i < sig.length; i++) {
+    if (bytes[offset + i] !== sig[i]) return false
+  }
+  return true
+}
+
+export function detectImageFormat(bytes: Uint8Array): 'webp' | 'jpg' | 'png' | null {
+  if (matchesBytes(bytes, 0, [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a])) {
+    return 'png'
+  }
+  if (matchesBytes(bytes, 0, [0xff, 0xd8, 0xff])) {
+    return 'jpg'
+  }
+  if (matchesBytes(bytes, 0, [0x52, 0x49, 0x46, 0x46]) && matchesBytes(bytes, 8, [0x57, 0x45, 0x42, 0x50])) {
+    return 'webp'
+  }
+  return null
+}
+
+export function detectAudioFormat(bytes: Uint8Array): 'mp3' | 'm4a' | 'ogg' | 'wav' | null {
+  if (matchesBytes(bytes, 0, [0x4f, 0x67, 0x67, 0x53])) {
+    return 'ogg'
+  }
+  if (matchesBytes(bytes, 0, [0x52, 0x49, 0x46, 0x46]) && matchesBytes(bytes, 8, [0x57, 0x41, 0x56, 0x45])) {
+    return 'wav'
+  }
+  if (matchesBytes(bytes, 4, [0x66, 0x74, 0x79, 0x70])) {
+    return 'm4a'
+  }
+  if (
+    matchesBytes(bytes, 0, [0x49, 0x44, 0x33]) ||
+    (bytes.length >= 2 &&
+      bytes[0] === 0xff &&
+      (bytes[1] === 0xfb || bytes[1] === 0xf3 || bytes[1] === 0xf2 || bytes[1] === 0xe3))
+  ) {
+    return 'mp3'
+  }
+  return null
 }
 
 function getMediaPublicOrigin(requestUrl: string): string {
@@ -195,7 +244,13 @@ export const onRequestPost: PagesFunction<Env> = async ({ request, env }) => {
   }
 
   const entry = formData.get('file') as unknown as
-    | { name?: string; size?: number; type?: string; stream?: () => ReadableStream }
+    | {
+        name?: string
+        size?: number
+        type?: string
+        stream?: () => ReadableStream
+        arrayBuffer?: () => Promise<ArrayBuffer>
+      }
     | string
     | null
 
@@ -208,6 +263,10 @@ export const onRequestPost: PagesFunction<Env> = async ({ request, env }) => {
     size: Number(entry.size ?? 0),
     type: String(entry.type || ''),
     stream: () => entry.stream!(),
+    arrayBuffer: () =>
+      typeof entry.arrayBuffer === 'function'
+        ? entry.arrayBuffer()
+        : new Response(entry.stream!()).arrayBuffer(),
   }
 
   const kindParam = String(formData.get('kind') || 'image').toLowerCase()
@@ -258,11 +317,21 @@ export const onRequestPost: PagesFunction<Env> = async ({ request, env }) => {
       return Response.json({ error: 'Format musik harus MP3, M4A, OGG, atau WAV.' }, { status: 400 })
     }
 
-    const contentType = ALLOWED_AUDIO_TYPES[lowerMime] ? lowerMime : ext === 'm4a' ? 'audio/mp4' : 'audio/mpeg'
+    const bytes = new Uint8Array(await rawFile.arrayBuffer())
+    if (detectAudioFormat(bytes) !== ext) {
+      return Response.json(
+        { error: 'Isi file musik tidak sesuai dengan format yang diizinkan (MP3, M4A, OGG, atau WAV).' },
+        { status: 400 },
+      )
+    }
+
+    const contentType = ALLOWED_AUDIO_TYPES[lowerMime]
+      ? lowerMime
+      : AUDIO_CONTENT_TYPES[ext] || 'audio/mpeg'
     const baseName = sanitizeBaseName(String(formData.get('originalName') || rawFile.name))
     const key = `users/${auth.userId}/audio/${Date.now()}-${randomHex(6)}-${baseName}.${ext}`
 
-    const putAudio = await env.MEDIA_BUCKET!.put(key, rawFile.stream(), {
+    const putAudio = await env.MEDIA_BUCKET!.put(key, bytes, {
       httpMetadata: {
         contentType,
         cacheControl: 'public, max-age=31536000, immutable',
@@ -300,10 +369,18 @@ export const onRequestPost: PagesFunction<Env> = async ({ request, env }) => {
     return Response.json({ error: 'Format gambar harus WebP, JPG, atau PNG.' }, { status: 400 })
   }
 
+  const bytes = new Uint8Array(await rawFile.arrayBuffer())
+  if (detectImageFormat(bytes) !== ext) {
+    return Response.json(
+      { error: 'Isi file gambar tidak sesuai dengan format yang diizinkan (WebP, JPG, atau PNG).' },
+      { status: 400 },
+    )
+  }
+
   const baseName = sanitizeBaseName(String(formData.get('originalName') || rawFile.name))
   const key = `users/${auth.userId}/images/${Date.now()}-${randomHex(6)}-${baseName}.${ext}`
 
-  const putImage = await env.MEDIA_BUCKET!.put(key, rawFile.stream(), {
+  const putImage = await env.MEDIA_BUCKET!.put(key, bytes, {
     httpMetadata: {
       contentType: lowerMime,
       cacheControl: 'public, max-age=31536000, immutable',
@@ -318,7 +395,7 @@ export const onRequestPost: PagesFunction<Env> = async ({ request, env }) => {
     await env.MEDIA_BUCKET!.delete(key)
     return Response.json({ error: 'Ukuran foto melebihi 2 MB.' }, { status: 413 })
   }
-  const origin = new URL(request.url).origin
+  const origin = getMediaPublicOrigin(request.url)
   return Response.json({
     ok: true,
     key,
