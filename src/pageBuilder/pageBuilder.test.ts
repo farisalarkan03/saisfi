@@ -27,6 +27,32 @@ describe('SAISFI Visual Page Builder', () => {
     expect(clean).toContain('.hero')
   })
 
+  it('memblokir bypass CSS comment-split, backslash escape, dan image-set sambil meloloskan CSS valid', () => {
+    const commentBypass =
+      '.a { background: u/*x*/rl(https://evil.test/a); position: /*x*/ fixed; } @im/*x*/port "https://evil.test";'
+    const cleanComment = sanitizeCustomCss(commentBypass)
+    expect(cleanComment).not.toMatch(/url\s*\(/i)
+    expect(cleanComment).not.toContain('https://evil.test/a')
+    expect(cleanComment).not.toMatch(/position\s*:\s*fixed/i)
+    expect(cleanComment).not.toMatch(/@import/i)
+
+    const escapeBypass =
+      '.b { background: \\75 rl(https://evil.test/b); pos\\69 tion: fixed; } @im\\port "https://evil.test";'
+    const cleanEscape = sanitizeCustomCss(escapeBypass)
+    expect(cleanEscape).not.toMatch(/url\s*\(/i)
+    expect(cleanEscape).not.toMatch(/position\s*:\s*fixed/i)
+    expect(cleanEscape).not.toMatch(/@import/i)
+
+    const imageSetBypass = '.c { background-image: image-set(url(https://evil.test/c) 1x); }'
+    const cleanImageSet = sanitizeCustomCss(imageSetBypass)
+    expect(cleanImageSet).not.toMatch(/image-set\s*\(/i)
+    expect(cleanImageSet).not.toMatch(/url\s*\(/i)
+    expect(cleanImageSet).not.toContain('https://evil.test/c')
+
+    const validCss = '.hero { color: #111; padding: 16px; }'
+    expect(sanitizeCustomCss(validCss)).toBe(validCss)
+  })
+
   it('memvalidasi ekspor/impor JSON template halaman & menolak format asing', () => {
     const sample = BUILTIN_PAGE_TEMPLATES[0]
     const raw = JSON.stringify({
