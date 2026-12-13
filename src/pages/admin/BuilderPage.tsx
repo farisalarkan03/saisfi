@@ -862,7 +862,7 @@ export default function BuilderPage() {
             </div>
           )}
 
-          <div className="min-h-0 flex-1 overflow-y-auto p-3">
+          <div className="min-h-0 flex-1 overflow-y-auto p-3 pb-24 lg:pb-3">
             <SectionList
               dark={dark}
               onPick={() => {
@@ -878,10 +878,10 @@ export default function BuilderPage() {
         <main
           data-tour="builder-preview"
           className={clsx(
-            'min-h-0 overflow-y-auto rounded-[20px] p-2 sm:rounded-[24px] sm:p-6',
+            'min-h-0 overflow-y-auto rounded-[20px] p-2 pb-24 sm:rounded-[24px] sm:p-6 sm:pb-24 lg:pb-6',
             dark ? 'bg-[#14161B] border border-white/[0.05]' : 'bg-[#EAECEF]/70 border border-black/[0.03]',
             mobilePane === 'preview' ? 'block' : 'hidden lg:block',
-            mobilePane === 'preview' && editSheet && 'pb-[58dvh] lg:pb-6',
+            mobilePane === 'preview' && editSheet && 'pb-[58dvh] sm:pb-[58dvh] lg:pb-6',
           )}
         >
           <PhoneFrame>
@@ -956,7 +956,7 @@ export default function BuilderPage() {
 
           </div>
 
-          <div className="builder-editor min-h-0 flex-1 overflow-y-auto overscroll-contain bg-white p-3 text-neutral-900 sm:p-4">
+          <div className="builder-editor min-h-0 flex-1 overflow-y-auto overscroll-contain bg-white p-3 pb-24 text-neutral-900 sm:p-4 sm:pb-24 lg:pb-4">
             {rightTab === 'section' && (
               <>
                 {selectedSection && SelectedDef ? (
@@ -1248,17 +1248,24 @@ export default function BuilderPage() {
         </aside>
       </div>
 
-      {/* Bottom Navigation Bar ergonomis khusus Mobile (< lg) */}
+      {/* Floating iOS-style Bottom Navigation Bar khusus Mobile (< lg) */}
       <nav
-        className={`shrink-0 border-t px-2.5 pt-1.5 pb-[max(0.5rem,env(safe-area-inset-bottom))] lg:hidden ${
-          dark ? 'border-white/10 bg-[#181A20]' : 'border-neutral-200/80 bg-white'
-        }`}
+        aria-label="Navigasi builder mobile"
+        className="pointer-events-none fixed inset-x-0 bottom-[max(1rem,env(safe-area-inset-bottom))] z-30 flex justify-center px-4 lg:hidden"
       >
-        <div data-tour="builder-mobile-nav" className="grid grid-cols-3 gap-1">
+        <div
+          data-tour="builder-mobile-nav"
+          className={clsx(
+            'pointer-events-auto flex items-center gap-1.5 rounded-full border p-1.5 backdrop-blur-xl',
+            dark
+              ? 'border-white/15 bg-[#181A20]/85 shadow-[0_12px_36px_-6px_rgba(0,0,0,0.55),0_4px_12px_-2px_rgba(0,0,0,0.3)]'
+              : 'border-black/[0.08] bg-white/85 shadow-[0_12px_36px_-6px_rgba(0,0,0,0.22),0_4px_12px_-2px_rgba(0,0,0,0.08)]',
+          )}
+        >
           {(
             [
+              ['sections', 'Section', Layers],
               ['preview', 'Preview', Eye],
-              ['sections', `Section`, Layers],
               ['design', 'Desain', Palette],
             ] as const
           ).map(([key, label, Icon]) => {
@@ -1267,6 +1274,8 @@ export default function BuilderPage() {
               <button
                 key={key}
                 type="button"
+                title={label}
+                aria-label={label}
                 data-tour={key === 'sections' ? 'builder-mobile-nav-sections' : key === 'design' ? 'builder-mobile-nav-design' : 'builder-mobile-nav-preview'}
                 onClick={() => {
                   setMobilePane(key)
@@ -1275,16 +1284,15 @@ export default function BuilderPage() {
                 }}
                 aria-current={active ? 'page' : undefined}
                 className={clsx(
-                  'flex min-h-[52px] flex-col items-center justify-center gap-1 rounded-2xl py-1.5 text-[11px] font-semibold transition',
+                  'flex h-12 w-16 items-center justify-center rounded-full transition-all duration-200',
                   active
-                    ? 'bg-[#D9F95F] text-[#111315] shadow-xs'
+                    ? 'bg-[#D9F95F] text-[#111315] shadow-sm'
                     : dark
-                      ? 'text-zinc-400 hover:bg-white/5'
-                      : 'text-neutral-500 hover:bg-neutral-100',
+                      ? 'text-zinc-400 hover:bg-white/10'
+                      : 'text-neutral-500 hover:bg-neutral-100/80',
                 )}
               >
-                <Icon size={16} />
-                <span className="truncate">{label}</span>
+                <Icon size={20} strokeWidth={active ? 2.25 : 2} />
               </button>
             )
           })}
