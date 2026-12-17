@@ -293,9 +293,8 @@ const handleOg: PagesFunction<Env> = async ({ request, env, params }) => {
     inv.meta?.ogDescription ||
     `Dengan penuh suka cita, kami mengundang Anda ke acara pernikahan ${inv.title}.`
   const description = inv.guest_name ? `Kepada Yth. ${inv.guest_name}. ${baseDesc}` : baseDesc
-  // OG Image otomatis: foto halaman pertama (section cover) bila belum diisi manual
-  const coverPhoto = inv.sections?.find((s) => s.type === 'cover' && s.visible !== false)?.props?.photoUrl || ''
-  const rawImage: string = inv.meta?.ogImage || coverPhoto
+  // OG Image selalu menggunakan hasil tangkapan halaman cover (tidak lagi memakai foto mentah)
+  const rawImage: string = inv.meta?.ogImage || ''
   const image = rawImage ? new URL(rawImage, request.url).toString() : ''
   const pageUrl = new URL(request.url).toString()
 

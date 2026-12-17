@@ -137,6 +137,9 @@ export async function renderCoverOgImage(opts: {
     }
     [data-og-capture="1"] .inv-root,
     [data-og-capture="1"] .inv-cover-curtain {
+      position: absolute !important;
+      inset: 0 !important;
+      width: ${PHONE_W}px !important;
       height: ${PHONE_H}px !important;
       min-height: ${PHONE_H}px !important;
       max-height: ${PHONE_H}px !important;
