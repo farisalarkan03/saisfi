@@ -24,6 +24,8 @@ export const RESERVED_SLUGS = new Set([
   'harga',
   'syarat-ketentuan',
   'kebijakan-privasi',
+  'terms',
+  'privacy',
   'p',
   'pages',
   'media',

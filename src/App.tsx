@@ -141,6 +141,8 @@ export default function App() {
         <Route path="/contoh" element={<ExamplesPage />} />
         <Route path="/syarat-ketentuan" element={<LegalPage kind="terms" />} />
         <Route path="/kebijakan-privasi" element={<LegalPage kind="privacy" />} />
+        <Route path="/terms" element={<LegalPage kind="terms" />} />
+        <Route path="/privacy" element={<LegalPage kind="privacy" />} />
 
         {surface === 'public' ? (
           <>
