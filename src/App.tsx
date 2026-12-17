@@ -1,4 +1,4 @@
-import { Suspense, lazy, useEffect } from 'react'
+import { Component, Suspense, lazy, useEffect, type ErrorInfo, type ReactNode } from 'react'
 import { BrowserRouter, Navigate, Route, Routes, useLocation, useParams } from 'react-router-dom'
 import { Loader2 } from 'lucide-react'
 import RequireAuth from '@/components/RequireAuth'
@@ -77,7 +77,68 @@ function LegacyAdminLocalRedirect() {
   return <Navigate to={`${nextPath}${location.search}`} replace />
 }
 
+class AppErrorBoundary extends Component<
+  { children: ReactNode },
+  { error: Error | null }
+> {
+  state: { error: Error | null } = { error: null }
+
+  static getDerivedStateFromError(error: Error) {
+    return { error }
+  }
+
+  componentDidCatch(error: Error, info: ErrorInfo) {
+    console.error('[AppErrorBoundary]', error, info)
+    const msg = error?.message || ''
+    const isChunkError =
+      msg.includes('Failed to fetch dynamically imported module') ||
+      msg.includes('Importing a module script failed') ||
+      msg.includes('Loading chunk') ||
+      error.name === 'ChunkLoadError'
+
+    if (isChunkError && typeof window !== 'undefined') {
+      const key = 'saisfi_chunk_reload_at'
+      const last = Number(sessionStorage.getItem(key) || '0')
+      if (Date.now() - last > 15_000) {
+        sessionStorage.setItem(key, String(Date.now()))
+        window.location.reload()
+      }
+    }
+  }
+
+  render() {
+    if (this.state.error) {
+      return (
+        <div className="flex min-h-dvh flex-col items-center justify-center bg-[#F6F8FB] p-6 text-center text-neutral-900">
+          <div className="max-w-md rounded-2xl border border-neutral-200 bg-white p-6 shadow-xs">
+            <h1 className="text-base font-bold">Halaman gagal dimuat</h1>
+            <p className="mt-2 text-xs text-neutral-500">
+              Kemungkinan ada pembaruan versi aplikasi. Silakan muat ulang halaman ini.
+            </p>
+            <button
+              type="button"
+              onClick={() => window.location.reload()}
+              className="mt-4 rounded-full bg-[#111315] px-5 py-2 text-xs font-semibold text-white hover:opacity-90"
+            >
+              Muat Ulang Halaman
+            </button>
+          </div>
+        </div>
+      )
+    }
+    return this.props.children
+  }
+}
+
 export default function App() {
+  return (
+    <AppErrorBoundary>
+      <AppRoutes />
+    </AppErrorBoundary>
+  )
+}
+
+function AppRoutes() {
   const surface = getHostSurface()
 
   // 1. app.saisfi.my.id — Dashboard Customer
