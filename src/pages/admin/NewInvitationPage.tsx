@@ -3,6 +3,7 @@ import { Link, useNavigate } from 'react-router-dom'
 import { ArrowLeft, Check, CheckCircle2, Loader2, Shuffle, Sparkles } from 'lucide-react'
 import { nanoid } from 'nanoid'
 import AdminLayout from '@/components/AdminLayout'
+import { personalizeSections } from '@/lib/coupleNames'
 import { getAppRoutes } from '@/lib/domains'
 import { normalizeMusicProps } from '@/lib/musicPresets'
 import {
@@ -15,6 +16,7 @@ import {
 import { supabase } from '@/lib/supabase'
 import { styleOf } from '@/templates'
 import type { TemplateRow } from '@/types/db'
+import type { Section } from '@/types/sections'
 
 export default function NewInvitationPage() {
   const navigate = useNavigate()
@@ -124,11 +126,13 @@ export default function NewInvitationPage() {
       } = await supabase.auth.getUser()
       if (!user) throw new Error('Sesi berakhir, silakan login ulang')
 
-      const sections = tpl.default_sections.map((s) =>
+      const baseSections = tpl.default_sections.map((s) =>
         s.type === 'music'
           ? { ...s, id: nanoid(8), props: normalizeMusicProps(s.props) }
           : { ...s, id: nanoid(8) },
-      )
+      ) as Section[]
+      // Nama pasangan di cover, mempelai, rekening & penutup mengikuti input user (bukan nama contoh template)
+      const sections = personalizeSections(baseSections, cleanTitle)
 
       // Daftar kandidat slug: coba pilihan user dulu, jika bentrok otomatis fallback ke variasi cantik / kode unik
       const fallbackQueue = [
@@ -207,9 +211,12 @@ export default function NewInvitationPage() {
                   required
                   value={title}
                   onChange={(e) => handleTitleChange(e.target.value)}
-                  placeholder="Budi & Siti"
+                  placeholder="Fulanah & Fulan"
                   className="w-full rounded-xl border border-neutral-300 px-3.5 py-2.5 text-sm focus:border-[#111315] focus:outline-none"
                 />
+                <span className="block text-[11px] text-neutral-500">
+                  Nama pertama = mempelai wanita, kedua = pria. Judul OG &amp; deskripsi link dibuat otomatis dari nama ini.
+                </span>
               </label>
 
               <div className="space-y-1.5">
@@ -263,17 +270,17 @@ export default function NewInvitationPage() {
                     <Sparkles size={13} className="mt-0.5 shrink-0" />
                     <span>
                       Link <code className="font-mono">/{takenOriginal}</code> sudah dipakai pasangan lain — otomatis
-                      disesuaikan ke <strong className="font-mono">/{slug}</strong> yang tersedia.
+                      disesuaikan ke <strong className="font-mono">/invite/{slug}</strong> yang tersedia.
                     </span>
                   </p>
                 ) : slugStatus === 'taken' ? (
                   <p className="text-[11px] font-medium text-rose-600">
-                    Link <code className="font-mono">/{slug}</code> sudah dipakai pasangan lain. Pilih salah satu saran
+                    Link <code className="font-mono">/invite/{slug}</code> sudah dipakai pasangan lain. Pilih salah satu saran
                     di bawah:
                   </p>
                 ) : slugStatus === 'available' && slug ? (
                   <p className="text-[11px] font-medium text-emerald-700">
-                    Link <code className="font-mono">/{slug}</code> tersedia dan siap digunakan.
+                    Link <code className="font-mono">/invite/{slug}</code> tersedia dan siap digunakan.
                   </p>
                 ) : (
                   <span className="block text-[11px] text-neutral-500">

@@ -97,7 +97,7 @@ export async function exportGuestsToExcel(guests: GuestRow[], invSlug: string) {
     neutralizeSpreadsheetCell(g.name),
     neutralizeSpreadsheetCell(g.phone ?? ''),
     neutralizeSpreadsheetCell(g.group_name ?? ''),
-    publicUrl(`/${invSlug}/${g.slug}`),
+    publicUrl(`/invite/${invSlug}/${g.slug}`),
     g.wa_sent_at ? new Date(g.wa_sent_at).toLocaleString('id-ID') : 'Belum',
     g.opened_at ? new Date(g.opened_at).toLocaleString('id-ID') : 'Belum',
     g.open_count,

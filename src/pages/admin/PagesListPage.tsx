@@ -25,7 +25,7 @@ import AdminLayout from '@/components/AdminLayout'
 import { useDashboardTheme } from '@/hooks/useDashboardTheme'
 import { useProfile } from '@/hooks/useProfile'
 import { getAppRoutes, publicUrl } from '@/lib/domains'
-import { slugifyText } from '@/lib/slug'
+import { RESERVED_SLUGS, slugifyText } from '@/lib/slug'
 import { neutralizeSpreadsheetCell } from '@/lib/safeUrl'
 import { supabase } from '@/lib/supabase'
 import { BUILTIN_PAGE_TEMPLATES } from '@/pageBuilder/presets'
@@ -147,10 +147,16 @@ export default function PagesListPage() {
         .filter((r: { id: string; slug: string }) => r.id !== excludeId)
         .map((r: { id: string; slug: string }) => r.slug.toLowerCase()),
     )
-    if (!taken.has(base)) return base
+    // Slug halaman berbagi namespace root dengan undangan & rute sistem
+    const isTaken = async (s: string) => {
+      if (taken.has(s) || RESERVED_SLUGS.has(s)) return true
+      const { data: used } = await supabase.rpc('slug_in_use', { p_slug: s, p_exclude_page: excludeId ?? null })
+      return used === true
+    }
+    if (!(await isTaken(base))) return base
     for (let i = 2; i <= 99; i++) {
       const candidate = `${base}-${i}`
-      if (!taken.has(candidate)) return candidate
+      if (!(await isTaken(candidate))) return candidate
     }
     return `${base}-${Math.random().toString(36).slice(2, 6)}`
   }
@@ -200,7 +206,7 @@ export default function PagesListPage() {
   }
 
   function copyPublicUrl(page: BuilderPageRow) {
-    const url = publicUrl(`/p/${page.slug}`)
+    const url = publicUrl(`/${page.slug}`)
     navigator.clipboard.writeText(url)
     setCopiedId(page.id)
     setTimeout(() => setCopiedId(null), 1800)
@@ -427,7 +433,7 @@ export default function PagesListPage() {
                         dark ? 'bg-white/5 text-zinc-300' : 'bg-[#F6F8FB] text-neutral-600'
                       }`}
                     >
-                      /p/{page.slug}
+                      /{page.slug}
                     </code>
                     <button
                       type="button"
@@ -438,7 +444,7 @@ export default function PagesListPage() {
                       {copiedId === page.id ? <Check size={13} className="text-emerald-600" /> : <Copy size={13} />}
                     </button>
                     <a
-                      href={publicUrl(page.status === 'published' ? `/p/${page.slug}` : `/p/${page.slug}?preview=1`)}
+                      href={publicUrl(page.status === 'published' ? `/${page.slug}` : `/${page.slug}?preview=1`)}
                       target="_blank"
                       rel="noreferrer"
                       title={page.status === 'published' ? 'Buka halaman publik' : 'Pratinjau draf'}
@@ -659,7 +665,7 @@ export default function PagesListPage() {
           <div className="w-full max-w-md rounded-3xl bg-white p-6 text-[#111315] shadow-2xl">
             <h3 className="text-base font-bold">Hapus Halaman "{deleteTarget.title}"?</h3>
             <p className="mt-2 text-xs leading-relaxed text-neutral-600">
-              Tindakan ini permanen. URL <code className="rounded bg-neutral-100 px-1.5 py-0.5">/p/{deleteTarget.slug}</code> beserta seluruh riwayat revisi dan data kiriman form di dalamnya akan ikut terhapus.
+              Tindakan ini permanen. URL <code className="rounded bg-neutral-100 px-1.5 py-0.5">/{deleteTarget.slug}</code> beserta seluruh riwayat revisi dan data kiriman form di dalamnya akan ikut terhapus.
             </p>
             <div className="mt-6 flex justify-end gap-2">
               <button
@@ -829,7 +835,7 @@ function CreatePageModal({
               Slug URL <span className="font-normal text-neutral-400">(otomatis unik jika dikosongkan)</span>
             </label>
             <div className="mt-1 flex items-center rounded-xl border border-neutral-200 bg-[#F6F8FB] px-3 py-2 text-xs">
-              <span className="text-neutral-400">saisfi.my.id/p/</span>
+              <span className="text-neutral-400">saisfi.my.id/</span>
               <input
                 value={customSlug}
                 onChange={(e) => setCustomSlug(slugifyText(e.target.value))}
@@ -903,7 +909,7 @@ function CreatePageModal({
               >
                 {existingPages.map((p) => (
                   <option key={p.id} value={p.id}>
-                    {p.title} (/p/{p.slug})
+                    {p.title} (/{p.slug})
                   </option>
                 ))}
               </select>
@@ -990,7 +996,7 @@ function RenamePageModal({
             />
           </div>
           <div>
-            <label className="block text-xs font-semibold text-neutral-700">Slug URL (/p/...)</label>
+            <label className="block text-xs font-semibold text-neutral-700">Slug URL (saisfi.my.id/...)</label>
             <input
               value={slug}
               onChange={(e) => setSlug(slugifyText(e.target.value))}

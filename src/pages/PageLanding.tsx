@@ -13,7 +13,7 @@ const FEATURES = [
 const STEPS = [
   ['01', 'Pilih Template', 'Mulai dari kanvas kosong atau template siap pakai yang paling cocok.'],
   ['02', 'Susun di Page Builder', 'Atur section, teks, foto, tombol WhatsApp, dan form tanpa coding.'],
-  ['03', 'Publikasikan', 'Tautan saisfi.my.id/p/namamu langsung aktif dan siap dibagikan.'],
+  ['03', 'Publikasikan', 'Tautan saisfi.my.id/namamu langsung aktif dan siap dibagikan.'],
 ]
 
 export default function PageLanding() {

@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { Link, useParams, useSearchParams } from 'react-router-dom'
+import { Link, Navigate, useParams, useSearchParams } from 'react-router-dom'
 import { Eye, Loader2 } from 'lucide-react'
 import { supabase } from '@/lib/supabase'
 import NotFound from '@/pages/NotFound'
@@ -22,11 +22,12 @@ function detectViewportDevice(width: number): DeviceMode {
 }
 
 /**
- * Halaman publik ringan untuk menampilkan hasil Visual Page Builder di `/p/:pageSlug`.
+ * Halaman publik ringan untuk menampilkan hasil Visual Page Builder di root `/:slug`.
+ * Jika slug bukan halaman tayang, dialihkan ke `/invite/{slug}` (kompatibilitas link undangan lama).
  * Mendukung mode pratinjau draf (`?preview=1`) khusus pemilik halaman yang sedang login.
  */
 export default function CustomPageView() {
-  const { pageSlug } = useParams<{ pageSlug: string }>()
+  const { invSlug: pageSlug, guestSlug } = useParams<{ invSlug: string; guestSlug?: string }>()
   const [searchParams] = useSearchParams()
   const isPreviewQuery = searchParams.get('preview') === '1'
 
@@ -47,6 +48,12 @@ export default function CustomPageView() {
   useEffect(() => {
     let active = true
     async function fetchPage() {
+      // /{slug}/{tamu} selalu undangan
+      if (guestSlug) {
+        setNotFound(true)
+        setLoading(false)
+        return
+      }
       if (!pageSlug) {
         setNotFound(true)
         setLoading(false)
@@ -99,7 +106,7 @@ export default function CustomPageView() {
     return () => {
       active = false
     }
-  }, [pageSlug, isPreviewQuery])
+  }, [pageSlug, guestSlug, isPreviewQuery])
 
   // Sinkronisasi SEO meta tags di client
   useEffect(() => {
@@ -141,7 +148,8 @@ export default function CustomPageView() {
   }
 
   if (notFound || !payload) {
-    return <NotFound />
+    // Bukan halaman → link undangan lama, alihkan ke /invite/{slug}
+    return pageSlug ? <Navigate to={`/invite/${pageSlug}${searchParams.toString() ? `?${searchParams.toString()}` : ''}`} replace /> : <NotFound />
   }
 
   return (

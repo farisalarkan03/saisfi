@@ -8,7 +8,7 @@ export const fillTemplate = (tpl: string, vars: Record<string, string>) =>
   tpl.replace(/\{(\w+)\}/g, (_, k: string) => vars[k] ?? `{${k}}`)
 
 export const guestUrl = (invSlug: string, guestSlug: string) =>
-  publicUrl(`/${invSlug}/${guestSlug}`)
+  publicUrl(`/invite/${invSlug}/${guestSlug}`)
 
 export const waLink = (phone: string, text: string) =>
   `https://wa.me/${phone}?text=${encodeURIComponent(text)}`

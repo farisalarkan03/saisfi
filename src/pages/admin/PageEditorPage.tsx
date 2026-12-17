@@ -327,7 +327,7 @@ export default function PageEditorPage() {
     setRevisions(nextRevisions)
     setMetaInfo({ status: 'published' })
     markClean()
-    showToast(`Halaman tayang di /p/${state.slug}`, 'ok')
+    showToast(`Halaman tayang di /${state.slug}`, 'ok')
   }, [markClean, revisions, setMetaInfo, setSaving, showToast])
 
   const handleUnpublish = useCallback(async () => {
@@ -638,7 +638,7 @@ export default function PageEditorPage() {
                 </span>
               </div>
               <div className="flex items-center gap-1.5 px-1.5 text-[10px] text-neutral-400">
-                <span className="truncate">/p/{slug}</span>
+                <span className="truncate">/{slug}</span>
                 <span>·</span>
                 <span>
                   {saving ? 'Menyimpan…' : dirty ? 'Belum disimpan' : 'Tersimpan'}
@@ -768,7 +768,7 @@ export default function PageEditorPage() {
             </button>
 
             <a
-              href={publicUrl(`/p/${slug}?preview=1`)}
+              href={publicUrl(`/${slug}?preview=1`)}
               target="_blank"
               rel="noreferrer"
               title="Pratinjau di tab baru"

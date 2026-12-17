@@ -576,7 +576,7 @@ export default function InvitationLanding() {
                     Kepada Yth. <strong>{sampleGuest || 'Tamu Undangan'}</strong>, kami mengundang Anda menghadiri acara pernikahan kami:
                   </p>
                   <p className="mt-1 font-mono text-[11px] font-semibold text-sky-700 break-all">
-                    https://saisfi.my.id/rizka-aal/{sampleSlug}
+                    https://saisfi.my.id/invite/rizka-aal/{sampleSlug}
                   </p>
                 </div>
 

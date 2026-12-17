@@ -758,7 +758,7 @@ export default function BuilderPage() {
 
             {draft.is_published && (
               <a
-                href={publicUrl(`/${draft.slug}`)}
+                href={publicUrl(`/invite/${draft.slug}`)}
                 target="_blank"
                 rel="noopener noreferrer"
                 className={`flex h-8 w-8 items-center justify-center rounded-full ${subSurface}`}
@@ -1176,7 +1176,7 @@ export default function BuilderPage() {
                     label="Slug URL"
                     value={draft.slug}
                     onChange={(slug) => patchDraft({ slug: slug.toLowerCase().replace(/[^a-z0-9-]/g, '') })}
-                    hint={`URL publik: ${publicUrl(`/${draft.slug}`)}`}
+                    hint={`URL publik: ${publicUrl(`/invite/${draft.slug}`)}`}
                   />
                   {saveError?.includes('sudah digunakan') && (
                     <div className="rounded-xl border border-rose-200 bg-rose-50 p-2.5 text-[11px] text-rose-800">
@@ -1224,13 +1224,13 @@ export default function BuilderPage() {
                   value={draft.meta.ogDescription}
                   onChange={(ogDescription) => patchMeta({ ogDescription })}
                   rows={2}
-                  placeholder="Anda diundang ke acara pernikahan kami."
+                  placeholder={`Dengan penuh suka cita, kami mengundang Anda ke acara pernikahan ${draft.title}.`}
                 />
                 <ImageField
                   label="OG Image"
                   value={draft.meta.ogImage}
                   onChange={(ogImage) => patchMeta({ ogImage })}
-                  hint="Disarankan ukuran 1200×630 piksel (< 300 KB) agar preview WhatsApp tampil penuh."
+                  hint="Kosongkan untuk otomatis memakai foto halaman pertama (cover) undangan. Ukuran ideal 1200×630 piksel (< 300 KB)."
                 />
 
                 <hr className="border-neutral-200" />
@@ -1379,7 +1379,7 @@ export default function BuilderPage() {
 
               {draft.is_published && (
                 <a
-                  href={publicUrl(`/${draft.slug}`)}
+                  href={publicUrl(`/invite/${draft.slug}`)}
                   target="_blank"
                   rel="noopener noreferrer"
                   onClick={() => setShowMobileActions(false)}

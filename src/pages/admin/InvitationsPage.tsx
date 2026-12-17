@@ -234,7 +234,7 @@ export default function InvitationsPage() {
                   <div className="flex items-start justify-between gap-2">
                     <div>
                       <h2 className="text-base font-bold text-neutral-900">{inv.title}</h2>
-                      <p className="mt-0.5 font-mono text-xs text-neutral-500">/{inv.slug}</p>
+                      <p className="mt-0.5 font-mono text-xs text-neutral-500">/invite/{inv.slug}</p>
                     </div>
                     <button
                       type="button"
@@ -303,7 +303,7 @@ export default function InvitationsPage() {
                   </Link>
                   {inv.is_published && (
                     <a
-                      href={publicUrl(`/${inv.slug}`)}
+                      href={publicUrl(`/invite/${inv.slug}`)}
                       target="_blank"
                       rel="noopener noreferrer"
                       className="rounded-full bg-[#F6F8FB] p-2 text-neutral-700 hover:bg-neutral-200"

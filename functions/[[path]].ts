@@ -12,6 +12,7 @@ interface PublicInvitationOgResponse {
     ogImage?: string
   }
   guest_name?: string | null
+  sections?: Array<{ type?: string; visible?: boolean; props?: { photoUrl?: string } }>
 }
 
 interface PublicBuilderPageOgResponse {
@@ -47,6 +48,9 @@ const RESERVED = new Set([
   'p',
   'pages',
   'media',
+  'invite',
+  'terms',
+  'privacy',
 ])
 const SLUG_RE = /^[a-z0-9-]+$/i
 
@@ -207,8 +211,19 @@ const handleOg: PagesFunction<Env> = async ({ request, env, params }) => {
     return env.ASSETS.fetch(request)
   }
 
-  // 1. Halaman Visual Page Builder: /p/{pageSlug}
-  if (segs.length === 2 && segs[0].toLowerCase() === 'p' && SLUG_RE.test(segs[1])) {
+  // /invite/{inv}[/{guest}] = undangan kanonis; selain itu pola lama /{inv}[/{guest}] tetap dilayani untuk OG link lama
+  const invSegs = segs[0]?.toLowerCase() === 'invite' ? segs.slice(1) : segs
+  const isInvitePath = invSegs !== segs
+
+  // 1. Halaman Visual Page Builder di root: /{pageSlug} (dan URL lama /p/{pageSlug})
+  const pageSeg = isInvitePath
+    ? null
+    : segs.length === 2 && segs[0].toLowerCase() === 'p'
+      ? segs[1]
+      : segs.length === 1
+        ? segs[0]
+        : null
+  if (pageSeg && SLUG_RE.test(pageSeg) && !RESERVED.has(pageSeg.toLowerCase())) {
     const rpc = await fetch(`${env.SUPABASE_URL}/rest/v1/rpc/get_published_builder_page`, {
       method: 'POST',
       headers: {
@@ -216,34 +231,37 @@ const handleOg: PagesFunction<Env> = async ({ request, env, params }) => {
         Authorization: `Bearer ${env.SUPABASE_ANON_KEY}`,
         'Content-Type': 'application/json',
       },
-      body: JSON.stringify({ p_slug: segs[1].toLowerCase() }),
+      body: JSON.stringify({ p_slug: pageSeg.toLowerCase() }),
       signal: AbortSignal.timeout(5000),
     }).catch(() => null)
 
     const pb = rpc?.ok ? await rpc.json<PublicBuilderPageOgResponse | null>().catch(() => null) : null
-    if (!pb) return env.ASSETS.fetch(request)
-
-    const shell = await env.ASSETS.fetch(new Request(new URL('/', request.url).toString()))
-    return rewriteOgHtml(shell, {
-      title: pb.seo?.metaTitle || `${pb.title} — SAISFI`,
-      description: pb.seo?.metaDescription || `Halaman resmi ${pb.title} di SAISFI.`,
-      image: pb.seo?.ogImage || '',
-      pageUrl: new URL(request.url).toString(),
-      noindex: Boolean(pb.seo?.noindex),
-    })
+    if (pb) {
+      const shell = await env.ASSETS.fetch(new Request(new URL('/', request.url).toString()))
+      return rewriteOgHtml(shell, {
+        title: pb.seo?.metaTitle || `${pb.title} — SAISFI`,
+        description: pb.seo?.metaDescription || `Halaman resmi ${pb.title} di SAISFI.`,
+        image: pb.seo?.ogImage || '',
+        pageUrl: new URL(request.url).toString(),
+        noindex: Boolean(pb.seo?.noindex),
+      })
+    }
+    // /p/{slug} yang tidak ada → serahkan ke SPA
+    if (segs.length === 2) return env.ASSETS.fetch(request)
+    // /{slug} bukan halaman → lanjut cek sebagai undangan
   }
 
-  // 2. Bukan pola /{inv} atau /{inv}/{guest} → serahkan ke aset statis / SPA
+  // 2. Bukan pola /invite/{inv}[/{guest}] atau /{inv}[/{guest}] lama → serahkan ke aset statis / SPA
   if (
-    segs.length < 1 ||
-    segs.length > 2 ||
-    RESERVED.has(segs[0].toLowerCase()) ||
-    !segs.every((s) => SLUG_RE.test(s))
+    invSegs.length < 1 ||
+    invSegs.length > 2 ||
+    (!isInvitePath && RESERVED.has(invSegs[0].toLowerCase())) ||
+    !invSegs.every((s) => SLUG_RE.test(s))
   ) {
     return env.ASSETS.fetch(request)
   }
 
-  const [invSlug, guestSlug] = segs
+  const [invSlug, guestSlug] = invSegs
 
   const rpc = await fetch(`${env.SUPABASE_URL}/rest/v1/rpc/get_public_invitation`, {
     method: 'POST',
@@ -260,9 +278,14 @@ const handleOg: PagesFunction<Env> = async ({ request, env, params }) => {
   if (!inv) return env.ASSETS.fetch(request) // slug tidak dikenal → SPA menampilkan 404
 
   const title: string = inv.meta?.ogTitle || `Undangan Pernikahan ${inv.title}`
-  const baseDesc: string = inv.meta?.ogDescription || 'Anda diundang ke acara pernikahan kami.'
+  const baseDesc: string =
+    inv.meta?.ogDescription ||
+    `Dengan penuh suka cita, kami mengundang Anda ke acara pernikahan ${inv.title}.`
   const description = inv.guest_name ? `Kepada Yth. ${inv.guest_name}. ${baseDesc}` : baseDesc
-  const image: string = inv.meta?.ogImage || ''
+  // OG Image otomatis: foto halaman pertama (section cover) bila belum diisi manual
+  const coverPhoto = inv.sections?.find((s) => s.type === 'cover' && s.visible !== false)?.props?.photoUrl || ''
+  const rawImage: string = inv.meta?.ogImage || coverPhoto
+  const image = rawImage ? new URL(rawImage, request.url).toString() : ''
   const pageUrl = new URL(request.url).toString()
 
   const shell = await env.ASSETS.fetch(new Request(new URL('/', request.url).toString()))

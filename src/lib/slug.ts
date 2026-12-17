@@ -29,6 +29,7 @@ export const RESERVED_SLUGS = new Set([
   'p',
   'pages',
   'media',
+  'invite',
 ])
 
 export const INVITATION_SLUG_RE = /^[a-z0-9]+(-[a-z0-9]+)*$/

@@ -1,5 +1,5 @@
 import { Suspense, lazy, useEffect } from 'react'
-import { BrowserRouter, Navigate, Route, Routes, useLocation } from 'react-router-dom'
+import { BrowserRouter, Navigate, Route, Routes, useLocation, useParams } from 'react-router-dom'
 import { Loader2 } from 'lucide-react'
 import RequireAuth from '@/components/RequireAuth'
 import RequireSuperAdmin from '@/components/RequireSuperAdmin'
@@ -25,6 +25,18 @@ const ExamplesPage = lazy(() => import('@/pages/public/ExamplesPage'))
 const InvitationPage = lazy(() => import('@/pages/public/InvitationPage'))
 const LegalPage = lazy(() => import('@/pages/public/LegalPage'))
 const SharedGuestsPage = lazy(() => import('@/pages/public/SharedGuestsPage'))
+
+function LegacyPageSlugRedirect() {
+  const { pageSlug } = useParams<{ pageSlug: string }>()
+  const { search } = useLocation()
+  return <Navigate to={`/${pageSlug ?? ''}${search}`} replace />
+}
+
+function LegacyInvitationRedirect() {
+  const { invSlug, guestSlug } = useParams<{ invSlug: string; guestSlug?: string }>()
+  const { search } = useLocation()
+  return <Navigate to={`/invite/${invSlug ?? ''}${guestSlug ? `/${guestSlug}` : ''}${search}`} replace />
+}
 
 function PageLoader() {
   return (
@@ -171,10 +183,15 @@ export default function App() {
         )}
 
         {/* Publik (Halaman Page Builder, Undangan & Tamu & Berbagi Daftar) */}
-        <Route path="/p/:pageSlug" element={<CustomPageView />} />
+        {/* URL lama /p/{slug} dialihkan ke /{slug} */}
+        <Route path="/p/:pageSlug" element={<LegacyPageSlugRedirect />} />
         <Route path="/share/:shareToken" element={<SharedGuestsPage />} />
-        <Route path="/:invSlug" element={<InvitationPage />} />
-        <Route path="/:invSlug/:guestSlug" element={<InvitationPage />} />
+        {/* Undangan: /invite/{slug} dan /invite/{slug}/{tamu} */}
+        <Route path="/invite/:invSlug" element={<InvitationPage />} />
+        <Route path="/invite/:invSlug/:guestSlug" element={<InvitationPage />} />
+        {/* /:slug = halaman Page Builder tayang; jika bukan halaman, dialihkan ke /invite/{slug} (link undangan lama) */}
+        <Route path="/:invSlug" element={<CustomPageView />} />
+        <Route path="/:invSlug/:guestSlug" element={<LegacyInvitationRedirect />} />
 
           <Route path="*" element={<NotFound />} />
         </Routes>

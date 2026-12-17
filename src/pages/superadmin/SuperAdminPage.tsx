@@ -1283,7 +1283,7 @@ export default function SuperAdminPage() {
                                 <td className="py-3 pr-3">
                                   <p className="font-medium">{ord.invitation_title || '—'}</p>
                                   {ord.invitation_slug && (
-                                    <p className={`font-mono text-[11px] ${mutedText}`}>/{ord.invitation_slug}</p>
+                                    <p className={`font-mono text-[11px] ${mutedText}`}>/invite/{ord.invitation_slug}</p>
                                   )}
                                 </td>
                                 <td className="py-3 pr-3">
@@ -1389,12 +1389,12 @@ export default function SuperAdminPage() {
                             <div className="min-w-0 flex-1">
                               <p className="truncate font-bold">{inv.title}</p>
                               <a
-                                href={publicUrl(`/${inv.slug}`)}
+                                href={publicUrl(`/invite/${inv.slug}`)}
                                 target="_blank"
                                 rel="noopener noreferrer"
                                 className="block truncate font-mono text-[11px] text-emerald-600 hover:underline"
                               >
-                                /{inv.slug}
+                                /invite/{inv.slug}
                               </a>
                             </div>
                             {inv.is_published ? (
@@ -1481,12 +1481,12 @@ export default function SuperAdminPage() {
                               <td className="py-3 pr-3">
                                 <p className="font-semibold">{inv.title}</p>
                                 <a
-                                  href={publicUrl(`/${inv.slug}`)}
+                                  href={publicUrl(`/invite/${inv.slug}`)}
                                   target="_blank"
                                   rel="noopener noreferrer"
                                   className="font-mono text-[11px] text-emerald-600 hover:underline"
                                 >
-                                  /{inv.slug}
+                                  /invite/{inv.slug}
                                 </a>
                               </td>
                               <td className="py-3 pr-3">
