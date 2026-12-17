@@ -328,11 +328,18 @@ export default function BuilderPage() {
       title: draft.title,
       previousOgImage: draft.meta.ogImage,
     })
-      .then((url) => {
+      .then(async (url) => {
         if (cancelled) return
         const cur = useBuilder.getState().draft
         if (cur && cur.id === draft.id) {
+          const nextMeta = { ...cur.meta, ogImage: url }
+          const saveVer = useBuilder.getState().version
+          const { error } = await supabase
+            .from('invitations')
+            .update({ meta: nextMeta })
+            .eq('id', cur.id)
           patchMeta({ ogImage: url })
+          if (!error) markSaved(saveVer + 1)
         }
       })
       .catch((err) => console.warn('[ogCover] init failed:', err))
@@ -492,7 +499,10 @@ export default function BuilderPage() {
       setPublishing(true)
       try {
         await waitSaved()
-        await syncCoverOgImage().catch((err) => console.warn('[ogCover] update failed:', err))
+        await syncCoverOgImage().catch((err) => {
+          console.warn('[ogCover] update failed:', err)
+          setSaveError(err instanceof Error ? err.message : 'Gagal memperbarui OG Image')
+        })
       } finally {
         setPublishing(false)
       }
@@ -1296,9 +1306,18 @@ export default function BuilderPage() {
                   rows={2}
                   placeholder={`Dengan penuh suka cita, kami mengundang Anda ke acara pernikahan ${draft.title}.`}
                 />
-                <p className="rounded-xl bg-neutral-50 px-3 py-2 text-[11px] leading-relaxed text-neutral-500">
-                  Gambar preview WhatsApp otomatis menggunakan tampilan halaman depan (cover) undangan sesuai tema.
-                </p>
+                <div className="space-y-2 rounded-xl border border-neutral-200/80 bg-neutral-50 p-2.5">
+                  <p className="text-[11px] leading-relaxed text-neutral-500">
+                    Gambar preview WhatsApp otomatis menggunakan tampilan halaman depan (cover) undangan sesuai tema.
+                  </p>
+                  {draft.meta.ogImage && (
+                    <img
+                      src={draft.meta.ogImage}
+                      alt="Preview OG Cover"
+                      className="aspect-[1200/630] w-full rounded-lg border border-neutral-200 object-cover"
+                    />
+                  )}
+                </div>
 
                 <hr className="border-neutral-200" />
                 <TextAreaField
