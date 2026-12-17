@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import {
   DndContext,
@@ -50,6 +50,7 @@ import { useDashboardTheme } from '@/hooks/useDashboardTheme'
 import { useProfile } from '@/hooks/useProfile'
 import { getAppRoutes, publicUrl } from '@/lib/domains'
 import { normalizeMusicProps } from '@/lib/musicPresets'
+import { generateAndUploadCoverOgImage, isAutoCoverOgUrl } from '@/lib/ogCover'
 import { getPlan, type PlanCode } from '@/lib/plans'
 import { supabase } from '@/lib/supabase'
 import { buildSlugSuggestions, validateInvitationSlug, withShortCode } from '@/lib/slug'
@@ -185,6 +186,8 @@ export default function BuilderPage() {
     },
   ]
   const [publishing, setPublishing] = useState(false)
+  const [generatingOg, setGeneratingOg] = useState(false)
+  const autoOgInitForIdRef = useRef<string | null>(null)
   const [paymentBanner, setPaymentBanner] = useState<{ kind: 'pending' | 'paid'; text: string } | null>(null)
   const [paymentReceipt, setPaymentReceipt] = useState<PaymentReceipt | null>(null)
 
@@ -312,6 +315,38 @@ export default function BuilderPage() {
     })
   }, [id, load])
 
+  // Buat gambar OG otomatis dari halaman cover pertama bila undangan belum memiliki OG Image
+  useEffect(() => {
+    if (!draft || loading) return
+    if (autoOgInitForIdRef.current === draft.id) return
+    autoOgInitForIdRef.current = draft.id
+    if (draft.meta.ogImage.trim()) return
+
+    let cancelled = false
+    setGeneratingOg(true)
+    generateAndUploadCoverOgImage({
+      templateId: draft.template_id,
+      theme: draft.theme,
+      sections: draft.sections,
+      title: draft.title,
+    })
+      .then((url) => {
+        if (cancelled) return
+        const cur = useBuilder.getState().draft
+        if (cur && cur.id === draft.id && !cur.meta.ogImage.trim()) {
+          patchMeta({ ogImage: url })
+        }
+      })
+      .catch(() => {})
+      .finally(() => {
+        if (!cancelled) setGeneratingOg(false)
+      })
+
+    return () => {
+      cancelled = true
+    }
+  }, [draft?.id, loading, patchMeta])
+
   // Autosave debounce 1500ms
   useEffect(() => {
     if (!draft || !dirty) return
@@ -413,6 +448,44 @@ export default function BuilderPage() {
     }
   }
 
+  /**
+   * Sinkronkan OG Image dari tampilan halaman pertama (gerbang cover) jika pengguna belum
+   * memasang OG Image kustom manual (atau jika dipaksa lewat tombol "Ambil dari Halaman Cover").
+   */
+  async function syncCoverOgImage(force = false): Promise<string | null> {
+    const cur = useBuilder.getState().draft
+    if (!cur) return null
+    if (!force && !isAutoCoverOgUrl(cur.meta.ogImage)) return null
+
+    setGeneratingOg(true)
+    try {
+      const url = await generateAndUploadCoverOgImage({
+        templateId: cur.template_id,
+        theme: cur.theme,
+        sections: cur.sections,
+        title: cur.title,
+        previousOgImage: cur.meta.ogImage,
+      })
+      const latest = useBuilder.getState().draft
+      if (!latest || latest.id !== cur.id) return url
+
+      const nextMeta = { ...latest.meta, ogImage: url }
+      const saveVer = useBuilder.getState().version
+      const { error } = await supabase
+        .from('invitations')
+        .update({ meta: nextMeta })
+        .eq('id', latest.id)
+
+      patchMeta({ ogImage: url })
+      if (!error) {
+        markSaved(saveVer + 1)
+      }
+      return url
+    } finally {
+      setGeneratingOg(false)
+    }
+  }
+
   // Tombol "Perbarui": menerapkan editan terbaru ke undangan yang sudah tayang
   async function handleUpdateLive() {
     if (!draft) return
@@ -425,11 +498,16 @@ export default function BuilderPage() {
         }
         if (!window.confirm(`Perbarui undangan yang sudah tayang? Ini memakai 1 kuota revisi (sisa ${left} dari ${draft.revision_limit}).`)) return
       }
-      await waitSaved()
       if (!(await handleRepublishRevision())) return
     } else {
-      // Gold/Platinum: editan otomatis tayang, cukup pastikan sudah tersimpan
-      await waitSaved()
+      // Gold/Platinum: editan otomatis tayang, pastikan sudah tersimpan & OG cover ikut diperbarui
+      setPublishing(true)
+      try {
+        await waitSaved()
+        await syncCoverOgImage(false).catch(() => null)
+      } finally {
+        setPublishing(false)
+      }
     }
     setUpdatedFlash(true)
     setTimeout(() => setUpdatedFlash(false), 2200)
@@ -455,6 +533,8 @@ export default function BuilderPage() {
       markSaved()
       return
     }
+    await waitSaved()
+    await syncCoverOgImage(false).catch(() => null)
     const { data: res, error } = await supabase.rpc('publish_invitation_revision', {
       p_invitation_id: draft.id,
     })
@@ -479,6 +559,8 @@ export default function BuilderPage() {
     if (!draft) return false
     setPublishing(true)
     setSaveError(null)
+    await waitSaved()
+    await syncCoverOgImage(false).catch(() => null)
     const { data: res, error } = await supabase.rpc('publish_invitation_revision', {
       p_invitation_id: draft.id,
     })
@@ -1226,12 +1308,35 @@ export default function BuilderPage() {
                   rows={2}
                   placeholder={`Dengan penuh suka cita, kami mengundang Anda ke acara pernikahan ${draft.title}.`}
                 />
-                <ImageField
-                  label="OG Image"
-                  value={draft.meta.ogImage}
-                  onChange={(ogImage) => patchMeta({ ogImage })}
-                  hint="Kosongkan untuk otomatis memakai foto halaman pertama (cover) undangan. Ukuran ideal 1200×630 piksel (< 300 KB)."
-                />
+                <div className="space-y-1.5">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-[11px] font-semibold text-neutral-600">
+                      {isAutoCoverOgUrl(draft.meta.ogImage)
+                        ? 'Otomatis memakai tangkapan Halaman Pertama (Cover)'
+                        : 'Menggunakan OG Image kustom'}
+                    </span>
+                    <button
+                      type="button"
+                      disabled={generatingOg}
+                      onClick={() => {
+                        setSaveError(null)
+                        void syncCoverOgImage(true).catch((e: unknown) =>
+                          setSaveError(e instanceof Error ? e.message : 'Gagal membuat gambar OG dari cover'),
+                        )
+                      }}
+                      className="inline-flex items-center gap-1 rounded-full bg-neutral-100 px-2.5 py-1 text-[11px] font-semibold text-neutral-800 transition hover:bg-neutral-200 disabled:opacity-50"
+                    >
+                      <RefreshCw size={11} className={generatingOg ? 'animate-spin' : ''} />
+                      {generatingOg ? 'Membuat…' : 'Ambil dari Halaman Cover'}
+                    </button>
+                  </div>
+                  <ImageField
+                    label="OG Image"
+                    value={draft.meta.ogImage}
+                    onChange={(ogImage) => patchMeta({ ogImage })}
+                    hint="Default: tangkapan utuh halaman pertama (gerbang cover) undangan. Diperbarui otomatis setiap klik Publikasikan/Perbarui, atau unggah gambar sendiri jika ingin kustom."
+                  />
+                </div>
 
                 <hr className="border-neutral-200" />
                 <TextAreaField

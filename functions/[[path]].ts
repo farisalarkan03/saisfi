@@ -83,8 +83,19 @@ function rewriteOgHtml(
     .on('meta[name="twitter:description"]', setContent(opts.description))
 
   if (opts.image) {
+    const isAutoCover = opts.image.includes('og-cover-auto.')
     rw = rw
-      .on('meta[property="og:image"]', setContent(opts.image))
+      .on('meta[property="og:image"]', {
+        element(el) {
+          el.setAttribute('content', opts.image!)
+          if (isAutoCover) {
+            el.after(
+              '<meta property="og:image:type" content="image/jpeg" /><meta property="og:image:width" content="1200" /><meta property="og:image:height" content="630" />',
+              { html: true },
+            )
+          }
+        },
+      })
       .on('meta[name="twitter:image"]', setContent(opts.image))
   }
 

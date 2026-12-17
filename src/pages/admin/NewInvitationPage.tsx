@@ -6,6 +6,7 @@ import AdminLayout from '@/components/AdminLayout'
 import { personalizeSections } from '@/lib/coupleNames'
 import { getAppRoutes } from '@/lib/domains'
 import { normalizeMusicProps } from '@/lib/musicPresets'
+import { generateAndUploadCoverOgImage } from '@/lib/ogCover'
 import {
   buildSlugSuggestions,
   checkInvitationSlugAvailability,
@@ -134,6 +135,19 @@ export default function NewInvitationPage() {
       // Nama pasangan di cover, mempelai, rekening & penutup mengikuti input user (bukan nama contoh template)
       const sections = personalizeSections(baseSections, cleanTitle)
 
+      // Buat OG Image otomatis dari tampilan halaman pertama (gerbang cover pembuka)
+      let autoOgImage = ''
+      try {
+        autoOgImage = await generateAndUploadCoverOgImage({
+          templateId: tpl.id,
+          theme: tpl.default_theme,
+          sections,
+          title: cleanTitle,
+        })
+      } catch {
+        // Fallback aman: bila gagal dibuat di sini, Builder akan membuatnya otomatis saat dibuka/dipublish
+      }
+
       // Daftar kandidat slug: coba pilihan user dulu, jika bentrok otomatis fallback ke variasi cantik / kode unik
       const fallbackQueue = [
         initialSlug,
@@ -157,7 +171,7 @@ export default function NewInvitationPage() {
             template_id: tpl.id,
             theme: tpl.default_theme,
             sections,
-            meta: { ogTitle: '', ogDescription: '', ogImage: '' },
+            meta: { ogTitle: '', ogDescription: '', ogImage: autoOgImage },
           })
           .select('id')
           .single()

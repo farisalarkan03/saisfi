@@ -76,6 +76,7 @@ export const onRequestGet: PagesFunction<Env> = async ({ request, env, params })
   headers.set('Cache-Control', 'public, max-age=31536000, immutable')
   headers.set('ETag', object.httpEtag)
   headers.set('Accept-Ranges', 'bytes')
+  headers.set('Access-Control-Allow-Origin', '*')
   headers.set('X-Content-Type-Options', 'nosniff')
   headers.set('Content-Security-Policy', "default-src 'none'; sandbox")
 
