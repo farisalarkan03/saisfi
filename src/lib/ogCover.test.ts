@@ -6,6 +6,7 @@ describe('ogCover helpers', () => {
     expect(isAutoCoverOgUrl('')).toBe(true)
     expect(isAutoCoverOgUrl('   ')).toBe(true)
     expect(isAutoCoverOgUrl('https://saisfi.my.id/media/users/u1/images/123-abc-og-cover-auto.jpg')).toBe(true)
+    expect(isAutoCoverOgUrl('https://saisfi.my.id/media/users/u1/images/123-abc-og-cover-v2.jpg')).toBe(true)
     expect(isAutoCoverOgUrl('https://saisfi.my.id/media/users/u1/images/123-abc-custom-banner.jpg')).toBe(false)
   })
 

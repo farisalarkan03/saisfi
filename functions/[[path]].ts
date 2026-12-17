@@ -83,7 +83,7 @@ function rewriteOgHtml(
     .on('meta[name="twitter:description"]', setContent(opts.description))
 
   if (opts.image) {
-    const isAutoCover = opts.image.includes('og-cover-auto.')
+    const isAutoCover = opts.image.includes('og-cover-')
     rw = rw
       .on('meta[property="og:image"]', {
         element(el) {
