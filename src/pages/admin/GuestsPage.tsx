@@ -28,7 +28,7 @@ import {
   type ParseResult,
   type ParsedGuest,
 } from '@/lib/excel'
-import { AUTO_COVER_OG_MARKER, generateAndUploadCoverOgImage } from '@/lib/ogCover'
+import { ensureCoverOgImage } from '@/lib/ogCover'
 import { normalizePhone } from '@/lib/phone'
 import { guestSlug } from '@/lib/slug'
 import { supabase } from '@/lib/supabase'
@@ -143,23 +143,12 @@ export default function GuestsPage() {
   // Otomatis upgrade OG Image lama/kosong ke tangkapan cover Canvas 2D saat membuka halaman daftar tamu
   useEffect(() => {
     if (!inv) return
-    const currentOg = inv.meta?.ogImage ?? ''
-    if (currentOg.includes(AUTO_COVER_OG_MARKER)) return
     let cancelled = false
-    generateAndUploadCoverOgImage({
-      templateId: inv.template_id,
-      theme: inv.theme,
-      sections: inv.sections,
-      title: inv.title,
-      previousOgImage: currentOg,
-    })
-      .then(async (url) => {
-        if (cancelled) return
+    ensureCoverOgImage(inv)
+      .then((url) => {
+        if (cancelled || !url) return
         const nextMeta = { ...(inv.meta ?? { ogTitle: '', ogDescription: '', ogImage: '' }), ogImage: url }
-        const { error } = await supabase.from('invitations').update({ meta: nextMeta }).eq('id', inv.id)
-        if (!error && !cancelled) {
-          setInv((prev) => (prev && prev.id === inv.id ? { ...prev, meta: nextMeta } : prev))
-        }
+        setInv((prev) => (prev && prev.id === inv.id ? { ...prev, meta: nextMeta } : prev))
       })
       .catch((err) => console.warn('[ogCover] guests auto-upgrade failed:', err))
     return () => {

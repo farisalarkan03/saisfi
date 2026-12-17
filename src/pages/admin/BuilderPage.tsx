@@ -50,7 +50,7 @@ import { useDashboardTheme } from '@/hooks/useDashboardTheme'
 import { useProfile } from '@/hooks/useProfile'
 import { getAppRoutes, publicUrl } from '@/lib/domains'
 import { normalizeMusicProps } from '@/lib/musicPresets'
-import { AUTO_COVER_OG_MARKER, generateAndUploadCoverOgImage } from '@/lib/ogCover'
+import { ensureCoverOgImage, generateAndUploadCoverOgImage } from '@/lib/ogCover'
 import { getPlan, type PlanCode } from '@/lib/plans'
 import { supabase } from '@/lib/supabase'
 import { buildSlugSuggestions, validateInvitationSlug, withShortCode } from '@/lib/slug'
@@ -186,6 +186,7 @@ export default function BuilderPage() {
   ]
   const [publishing, setPublishing] = useState(false)
   const autoOgInitForIdRef = useRef<string | null>(null)
+  const loadedRowRef = useRef<InvitationRow | null>(null)
   const [paymentBanner, setPaymentBanner] = useState<{ kind: 'pending' | 'paid'; text: string } | null>(null)
   const [paymentReceipt, setPaymentReceipt] = useState<PaymentReceipt | null>(null)
 
@@ -275,6 +276,7 @@ export default function BuilderPage() {
         return
       }
       const row = invRes.data as InvitationRow
+      loadedRowRef.current = row
       setOwnerId(row.owner_id)
       const rawSections = Array.isArray(row.sections) ? (row.sections as unknown[]) : []
       const sections = rawSections.flatMap((s) => {
@@ -318,28 +320,19 @@ export default function BuilderPage() {
     if (!draft || loading) return
     if (autoOgInitForIdRef.current === draft.id) return
     autoOgInitForIdRef.current = draft.id
-    if (draft.meta.ogImage.includes(AUTO_COVER_OG_MARKER)) return
+    const row = loadedRowRef.current
+    if (!row || row.id !== draft.id) return
 
     let cancelled = false
-    generateAndUploadCoverOgImage({
-      templateId: draft.template_id,
-      theme: draft.theme,
-      sections: draft.sections,
-      title: draft.title,
-      previousOgImage: draft.meta.ogImage,
-    })
-      .then(async (url) => {
-        if (cancelled) return
+    // Pastikan OG Image (live & versi tayang) adalah tangkapan halaman cover, bukan foto mentah
+    ensureCoverOgImage(row)
+      .then((url) => {
+        if (cancelled || !url) return
         const cur = useBuilder.getState().draft
         if (cur && cur.id === draft.id) {
-          const nextMeta = { ...cur.meta, ogImage: url }
           const saveVer = useBuilder.getState().version
-          const { error } = await supabase
-            .from('invitations')
-            .update({ meta: nextMeta })
-            .eq('id', cur.id)
           patchMeta({ ogImage: url })
-          if (!error) markSaved(saveVer + 1)
+          markSaved(saveVer + 1)
         }
       })
       .catch((err) => console.warn('[ogCover] init failed:', err))

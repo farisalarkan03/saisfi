@@ -2,6 +2,7 @@ import { parseCoupleTitle } from '@/lib/coupleNames'
 import { deleteMyMedia } from '@/lib/image'
 import { supabase } from '@/lib/supabase'
 import { styleOf } from '@/templates'
+import type { InvitationRow } from '@/types/db'
 import type { Section, Theme } from '@/types/sections'
 
 const OG_W = 1200
@@ -585,4 +586,36 @@ export async function generateAndUploadCoverOgImage(opts: {
   }
 
   return payload.url
+}
+
+/**
+ * Pastikan OG Image yang dipakai link undangan (termasuk versi tayang / published_snapshot)
+ * adalah tangkapan halaman cover "Buka Undangan", bukan foto mentah yang diunggah pengantin.
+ * Bila undangan sudah tayang, gambar dirender dari data tayang agar sesuai dengan yang dilihat tamu.
+ * Mengembalikan URL baru, atau null bila tidak perlu diperbarui.
+ */
+export async function ensureCoverOgImage(row: InvitationRow): Promise<string | null> {
+  const snap = row.is_published ? row.published_snapshot ?? null : null
+  const liveOg = row.meta?.ogImage ?? ''
+  const snapOg = snap?.meta?.ogImage ?? ''
+  const liveOk = liveOg.includes(AUTO_COVER_OG_MARKER)
+  const snapOk = !snap || snapOg.includes(AUTO_COVER_OG_MARKER)
+  if (liveOk && snapOk) return null
+
+  const src = snap && Array.isArray(snap.sections) ? snap : null
+  const url = await generateAndUploadCoverOgImage({
+    templateId: src?.template_id || row.template_id,
+    theme: (src?.theme ?? row.theme) as Theme,
+    sections: (src?.sections ?? row.sections) as Section[],
+    title: src?.title ?? row.title,
+    // Jangan hapus file lama yang masih dipakai versi tayang
+    previousOgImage: liveOg && liveOg !== snapOg ? liveOg : null,
+  })
+
+  const { error } = await supabase.rpc('set_invitation_og_image', {
+    p_invitation_id: row.id,
+    p_url: url,
+  })
+  if (error) throw new Error(error.message)
+  return url
 }

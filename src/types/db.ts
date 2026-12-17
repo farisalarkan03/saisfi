@@ -33,6 +33,14 @@ export interface InvitationRow {
   auto_scroll_speed: 'slow' | 'medium'
   qr_checkin_enabled: boolean
   created_by_admin: boolean
+  /** Salinan data yang sedang tayang (dikunci untuk paket Silver). */
+  published_snapshot?: {
+    title?: string
+    template_id?: string
+    theme?: Theme
+    sections?: Section[]
+    meta?: Partial<InvitationMeta>
+  } | null
   created_at: string
   updated_at: string
 }
