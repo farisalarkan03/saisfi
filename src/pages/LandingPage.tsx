@@ -114,9 +114,12 @@ export default function LandingPage() {
           <SiteNav loggedIn={loggedIn} />
 
           <div className="relative z-20 mx-auto max-w-5xl px-4 pt-10 pb-2 text-center sm:px-6 sm:pt-14 sm:pb-4">
-            <h1 className="text-3xl leading-[1.08] font-extrabold tracking-tight text-white drop-shadow-[0_2px_14px_rgba(10,116,218,0.35)] sm:text-4xl md:text-5xl lg:text-[54px]">
+            <h1 className="text-[28px] leading-[1.12] font-extrabold tracking-tight text-white drop-shadow-[0_2px_14px_rgba(10,116,218,0.35)] sm:text-[clamp(1.75rem,4.6vw,3.375rem)] sm:leading-[1.08]">
               Satu Platform untuk
-              <span className="mt-1 block lg:whitespace-nowrap">Undangan Digital dan Landing Page</span>
+              <span className="mt-1 block sm:whitespace-nowrap">
+                Undangan Digital dan{' '}
+                <span className="whitespace-nowrap">Landing Page</span>
+              </span>
             </h1>
             <p className="mx-auto mt-4 max-w-2xl text-sm leading-relaxed font-medium text-white/95 sm:mt-5 sm:text-base lg:text-[17px]">
               SAISFI kini menghadirkan dua fitur utama dalam satu web: <strong className="font-bold text-white">SAISFI Invitation</strong> untuk undangan digital interaktif dan <strong className="font-bold text-white">SAISFI Page</strong> untuk landing page dan bio link bisnis tanpa coding.
