@@ -105,6 +105,42 @@ export default function UpgradePlanModal({
   const [qrString, setQrString] = useState<string | null>(null)
   const [qrDataUrl, setQrDataUrl] = useState<string | null>(null)
   const [receipt, setReceipt] = useState<PaymentReceipt | null>(null)
+  // Order pending yang sudah punya link pembayaran (user kembali sebelum menyelesaikan bayar)
+  const [pendingOrder, setPendingOrder] = useState<CreatedOrder | null>(null)
+
+  useEffect(() => {
+    let active = true
+    supabase
+      .from('orders')
+      .select('id, amount_idr, discount_idr, referral_code, plan_code, checkout_url')
+      .eq('invitation_id', invitationId)
+      .eq('payment_status', 'pending')
+      .not('checkout_url', 'is', null)
+      .order('created_at', { ascending: false })
+      .limit(1)
+      .maybeSingle()
+      .then(({ data }) => {
+        if (!active || !data) return
+        const row = data as {
+          id: string
+          amount_idr: number
+          discount_idr: number | null
+          referral_code: string | null
+          plan_code: PaidPlanCode
+        }
+        setPendingOrder({
+          id: row.id,
+          amount_idr: row.amount_idr,
+          discount_idr: row.discount_idr ?? 0,
+          referral_code: row.referral_code ?? null,
+          plan_code: row.plan_code,
+        })
+        setSelected(row.plan_code)
+      })
+    return () => {
+      active = false
+    }
+  }, [invitationId])
 
   // Catatan pesanan: sertakan daftar fitur premium agar admin tahu yang dipakai
   const buildNote = () => {
@@ -309,6 +345,25 @@ export default function UpgradePlanModal({
       setSubmitting(false)
     }
   }
+
+  // Lanjutkan pembayaran order pending yang sudah ada (tanpa membuat order baru)
+  async function resumePayment() {
+    if (!pendingOrder) return
+    setSubmitting(true)
+    setError(null)
+    setFallbackNotice(null)
+    try {
+      setCreatedOrder(pendingOrder)
+      setStep('pay')
+      await requestFintarPayment(pendingOrder)
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Gagal memproses pembayaran')
+    } finally {
+      setSubmitting(false)
+    }
+  }
+
+  const canResume = !!pendingOrder && method === 'qris' && pendingOrder.plan_code === selected && !referralActive
 
   function backToForm() {
     setStep('form')
@@ -626,11 +681,15 @@ export default function UpgradePlanModal({
               <button
                 type="button"
                 disabled={submitting}
-                onClick={handleConfirm}
+                onClick={canResume ? resumePayment : handleConfirm}
                 className="flex w-full items-center justify-center gap-2 rounded-full bg-[#D9F95F] py-3.5 text-sm font-bold text-[#111315] shadow-md transition hover:brightness-95 disabled:opacity-60"
               >
                 {submitting && <Loader2 size={16} className="animate-spin" />}
-                {method === 'qris' ? `Konfirmasi & Bayar ${formatRupiah(total)}` : 'Buat Pesanan & Hubungi Admin'}
+                {method === 'qris'
+                  ? canResume
+                    ? `Lanjutkan Pembayaran ${formatRupiah(pendingOrder!.amount_idr)}`
+                    : `Konfirmasi & Bayar ${formatRupiah(total)}`
+                  : 'Buat Pesanan & Hubungi Admin'}
               </button>
               <p className="flex items-center justify-center gap-1.5 text-center text-[10px] text-neutral-400">
                 <Lock size={11} /> Pembayaran aman &amp; terenkripsi. Harga final dihitung server.
